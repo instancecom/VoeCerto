@@ -16,9 +16,28 @@ import { InsigniasSection } from '@/components/landing/InsigniasSection';
 import { PricingCards } from '@/components/landing/PricingCards';
 import { FAQSection } from '@/components/landing/FAQSection';
 import { CTASection } from '@/components/landing/CTASection';
-import { Crown } from 'lucide-react';
+import { Crown, Plane } from 'lucide-react';
 
 const PLANS = [
+  {
+    id: 'free',
+    name: 'Gratuito',
+    price: 'R$ 0,00',
+    period: '/mês',
+    icon: Plane,
+    description: 'Comece sua preparação gratuitamente hoje mesmo',
+    features: [
+      'Modo Livre sem IA',
+      'Modo Banca limitado a 1 simulado por dia',
+      'Progresso resumido (média geral e total de questões)',
+      'Conquistas até o nível Bronze',
+      'Guia de Carreiras da aviação',
+    ],
+    highlight: false,
+    popular: false,
+    checkoutLink: '/auth?mode=signup',
+    ctaLabel: 'Começar grátis',
+  },
   {
     id: 'completo',
     name: 'Completo',
@@ -40,6 +59,7 @@ const PLANS = [
     highlight: true,
     popular: true,
     checkoutLink: '/premium?plan=completo',
+    ctaLabel: 'Assinar agora',
   },
 ];
 

@@ -14,6 +14,7 @@ export interface Plan {
   highlight: boolean;
   popular: boolean;
   checkoutLink: string;
+  ctaLabel?: string;
 }
 
 interface PricingCardsProps {
@@ -158,7 +159,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
                       }`}
                     >
                       <Link to={plan.checkoutLink}>
-                        Assinar agora <ArrowRight className="w-3.5 h-3.5" />
+                        {plan.ctaLabel || 'Assinar agora'} <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </Button>
                   </div>
@@ -212,7 +213,13 @@ export function PricingCards({ plans }: PricingCardsProps) {
             Mantida exatamente como estava originalmente
            ══════════════════════════════════════════════════════════════ */}
         <div className="hidden lg:block">
-          <div className={plans.length === 1 ? 'max-w-md mx-auto' : 'grid grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch'}>
+          <div className={
+            plans.length === 1
+              ? 'max-w-md mx-auto'
+              : plans.length === 2
+                ? 'grid grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch'
+                : 'grid grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch'
+          }>
             {plans.map((plan, idx) => {
               const isCenter = plan.highlight || plan.popular;
 
@@ -309,7 +316,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
                         }`}
                       >
                         <Link to={plan.checkoutLink}>
-                          Assinar agora <ArrowRight className="w-4 h-4" />
+                          {plan.ctaLabel || 'Assinar agora'} <ArrowRight className="w-4 h-4" />
                         </Link>
                       </Button>
                     </div>
