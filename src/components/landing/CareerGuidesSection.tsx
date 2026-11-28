@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useState, type UIEvent } from 'react';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ArrowRight, Plane, UserCheck, Wrench } from 'lucide-react';
 
@@ -41,13 +41,34 @@ const CAREER_GUIDES: CareerGuideCard[] = [
 
 export function CareerGuidesSection() {
   const [mobileIndex, setMobileIndex] = useState(0);
+  const mobileCardsRef = useRef<Array<HTMLDivElement | null>>([]);
 
-  const nextMobile = () => {
-    setMobileIndex((prev) => (prev + 1) % CAREER_GUIDES.length);
+  const scrollToMobileGuide = (index: number) => {
+    setMobileIndex(index);
+    mobileCardsRef.current[index]?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center',
+    });
   };
 
-  const prevMobile = () => {
-    setMobileIndex((prev) => (prev - 1 + CAREER_GUIDES.length) % CAREER_GUIDES.length);
+  const moveMobile = (direction: -1 | 1) => {
+    const nextIndex = (mobileIndex + direction + CAREER_GUIDES.length) % CAREER_GUIDES.length;
+    scrollToMobileGuide(nextIndex);
+  };
+
+  const handleMobileScroll = (event: UIEvent<HTMLDivElement>) => {
+    const trackCenter = event.currentTarget.getBoundingClientRect().left + event.currentTarget.clientWidth / 2;
+    const nearestIndex = mobileCardsRef.current.reduce((nearest, card, index, cards) => {
+      if (!card) return nearest;
+      const nearestCard = cards[nearest];
+      if (!nearestCard) return index;
+      const cardCenter = card.getBoundingClientRect().left + card.offsetWidth / 2;
+      const nearestCenter = nearestCard.getBoundingClientRect().left + nearestCard.offsetWidth / 2;
+      return Math.abs(cardCenter - trackCenter) < Math.abs(nearestCenter - trackCenter) ? index : nearest;
+    }, 0);
+
+    setMobileIndex((current) => current === nearestIndex ? current : nearestIndex);
   };
 
   return (
@@ -94,91 +115,68 @@ export function CareerGuidesSection() {
 
         {/* ══════════════════════════════════════════════════════════════
             1. VERSÃO MOBILE (EXIBIDA APENAS EM md:hidden)
-            Carrossel com destaque central, setas circulares e dots azuis
+            Cards verticais em carrossel horizontal com navegação mantida
            ══════════════════════════════════════════════════════════════ */}
-        <div className="block md:hidden max-w-xs sm:max-w-sm mx-auto relative">
-          
-          <div className="relative flex items-center justify-center min-h-[360px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={mobileIndex}
-                initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                transition={{ duration: 0.3 }}
-                className="w-full"
-              >
-                <Link
-                  to={CAREER_GUIDES[mobileIndex].link}
-                  className="block relative rounded-[18px] overflow-hidden group shadow-lg border border-slate-200/80 dark:border-slate-800 bg-[#07152b] h-[350px] w-full"
+        <div className="block md:hidden">
+          <div
+            onScroll={handleMobileScroll}
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 py-3 -mx-4 scrollbar-none"
+          >
+            {CAREER_GUIDES.map((guide, idx) => {
+              const IconComponent = guide.Icon;
+              return (
+                <motion.div
+                  key={guide.id}
+                  ref={(element) => { mobileCardsRef.current[idx] = element; }}
+                  initial={{ opacity: 0, y: 15 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.3, delay: idx * 0.05 }}
+                  className="w-[165px] sm:w-[180px] shrink-0 snap-center"
                 >
-                  {/* Foto de Fundo */}
-                  <img
-                    src={CAREER_GUIDES[mobileIndex].photo}
-                    alt={CAREER_GUIDES[mobileIndex].title}
-                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                  />
-
-                  {/* Gradiente Azul Escuro */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#06142a] via-[#06142a]/80 via-50% to-transparent pointer-events-none" />
-
-                  {/* Conteúdo Inferior */}
-                  <div className="absolute inset-0 p-6 flex flex-col justify-end text-left pointer-events-none">
-                    {/* Ícone Azul */}
-                    <div className="mb-2.5 text-[#38bdf8]">
-                      {(() => {
-                        const IconComponent = CAREER_GUIDES[mobileIndex].Icon;
-                        return <IconComponent className="w-6 h-6" />;
-                      })()}
+                  <Link
+                    to={guide.link}
+                    className="block overflow-hidden rounded-[18px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1b33] shadow-[0_2px_14px_rgba(8,35,74,0.05)]"
+                  >
+                    <div className="h-[245px] sm:h-[270px] overflow-hidden bg-[#07152b]">
+                      <img
+                        src={guide.photo}
+                        alt={guide.title}
+                        className="h-full w-full object-cover object-top"
+                      />
                     </div>
-
-                    {/* Título */}
-                    <h3 className="text-lg font-bold text-white tracking-tight leading-snug">
-                      {CAREER_GUIDES[mobileIndex].title}
-                    </h3>
-
-                    {/* Subtítulo + Seta */}
-                    <div className="flex items-end justify-between gap-3 mt-1.5">
-                      <p className="text-xs text-slate-300 font-normal leading-relaxed line-clamp-2">
-                        {CAREER_GUIDES[mobileIndex].subtitle}
-                      </p>
-                      <div className="w-8 h-8 rounded-full bg-[#0066ff]/30 text-[#38bdf8] border border-white/20 flex items-center justify-center shrink-0">
-                        <ArrowRight className="w-4 h-4" />
+                    <div className="flex min-h-[104px] items-start gap-2.5 p-3.5 text-left">
+                      <IconComponent className="mt-0.5 h-4 w-4 shrink-0 text-[#0066ff]" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-bold leading-snug text-[#071328] dark:text-white">
+                          {guide.title}
+                        </h3>
+                        <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                          {guide.subtitle}
+                        </p>
                       </div>
+                      <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#0066ff]" />
                     </div>
-                  </div>
-                </Link>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Seta Esquerda Mobile */}
-            <button
-              type="button"
-              onClick={prevMobile}
-              aria-label="Guia anterior"
-              className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white dark:bg-card border border-slate-200/90 dark:border-border shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-[#0066ff] transition-all z-20 cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
-            </button>
-
-            {/* Seta Direita Mobile */}
-            <button
-              type="button"
-              onClick={nextMobile}
-              aria-label="Próximo guia"
-              className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white dark:bg-card border border-slate-200/90 dark:border-border shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-[#0066ff] transition-all z-20 cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5 stroke-[2.5]" />
-            </button>
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
 
-          {/* Dots Mobile Padronizados em Azul */}
-          <div className="flex items-center justify-center gap-1.5 mt-5">
+          <div className="mt-3 flex items-center justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => moveMobile(-1)}
+              aria-label="Guia anterior"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-sm transition-colors hover:text-[#0066ff] dark:border-slate-700 dark:bg-card dark:text-slate-200"
+            >
+              <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
+            </button>
             {CAREER_GUIDES.map((_, idx) => (
               <button
                 key={idx}
                 type="button"
-                onClick={() => setMobileIndex(idx)}
+                onClick={() => scrollToMobileGuide(idx)}
                 aria-label={`Ir para guia ${idx + 1}`}
                 className={`transition-all duration-300 rounded-full ${
                   mobileIndex === idx
@@ -187,20 +185,28 @@ export function CareerGuidesSection() {
                 }`}
               />
             ))}
+            <button
+              type="button"
+              onClick={() => moveMobile(1)}
+              aria-label="Próximo guia"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-sm transition-colors hover:text-[#0066ff] dark:border-slate-700 dark:bg-card dark:text-slate-200"
+            >
+              <ChevronRight className="h-4 w-4 stroke-[2.5]" />
+            </button>
           </div>
-
         </div>
 
         {/* ══════════════════════════════════════════════════════════════
             2. VERSÃO DESKTOP (EXIBIDA EM md:grid)
             Grid com os 3 cards oficiais centralizados perfeitamente
            ══════════════════════════════════════════════════════════════ */}
-        <div className="hidden md:grid md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto">
+        <div className="hidden md:grid md:grid-cols-3 items-start gap-6 lg:gap-8 max-w-5xl mx-auto">
           {CAREER_GUIDES.map((guide, idx) => {
             const IconComponent = guide.Icon;
             return (
               <motion.div
                 key={guide.id}
+                className={idx === 1 ? 'md:mt-12' : ''}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -208,39 +214,28 @@ export function CareerGuidesSection() {
               >
                 <Link
                   to={guide.link}
-                  className="block relative rounded-[20px] overflow-hidden group shadow-lg hover:shadow-2xl border border-slate-200/80 dark:border-slate-800 bg-[#07152b] h-[340px] lg:h-[370px] hover:-translate-y-2 transition-all duration-300"
+                  className="block overflow-hidden rounded-[20px] group border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1b33] shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300"
                 >
-                  {/* Foto de Fundo */}
-                  <img
-                    src={guide.photo}
-                    alt={guide.title}
-                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                  />
-
-                  {/* Gradiente Azul Escuro */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#06142a] via-[#06142a]/80 via-50% to-transparent pointer-events-none" />
-
-                  {/* Conteúdo Inferior */}
-                  <div className="absolute inset-0 p-5 lg:p-6 flex flex-col justify-end text-left pointer-events-none">
-                    {/* Ícone Azul */}
-                    <div className="mb-2 text-[#38bdf8]">
-                      <IconComponent className="w-5 h-5 lg:w-6 lg:h-6" />
-                    </div>
-
-                    {/* Título */}
-                    <h3 className="text-base lg:text-lg font-bold text-white tracking-tight leading-snug">
-                      {guide.title}
-                    </h3>
-
-                    {/* Subtítulo + Seta */}
-                    <div className="flex items-end justify-between gap-3 mt-1.5">
-                      <p className="text-xs lg:text-sm text-slate-300 font-normal leading-relaxed line-clamp-2">
-                        {guide.subtitle}
-                      </p>
-                      <div className="w-8 h-8 rounded-full bg-[#0066ff]/30 text-[#38bdf8] border border-white/20 flex items-center justify-center shrink-0 group-hover:bg-[#0066ff] group-hover:text-white transition-all">
-                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  <div className={`overflow-hidden bg-[#07152b] ${idx === 1 ? 'h-[340px] lg:h-[390px]' : 'h-[300px] lg:h-[350px]'}`}>
+                    <img
+                      src={guide.photo}
+                      alt={guide.title}
+                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-5 lg:p-6 text-left">
+                    <div className="mb-2 flex items-center justify-between">
+                      <IconComponent className="h-5 w-5 lg:h-6 lg:w-6 text-[#0066ff]" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0066ff]/10 text-[#0066ff] transition-all group-hover:bg-[#0066ff] group-hover:text-white">
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                       </div>
                     </div>
+                    <h3 className="text-base lg:text-lg font-bold text-[#071328] dark:text-white tracking-tight leading-snug">
+                      {guide.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs lg:text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
+                      {guide.subtitle}
+                    </p>
                   </div>
                 </Link>
               </motion.div>
