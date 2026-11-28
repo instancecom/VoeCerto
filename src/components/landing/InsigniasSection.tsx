@@ -39,13 +39,20 @@ const INSIGNIAS: InsigniaItem[] = [
     descriptionMobile: 'Desempenho de quem manda bem.',
   },
   {
-    id: 'diamante',
-    name: 'DIAMANTE',
-    image: '/images/landing/insignia-diamante.png',
-    fallbackImage: '/images/landing/insignia-platina.png',
+    id: 'platina',
+    name: 'PLATINA',
+    image: '/images/landing/insignia-platina.png',
     pillColor: 'bg-[#0080ff] text-white',
-    descriptionWeb: 'Aprovado. Reconhecimento oficial, com selo pro LinkedIn.',
-    descriptionMobile: 'Aprovado, com selo oficial.',
+    descriptionWeb: 'Aprovado. Reconhecimento oficial pelo seu desempenho.',
+    descriptionMobile: 'Aprovado com reconhecimento oficial.',
+  },
+  {
+    id: 'selo-linkedin',
+    name: 'SELO LINKEDIN',
+    image: '/images/aprovado-anac-official-transparent.png',
+    pillColor: 'bg-[#0A66C2] text-white',
+    descriptionWeb: 'Selo digital verificável da sua aprovação para publicar no LinkedIn.',
+    descriptionMobile: 'Selo oficial verificável para o LinkedIn.',
   },
 ];
 
@@ -81,7 +88,7 @@ export function InsigniasSection() {
             </h2>
 
             <p className="mt-5 text-base xl:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-              Bronze, Prata, Ouro, Diamante — cada simulado te aproxima do próximo nível. E do seu objetivo de verdade: a aprovação.
+              Bronze, Prata, Ouro, Platina — cada simulado te aproxima do próximo nível. E do seu objetivo de verdade: a aprovação.
             </p>
 
             <div className="mt-8 flex items-center gap-3">
