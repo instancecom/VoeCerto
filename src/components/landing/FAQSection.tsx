@@ -10,31 +10,31 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     q: 'O que é o Voe Certo?',
-    a: 'O Voe Certo é uma plataforma completa de preparação e aceleração de carreira para aviação civil. Oferecemos simulados fiéis à banca oficial da ANAC, diagnóstico inteligente de desempenho, mentoria com o Mike e gerador de currículo aeronáutico.',
+    a: 'Uma plataforma de preparação pra aviação civil: simulados no formato oficial da ANAC, diagnóstico de desempenho com IA, mentoria com o Mike e gerador de currículo aeronáutico. Tudo num só lugar.',
   },
   {
     q: 'Como funciona o plano de assinatura?',
-    a: 'Você pode começar gratuitamente e, quando quiser acelerar sua preparação, assinar o Plano Completo. O acesso a todas as ferramentas é liberado imediatamente, permitindo que você estude no seu próprio ritmo pelo computador, tablet ou celular.',
+    a: 'Você começa de graça. Quando quiser acelerar, assina o Completo por R$29,90/mês e libera tudo na hora — sem burocracia, no seu ritmo, de onde estiver.',
   },
   {
     q: 'Quais são os métodos de pagamento?',
-    a: 'Aceitamos cartão de crédito (com liberação instantânea e parcelamento) e Pix. Todo o processamento é 100% seguro, criptografado e operado por gateways de pagamento homologados.',
+    a: 'Cartão de crédito (com parcelamento) ou Pix. Pagamento 100% seguro e criptografado.',
   },
   {
     q: 'Posso cancelar minha assinatura?',
-    a: 'Sim! Você pode cancelar sua assinatura a qualquer momento com apenas um clique diretamente no seu painel de usuário, sem qualquer tipo de multa, fidelidade ou burocracia.',
+    a: 'Sim. Um clique no seu painel, sem multa e sem fidelidade.',
   },
   {
     q: 'O conteúdo é atualizado com frequência?',
-    a: 'Sim! Nosso banco de questões e materiais teóricos são revisados periodicamente com base nas diretrizes oficiais, editais públicos e atualizações dos Regulamentos Brasileiros da Aviação Civil (RBAC da ANAC).',
+    a: 'Sim. Questões e materiais são revisados com base nos editais públicos e nos RBAC atualizados da ANAC.',
   },
   {
     q: 'O que é o Selo de Aprovação ANAC para o LinkedIn?',
-    a: 'Ao ser aprovado na banca oficial da ANAC, você desbloqueia a insígnia Platina de Honra ao Mérito Voe Certo. Você pode adicionar essa certificação digital verificável diretamente ao seu perfil do LinkedIn para se destacar perante companhias aéreas e recrutadores.',
+    a: 'Quando você passa na banca oficial da ANAC, desbloqueia a insígnia Diamante — um selo digital verificável pro seu LinkedIn. Prova, pras companhias aéreas, que sua aprovação é real.',
   },
   {
     q: 'Como o Mike (Inteligência Artificial) me ajuda?',
-    a: 'O Mike é o seu parceiro de estudos 24/7. Ele explica questões alternativa por alternativa, analisa seu histórico de erros para criar diagnósticos de desempenho e formata seu currículo profissional pronto para processos seletivos.',
+    a: 'Mike explica cada questão alternativa por alternativa, aponta seus erros recorrentes e monta seu currículo pronto pra processos seletivos. 24 horas por dia.',
   },
 ];
 
@@ -79,7 +79,7 @@ export function FAQSection() {
           </h2>
 
           <p className="text-base sm:text-lg text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-2xl mx-auto">
-            Tire suas dúvidas sobre o Voe Certo e descubra como podemos te ajudar a voar mais longe.
+            Sem letra miúda, sem pegadinha. Só respostas diretas.
           </p>
         </motion.div>
 

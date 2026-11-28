@@ -63,16 +63,16 @@ export function MikeAssistantSection() {
             {/* Título Principal */}
             <h2 className="text-3xl sm:text-4xl lg:text-[48px] font-black tracking-tight leading-[1.08] mb-4">
               <span className="text-[#08234a] dark:text-white block">
-                Como o Mike te ajuda
+                Mike corrige.
               </span>
-              <span className="text-[#0066ff] block">
-                a chegar mais longe?
+              <span className="text-[#1D4ED8] block">
+                Você evolui.
               </span>
             </h2>
 
             {/* Subtítulo */}
             <p className="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-8 max-w-lg">
-              Ele é o seu assistente na jornada de estudos, oferecendo suporte, dicas e muito mais para você evoluir.
+              Seu copiloto de estudos: explica cada questão, aponta seus erros recorrentes e monta seu currículo — tudo com IA, 24 horas por dia.
             </p>
 
             {/* Botão Conhecer Mike com strictly rounded-[5px] */}
@@ -138,16 +138,16 @@ export function MikeAssistantSection() {
           >
             <h2 className="text-3xl font-black tracking-tight leading-[1.08] mb-3">
               <span className="text-[#08234a] dark:text-white block">
-                Como o Mike te ajuda
+                Mike corrige.
               </span>
-              <span className="text-[#0066ff] block">
-                a chegar mais longe?
+              <span className="text-[#1D4ED8] block">
+                Você evolui.
               </span>
             </h2>
 
             {/* Subtítulo */}
             <p className="text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-6 max-w-xs mx-auto">
-              Ele é o seu assistente na jornada de estudos, oferecendo suporte, dicas e muito mais para você evoluir.
+              Seu copiloto de estudos: explica cada questão, aponta seus erros recorrentes e monta seu currículo — tudo com IA, 24 horas por dia.
             </p>
 
             {/* Botão Conhecer Mike */}

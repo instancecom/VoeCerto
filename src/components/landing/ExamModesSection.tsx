@@ -15,21 +15,21 @@ const EXAM_MODES: ExamMode[] = [
   {
     id: 'anac',
     title: 'Modo ANAC',
-    description: 'Simulados no formato da prova oficial.',
+    description: 'Idêntico à prova oficial. Mesmo tempo, mesma pressão.',
     image: '/images/landing/modo-anac-clock.png',
     link: '/simulados/anac',
   },
   {
     id: 'livre',
     title: 'Modo Livre',
-    description: 'Crie simulados personalizados e estude no seu ritmo.',
+    description: 'Simulados sob medida, no seu ritmo, sem cobrança de tempo.',
     image: '/images/landing/modo-livre-hourglass.png',
     link: '/simulados/livre',
   },
   {
     id: 'bloco',
     title: 'Modo Bloco',
-    description: 'Foque em um assunto de cada vez.',
+    description: 'Ataque só o que está te derrubando.',
     image: '/images/landing/modo-bloco-bricks.png',
     link: '/simulados/bloco',
   },
@@ -68,12 +68,12 @@ export function ExamModesSection() {
           className="text-center max-w-2xl mx-auto mb-10 sm:mb-14"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.08] mb-3">
-            <span className="text-[#0066ff] block">3 modos</span>
-            <span className="text-[#08234a] dark:text-white block">treine como quiser</span>
+            <span className="text-[#1D4ED8] block">3 modos.</span>
+            <span className="block">Zero desculpa.</span>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
-            Escolha o modo ideal para o seu momento e evolua mais rápido.
+            ANAC pra treinar com a pressão da prova de verdade. Livre pra estudar no seu ritmo. Bloco pra atacar só o que você erra.
           </p>
         </motion.div>
 
@@ -166,7 +166,7 @@ export function ExamModesSection() {
             className="h-11 sm:h-12 px-8 sm:px-10 bg-[#0066ff] hover:bg-blue-600 text-white font-bold text-sm sm:text-base rounded-[5px] shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
           >
             <Link to={user ? '/simulados' : '/auth?mode=signup'}>
-              Começar agora
+              Começar grátis
             </Link>
           </Button>
         </div>

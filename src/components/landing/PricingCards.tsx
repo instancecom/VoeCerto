@@ -46,8 +46,8 @@ export function PricingCards({ plans }: PricingCardsProps) {
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#071328] dark:text-white tracking-tight leading-tight mb-3 sm:mb-4">
-            Escolha o plano ideal <br />
-            <span className="text-[#0066ff] dark:text-[#38bdf8]">para a sua jornada.</span>
+            <span className="text-[#071328] dark:text-white block">Dois planos.</span>
+            <span className="text-[#1D4ED8] dark:text-[#38bdf8] block">Sem letra miúda.</span>
           </h2>
 
           <p className="text-xs sm:text-base md:text-lg text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-lg sm:max-w-2xl mx-auto">
@@ -179,7 +179,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
                 Pagamento seguro
               </span>
               <span className="text-[8px] text-slate-400 leading-tight">
-                Seus dados protegidos.
+                Dados protegidos, ponto.
               </span>
             </div>
 
@@ -190,7 +190,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
                 Acesso imediato
               </span>
               <span className="text-[8px] text-slate-400 leading-tight">
-                Comece hoje mesmo.
+                Libera na hora, sem espera.
               </span>
             </div>
 
@@ -201,7 +201,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
                 Suporte especializado
               </span>
               <span className="text-[8px] text-slate-400 leading-tight">
-                Estamos com você.
+                Gente de verdade te respondendo.
               </span>
             </div>
 

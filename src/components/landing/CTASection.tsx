@@ -31,11 +31,11 @@ export const CTASection = () => {
 
 
           <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-primary-foreground mb-6 leading-tight">
-            Pronto para decolar sua <span className="text-accent">carreira na aviação?</span>
+            Sua aprovação não vai esperar <span className="text-accent">por você.</span>
           </h2>
 
           <p className="text-lg sm:text-xl text-primary-foreground/80 mb-10 font-normal leading-relaxed">
-            Junte-se a centenas de futuros pilotos, comissários e mecânicos que escolheram a preparação mais completa e inteligente do Brasil.
+            Simulados oficiais, Mike corrigindo tudo e um painel que mostra exatamente onde focar. Comece de graça, agora.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -46,7 +46,7 @@ export const CTASection = () => {
               className="rounded-[5px] w-full sm:w-fit whitespace-normal h-auto py-4 sm:h-14 sm:py-0 hover-yellow shadow-2xl font-bold"
             >
               <Link to={user ? '/simulados' : '/auth?mode=signup'} className="flex items-center justify-center gap-2">
-                COMEÇAR AGORA <ArrowRight className="w-5 h-5" />
+                COMEÇAR GRÁTIS <ArrowRight className="w-5 h-5" />
               </Link>
             </Button>
             <Button

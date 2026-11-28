@@ -12,7 +12,7 @@ const TICKER_ITEMS: TickerItem[] = [
     icon: BookOpen,
   },
   {
-    label: 'Inteligência artificial',
+    label: 'Correção com IA',
     icon: Cpu,
   },
   {
@@ -20,7 +20,7 @@ const TICKER_ITEMS: TickerItem[] = [
     icon: TrendingUp,
   },
   {
-    label: 'Simulados',
+    label: 'Simulados oficiais',
     icon: ClipboardCheck,
   },
 ];

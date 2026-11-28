@@ -24,7 +24,7 @@ const CAREER_GUIDES: CareerGuideCard[] = [
   {
     id: 'piloto',
     title: 'Piloto de Avião',
-    subtitle: 'Mais do que um destino, é um propósito.',
+    subtitle: 'Comandar começa no simulado.',
     photo: '/images/landing/photo-piloto.png',
     link: '/guia-carreira',
     Icon: Plane,
@@ -83,12 +83,12 @@ export function CareerGuidesSection() {
           className="text-center max-w-3xl mx-auto mb-10 sm:mb-14"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#071328] dark:text-white tracking-tight leading-tight mb-3 sm:mb-4">
-            Guias de Carreira <br />
-            <span className="text-[#0066ff]">para o seu futuro na aviação.</span>
+            <span className="text-[#071328] dark:text-white block">Carreira na aviação,</span>
+            <span className="text-[#1D4ED8] block">sem achismo.</span>
           </h2>
 
           <p className="text-xs sm:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-xl mx-auto">
-            Explore cada profissão, entenda o que é preciso, veja as etapas e descubra qual caminho combina mais com você.
+            O que cada profissão exige, de verdade — etapas, requisitos e o caminho real até lá.
           </p>
         </motion.div>
 

@@ -45,14 +45,14 @@ export const HeroSection = () => {
             >
               {/* Título Principal Ampliado */}
               <h1 className="text-5xl lg:text-6xl xl:text-7xl 2xl:text-[76px] font-black text-white leading-[1.02] tracking-tight mb-4 drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
-                Seu próximo <br />
-                destino é a <br />
+                Prova não perdoa, <br />
+                preparo sim — <br />
                 <span className="text-[#38bdf8]">aviação.</span>
               </h1>
 
               {/* Subtítulo Ampliado */}
               <p className="text-base lg:text-lg xl:text-xl text-white/95 font-medium leading-relaxed max-w-lg mb-8 drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]">
-                Prepare-se com simulados e guias de carreira.
+                Simulados idênticos à prova oficial da ANAC, corrigidos por IA questão a questão. De graça, hoje.
               </p>
 
               {/* Botões de Ação */}
@@ -62,7 +62,7 @@ export const HeroSection = () => {
                   to={user ? '/simulados' : '/auth?mode=signup'}
                   className="inline-flex items-center gap-2 px-8 py-3.5 bg-white hover:bg-slate-50 text-[#08234a] font-bold text-sm lg:text-base rounded-full shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all group"
                 >
-                  <span>Começar agora</span>
+                  <span>Começar grátis</span>
                   <ChevronRight className="w-4 h-4 text-[#08234a] transition-transform group-hover:translate-x-1" />
                 </Link>
 
@@ -132,14 +132,14 @@ export const HeroSection = () => {
             >
               {/* Título Principal Centralizado e Maior */}
               <h1 className="text-[36px] sm:text-[42px] font-black text-white leading-[1.05] tracking-tight mb-3.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-                Seu próximo <br />
-                destino é a <br />
+                Prova não perdoa, <br />
+                preparo sim — <br />
                 <span className="text-[#38bdf8]">aviação.</span>
               </h1>
 
               {/* Subtítulo Centralizado e Maior */}
               <p className="text-sm sm:text-base text-white/95 font-medium leading-relaxed max-w-[280px] sm:max-w-xs mx-auto mb-6 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
-                Prepare-se com simulados <br className="sm:hidden" /> e guias de carreira.
+                Simulados idênticos à prova oficial da ANAC,<br className="sm:hidden" /> corrigidos por IA questão a questão. De graça, hoje.
               </p>
 
               {/* Botões Centralizados */}
@@ -149,7 +149,7 @@ export const HeroSection = () => {
                   to={user ? '/simulados' : '/auth?mode=signup'}
                   className="inline-flex items-center gap-2 px-7 py-3 bg-white hover:bg-slate-50 text-[#08234a] font-bold text-sm sm:text-base rounded-full shadow-lg active:scale-95 transition-all"
                 >
-                  <span>Começar agora</span>
+                  <span>Começar grátis</span>
                   <ChevronRight className="w-4 h-4 text-[#08234a]" />
                 </Link>
 
@@ -219,7 +219,7 @@ export const HeroSection = () => {
                   <Play className="w-14 h-14 text-sky-400 mb-3 opacity-90" />
                   <p className="text-base font-semibold">Vídeo de Apresentação da Plataforma</p>
                   <p className="text-xs text-slate-400 mt-1 max-w-sm">
-                    Simulados oficiais ANAC, guias interativos de carreira, mentoria com o Mike e selo oficial para o LinkedIn.
+                    Simulados oficiais da ANAC, o Mike corrigindo cada questão, guias de carreira e selo pro LinkedIn. Em menos de 2 minutos.
                   </p>
                 </div>
 

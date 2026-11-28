@@ -19,24 +19,24 @@ const INSIGNIAS: InsigniaItem[] = [
     name: 'BRONZE',
     image: '/images/landing/insignia-bronze.png',
     pillColor: 'bg-[#a3521e] text-white',
-    descriptionWeb: 'Você começou bem! Essa insígnia é o primeiro passo da sua jornada.',
-    descriptionMobile: 'Você começou bem! Essa insígnia é o primeiro passo.',
+    descriptionWeb: 'Primeiro simulado feito. Você já saiu do zero.',
+    descriptionMobile: 'Primeiro passo dado.',
   },
   {
     id: 'prata',
     name: 'PRATA',
     image: '/images/landing/insignia-prata.png',
     pillColor: 'bg-[#627385] text-white',
-    descriptionWeb: 'Você já está evoluindo! Continue assim, o seu esforço está dando resultado.',
-    descriptionMobile: 'Você já está evoluindo!',
+    descriptionWeb: 'Consistência aparecendo nos números. Continue assim.',
+    descriptionMobile: 'Consistência aparecendo.',
   },
   {
     id: 'ouro',
     name: 'OURO',
     image: '/images/landing/insignia-ouro.png',
     pillColor: 'bg-[#f59e0b] text-white',
-    descriptionWeb: 'Você está entre os melhores! Sua dedicação te colocou em outro nível.',
-    descriptionMobile: 'Você está entre os melhores!',
+    descriptionWeb: 'Desempenho de quem já manda bem na prova.',
+    descriptionMobile: 'Desempenho de quem manda bem.',
   },
   {
     id: 'diamante',
@@ -44,8 +44,8 @@ const INSIGNIAS: InsigniaItem[] = [
     image: '/images/landing/insignia-diamante.png',
     fallbackImage: '/images/landing/insignia-platina.png',
     pillColor: 'bg-[#0080ff] text-white',
-    descriptionWeb: 'Você chegou longe! Reconhecimento oficial da sua aprovação.',
-    descriptionMobile: 'Você chegou longe!',
+    descriptionWeb: 'Aprovado. Reconhecimento oficial, com selo pro LinkedIn.',
+    descriptionMobile: 'Aprovado, com selo oficial.',
   },
 ];
 
@@ -76,12 +76,12 @@ export function InsigniasSection() {
           {/* Coluna Esquerda: Textos e Botão */}
           <div className="lg:col-span-5 pr-2">
             <h2 className="text-3xl xl:text-4xl 2xl:text-[42px] font-black tracking-tight leading-[1.15] text-[#08234a] dark:text-white">
-              Conquiste suas <br />
-              <span className="text-[#0066ff]">insígnias</span> de progresso.
+              Seu esforço, <br />
+              <span className="text-[#1D4ED8]">visível</span>.
             </h2>
 
             <p className="mt-5 text-base xl:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-              Quanto mais você estuda e evolui, mais perto fica dos seus sonhos. As Insígnias são o seu reconhecimento por cada conquista.
+              Bronze, Prata, Ouro, Diamante — cada simulado te aproxima do próximo nível. E do seu objetivo de verdade: a aprovação.
             </p>
 
             <div className="mt-8 flex items-center gap-3">
@@ -174,11 +174,11 @@ export function InsigniasSection() {
           {/* Cabeçalho Mobile */}
           <div className="text-center mb-7 px-2">
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight text-[#08234a] dark:text-white">
-              Conquiste suas <br />
-              <span className="text-[#0066ff]">insígnias</span> de progresso.
+              Seu esforço, <br />
+              <span className="text-[#1D4ED8]">visível</span>.
             </h2>
             <p className="mt-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed max-w-xs mx-auto">
-              Quanto mais você estuda e evolui, mais perto fica dos seus sonhos.
+              Cada simulado te aproxima do próximo nível. E da aprovação.
             </p>
           </div>
 

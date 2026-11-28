@@ -18,15 +18,15 @@ export function DashboardPreviewSection() {
         >
           {/* Título Principal */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.08] text-[#08234a] dark:text-white mb-3 sm:mb-4">
-            Acompanhe seu progresso <br />
-            com o Painel de Desempenho.
+            Pare de adivinhar <br />
+            se você está pronto.
           </h2>
 
           {/* Subtítulo com traço sutil de voo */}
           <div className="relative inline-block max-w-xl mx-auto">
             <p className="text-xs sm:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
-              Entenda onde você está, o que já evoluiu e o que ainda precisa melhorar. <br className="hidden sm:inline" />
-              Tudo de forma simples e visual.
+              Um painel que mostra, sem enrolação, <br className="hidden sm:inline" />
+              onde você manda bem e onde ainda vai cair na prova.
             </p>
 
             {/* Linha curva suave decorativa na direita */}

@@ -19,8 +19,8 @@ export function NextStepSection() {
         >
           {/* Título Principal 100% Centralizado */}
           <h2 className="text-[32px] sm:text-4xl md:text-5xl lg:text-[62px] font-black leading-[1.08] tracking-tight text-[#003882] dark:text-white mb-5 sm:mb-6 text-center">
-            Tudo para dar seu <br />
-            próximo passo <br />
+            Prova não perdoa, <br />
+            preparo sim — <br />
             <span className="relative inline-block text-center">
               <span>na aviação.</span>
 
@@ -55,7 +55,7 @@ export function NextStepSection() {
 
           {/* Subtítulo perfeitamente calibrado com quebra conforme o print mobile */}
           <p className="text-sm sm:text-base md:text-xl font-normal leading-relaxed text-[#003882] dark:text-slate-300 max-w-[275px] sm:max-w-xl mx-auto text-center">
-            Treine com simulados, entenda sua evolução e encontre orientação para seguir em frente — tudo em um só lugar.
+            Simulados oficiais, Mike corrigindo cada erro e um painel mostrando exatamente onde focar. Sem enrolação.
           </p>
         </motion.div>
 

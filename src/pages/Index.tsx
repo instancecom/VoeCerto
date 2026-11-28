@@ -25,7 +25,7 @@ const PLANS = [
     price: 'R$ 0,00',
     period: '/mês',
     icon: Plane,
-    description: 'Comece sua preparação gratuitamente hoje mesmo',
+    description: 'Pra testar de verdade, sem cartão de crédito.',
     features: [
       'Modo Livre sem IA',
       'Modo Banca limitado a 1 simulado por dia',
@@ -44,7 +44,7 @@ const PLANS = [
     price: 'R$ 29,90',
     period: '/mês',
     icon: Crown,
-    description: 'Acesso total a todas as ferramentas para acelerar sua aprovação',
+    description: 'Tudo liberado. Sem limite pra estudar o quanto quiser.',
     features: [
       'Modo Livre com IA',
       'Modo Banca oficial ANAC ilimitado',
