@@ -52,7 +52,7 @@ export async function renderEmailTemplate(
   values: Record<string, string>,
   rawHtmlKeys: string[] = [],
 ): Promise<string> {
-  let html = emailTemplates[name];
+  let html: string = emailTemplates[name];
   const rawHtml = new Set(rawHtmlKeys);
 
   for (const [key, value] of Object.entries(values)) {

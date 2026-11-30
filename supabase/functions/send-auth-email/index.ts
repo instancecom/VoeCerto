@@ -57,7 +57,7 @@ Deno.serve(async (request) => {
   }
 
   const redirectTo = emailData.redirect_to || emailData.site_url;
-  const makeVerificationUrl = (tokenHash: string) => {
+  const makeVerificationUrl = (tokenHash: string | undefined) => {
     if (!tokenHash) throw new Error("Auth hook did not include a token hash");
     const verificationUrl = new URL("/auth/v1/verify", supabaseUrl);
     verificationUrl.searchParams.set("token", tokenHash);
