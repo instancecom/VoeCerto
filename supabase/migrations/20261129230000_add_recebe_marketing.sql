@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles
+ADD COLUMN IF NOT EXISTS recebe_marketing BOOLEAN NOT NULL DEFAULT true;

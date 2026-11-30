@@ -1,152 +1,300 @@
-// @ts-ignore
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { 
-  getWelcomeEmailHtml,
-  getPlanConfirmationEmailHtml, 
-  getInactiveEmailHtml, 
-  getPasswordResetEmailHtml, 
-  getStudyReminderEmailHtml 
-} from "./emailTemplates.ts"
+import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  buildBodyHtml,
+  buildNewsletterItemsHtml,
+  EmailInputError,
+  renderEmailTemplate,
+  requireHttpUrl,
+  type EmailTemplateName,
+} from "../_shared/email.ts";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const replyTo = "contato@voecerto.com.br";
+
+function requiredString(value: unknown, fieldName: string): string {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new EmailInputError(`${fieldName} is required`);
+  }
+  return value.trim();
 }
 
-serve(async (req: any) => {
-  // CORS Preflight
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+function optionalString(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+}
+
+function requiredUrl(value: unknown, fieldName: string): string {
+  try {
+    return requireHttpUrl(value, fieldName);
+  } catch (error) {
+    if (error instanceof EmailInputError) throw error;
+    throw new EmailInputError(`${fieldName} must be a valid http or https URL`);
+  }
+}
+
+function formatSubject(value: string): string {
+  return value.replace(/[\r\n]/g, " ").trim();
+}
+
+async function hasMarketingConsent(email: string): Promise<boolean> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required for marketing emails");
+  }
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("recebe_marketing")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (error) throw new Error(`Could not verify marketing preference: ${error.message}`);
+  return data?.recebe_marketing === true;
+}
+
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", {
+      status: 405,
+      headers: corsHeaders,
+    });
   }
 
   try {
-    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
-    
-    // Remetente oficial (Configurável via Supabase Secrets: RESEND_FROM_EMAIL)
-    // Exemplo em produção: 'Voe Certo <atendimento@voecerto.com.br>'
-    const configuredFrom = Deno.env.get('RESEND_FROM_EMAIL')
-    const fromEmail = configuredFrom || 'Voe Certo <onboarding@resend.dev>'
+    const apiKey = Deno.env.get("RESEND_API_KEY");
+    if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
 
-    if (!RESEND_API_KEY) {
-      console.warn("RESEND_API_KEY não configurada nos secrets do Supabase.")
-      return new Response(
-        JSON.stringify({ 
-          warning: "Chave do Resend pendente. Assim que você configurar a RESEND_API_KEY no Supabase Secrets, o disparo será automático.",
-          status: "simulated" 
-        }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      )
+    let payload: Record<string, unknown>;
+    try {
+      const body: unknown = await request.json();
+      if (typeof body !== "object" || body === null || Array.isArray(body)) {
+        throw new EmailInputError("Request body must be a JSON object");
+      }
+      payload = body as Record<string, unknown>;
+    } catch {
+      throw new EmailInputError("Request body must be a valid JSON object");
     }
 
-    const payload = await req.json().catch(() => ({}))
-    const { action, email, name, planName, daysInactive, resetUrl, streakDays } = payload
-
-    if (!email) {
-      return new Response(
-        JSON.stringify({ error: 'Endereço de e-mail de destino é obrigatório.' }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      )
+    const action = requiredString(payload.action, "action");
+    const email = requiredString(payload.email, "email").toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new EmailInputError("email must be a valid email address");
     }
+    const name = optionalString(payload.name, "Tripulante");
+    const siteUrl = Deno.env.get("SITE_URL") || "https://voecerto.com.br";
+    const appLink = (path: string) => new URL(path, siteUrl).toString();
 
-    const userName = name || 'Tripulante'
-    let subject = 'Mensagem da Voe Certo ✈️'
-    let htmlContent = ''
+    let template: EmailTemplateName;
+    let subject: string;
+    let from: string;
+    let values: Record<string, string>;
+    let rawHtmlKeys: string[] = [];
+    let marketing = false;
 
-    // Seleciona o modelo de e-mail solicitado
     switch (action) {
-      case 'welcome':
-        subject = 'Bem-vindo(a) à Voe Certo ✈️ Sua jornada na aviação começa agora'
-        htmlContent = getWelcomeEmailHtml(userName)
-        break
+      case "welcome":
+        template = "WelcomeEmail";
+        from = "Voe Certo <boasvindas@email.voecerto.com.br>";
+        subject = `Bem-vindo a bordo, ${name} — vamos começar`;
+        values = {
+          nome: name,
+          linkSimulado: appLink("/simulados"),
+        };
+        break;
 
-      case 'plan_activated':
-      case 'plan_confirmation':
-        subject = `Decolagem Autorizada! 🚀 Seu plano ${planName || 'Completo'} foi ativado com sucesso`
-        htmlContent = getPlanConfirmationEmailHtml(userName, planName || 'Completo')
-        break
+      case "plan_activated":
+      case "plan_confirmation":
+        template = "SubscriptionConfirmedEmail";
+        from = "Voe Certo <pagamentos@email.voecerto.com.br>";
+        subject = "Pagamento confirmado — plano Completo ativado";
+        values = {
+          dataProximaCobranca: requiredString(
+            payload.dataProximaCobranca,
+            "dataProximaCobranca",
+          ),
+          linkPainel: appLink("/perfil"),
+        };
+        break;
 
-      case 'inactive_reminder':
-      case 'inactive':
-        subject = `Sentimos sua falta na torre de controle! 📡 Retome seus treinos, ${userName}`
-        htmlContent = getInactiveEmailHtml(userName, Number(daysInactive) || 3)
-        break
+      case "subscription_canceled":
+        template = "SubscriptionCanceledEmail";
+        from = "Voe Certo <pagamentos@email.voecerto.com.br>";
+        subject = "Sua assinatura foi cancelada";
+        values = {
+          dataFimAcesso: requiredString(payload.dataFimAcesso, "dataFimAcesso"),
+          linkReativar: appLink("/premium"),
+        };
+        break;
 
-      case 'password_reset':
-        subject = '🔑 Solicitação de Redefinição de Senha — Voe Certo'
-        htmlContent = getPasswordResetEmailHtml(userName, resetUrl || 'https://voe-certo.vercel.app/reset-password')
-        break
+      case "payment_failed":
+        template = "PaymentFailedEmail";
+        from = "Voe Certo <pagamentos@email.voecerto.com.br>";
+        subject = "Não conseguimos processar seu pagamento";
+        values = {
+          diasPrazo: requiredString(payload.diasPrazo, "diasPrazo"),
+          linkPagamento: requiredUrl(payload.linkPagamento, "linkPagamento"),
+        };
+        break;
 
-      case 'study_reminder':
-      case 'study':
-        subject = 'Hora do seu treino diário de voo! 🛫 Faça 1 simulado hoje'
-        htmlContent = getStudyReminderEmailHtml(userName, Number(streakDays) || 1)
-        break
+      case "renewal_reminder":
+        template = "RenewalReminderEmail";
+        from = "Voe Certo <pagamentos@email.voecerto.com.br>";
+        subject = "Sua renovação acontece em 3 dias";
+        values = {
+          dataRenovacao: requiredString(payload.dataRenovacao, "dataRenovacao"),
+          linkAssinatura: appLink("/perfil"),
+        };
+        break;
 
-      default:
-        subject = 'Notificação — Voe Certo ✈️'
-        htmlContent = getWelcomeEmailHtml(userName)
-        break
-    }
-
-    // Disparo direto para a API do Resend
-    const resendResponse = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${RESEND_API_KEY}`
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [email],
-        subject: subject,
-        html: htmlContent,
-      })
-    })
-
-    const resendResult = await resendResponse.json()
-
-    if (!resendResponse.ok) {
-      console.error("Erro na API do Resend:", resendResult)
-      
-      // Fallback automático para sandbox de testes caso o domínio ainda esteja pendente de verificação
-      if (resendResult?.message?.includes('domain') && fromEmail !== 'Voe Certo <onboarding@resend.dev>') {
-        console.info("Tentando envio via fallback onboarding@resend.dev...")
-        const fallbackRes = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${RESEND_API_KEY}`
-          },
-          body: JSON.stringify({
-            from: 'Voe Certo <onboarding@resend.dev>',
-            to: [email],
-            subject: subject,
-            html: htmlContent,
-          })
-        })
-        const fallbackData = await fallbackRes.json()
-        return new Response(
-          JSON.stringify({ success: true, fallback: true, data: fallbackData }),
-          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        )
+      case "inactive_reminder":
+      case "inactive": {
+        const days = requiredString(payload.dias ?? payload.daysInactive, "dias");
+        template = "InactivityReminderEmail";
+        from = "Voe Certo <lembretes@email.voecerto.com.br>";
+        subject = `${name}, já faz ${days} dias sem treinar`;
+        values = {
+          nome: name,
+          dias: days,
+          linkSimulado: appLink("/simulados"),
+        };
+        break;
       }
 
-      return new Response(
-        JSON.stringify({ error: resendResult?.message || 'Falha ao enviar e-mail via Resend' }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      )
+      case "achievement_unlocked":
+        template = "AchievementUnlockedEmail";
+        from = "Voe Certo <lembretes@email.voecerto.com.br>";
+        subject = `Você desbloqueou a insígnia ${requiredString(payload.nomeInsignia, "nomeInsignia")}`;
+        values = {
+          nome: name,
+          nomeInsignia: requiredString(payload.nomeInsignia, "nomeInsignia"),
+          nivel: requiredString(payload.nivel, "nivel"),
+          descricaoConquista: requiredString(payload.descricaoConquista, "descricaoConquista"),
+          linkInsignias: appLink("/conquistas"),
+        };
+        break;
+
+      case "weekly_progress":
+        template = "WeeklyProgressEmail";
+        from = "Voe Certo <lembretes@email.voecerto.com.br>";
+        subject = "Seu resumo da semana no Voe Certo";
+        values = {
+          nome: name,
+          totalSimulados: requiredString(payload.totalSimulados, "totalSimulados"),
+          percentualAcerto: requiredString(payload.percentualAcerto, "percentualAcerto"),
+          areaFraca: requiredString(payload.areaFraca, "areaFraca"),
+          comentarioMike: requiredString(payload.comentarioMike, "comentarioMike"),
+          linkTreino: appLink("/simulados"),
+        };
+        break;
+
+      case "tester_invite":
+        template = "TesterInviteEmail";
+        from = "Voe Certo <convites@email.voecerto.com.br>";
+        subject = "Você foi convidado para o grupo de testers do Voe Certo";
+        values = {
+          linkConvite: requiredUrl(payload.linkConvite, "linkConvite"),
+        };
+        break;
+
+      case "promotional":
+        template = "PromotionalEmail";
+        from = "Voe Certo <novidades@email.voecerto.com.br>";
+        marketing = true;
+        {
+          const title = requiredString(payload.titulo, "titulo");
+          subject = title;
+          values = {
+            titulo: title,
+            corpo: buildBodyHtml(requiredString(payload.corpo, "corpo")),
+            textoBotao: requiredString(payload.textoBotao, "textoBotao"),
+            linkBotao: requiredUrl(payload.linkBotao, "linkBotao"),
+            unsubscribeUrl: requiredUrl(payload.unsubscribeUrl, "unsubscribeUrl"),
+          };
+          rawHtmlKeys = ["corpo"];
+        }
+        break;
+
+      case "newsletter":
+        template = "NewsletterEmail";
+        from = "Voe Certo <novidades@email.voecerto.com.br>";
+        marketing = true;
+        subject = optionalString(payload.assunto, "Novidades do Voe Certo");
+        values = {
+          itens: buildNewsletterItemsHtml(payload.itens),
+          unsubscribeUrl: requiredUrl(payload.unsubscribeUrl, "unsubscribeUrl"),
+        };
+        rawHtmlKeys = ["itens"];
+        break;
+
+      case "password_reset":
+        template = "PasswordResetEmail";
+        from = "Voe Certo <contas@email.voecerto.com.br>";
+        subject = "Redefinir sua senha";
+        values = {
+          resetUrl: requiredUrl(payload.resetUrl, "resetUrl"),
+        };
+        break;
+
+      default:
+        throw new EmailInputError(`Unsupported email action: ${action}`);
     }
 
-    return new Response(
-      JSON.stringify({ success: true, id: resendResult.id }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    )
+    if (marketing && !(await hasMarketingConsent(email))) {
+      return new Response(
+        JSON.stringify({ success: true, skipped: true, reason: "marketing_opt_out" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
-  } catch (err: any) {
-    console.error("Erro no envio de e-mail:", err)
+    const html = await renderEmailTemplate(template, values, rawHtmlKeys);
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        reply_to: replyTo,
+        subject: formatSubject(subject),
+        html,
+      }),
+    });
+
+    const result = await response.json();
+    if (!response.ok) {
+      console.error("Resend API error:", response.status, result);
+      return new Response(
+        JSON.stringify({ error: "Failed to send email through Resend" }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    return new Response(JSON.stringify({ success: true, id: result.id }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    if (error instanceof EmailInputError) {
+      return new Response(JSON.stringify({ error: error.message }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    console.error("Email sending error:", error);
     return new Response(
-      JSON.stringify({ error: err?.message || 'Erro interno no servidor de e-mail' }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    )
+      JSON.stringify({ error: "Internal email delivery error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
   }
-})
+});

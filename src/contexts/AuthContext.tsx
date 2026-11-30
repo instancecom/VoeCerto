@@ -7,6 +7,7 @@ interface Profile {
   user_id: string;
   email: string;
   full_name: string | null;
+  recebe_marketing: boolean;
   avatar_url: string | null;
   is_premium: boolean;
   premium_expires_at: string | null;

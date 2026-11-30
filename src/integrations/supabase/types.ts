@@ -958,6 +958,7 @@ export type Database = {
           plan_expires_at: string | null
           plan_type: string
           premium_expires_at: string | null
+          recebe_marketing: boolean
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           updated_at: string
@@ -975,6 +976,7 @@ export type Database = {
           plan_expires_at?: string | null
           plan_type?: string
           premium_expires_at?: string | null
+          recebe_marketing?: boolean
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           updated_at?: string
@@ -992,6 +994,7 @@ export type Database = {
           plan_expires_at?: string | null
           plan_type?: string
           premium_expires_at?: string | null
+          recebe_marketing?: boolean
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           updated_at?: string

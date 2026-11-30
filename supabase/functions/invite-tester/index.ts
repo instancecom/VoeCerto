@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
-import { getTesterInviteHtml } from "./emailTemplates.ts";
+import { renderEmailTemplate } from "../_shared/email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,16 +47,12 @@ serve(async (req) => {
 
       // Calculate expiration interval
       let expiresAt: string | null = null;
-      let durationLabel = "30 dias (Acesso padrão)";
       
       if (duration_days) {
         const days = parseInt(duration_days);
         const expiryDate = new Date();
         expiryDate.setDate(expiryDate.getDate() + days);
         expiresAt = expiryDate.toISOString();
-        durationLabel = `${days} dias`;
-      } else if (duration_days === null || duration_days === "unlimited") {
-        durationLabel = "Tempo Ilimitado";
       }
 
       // Check if tester profile already exists in public.profiles
@@ -106,8 +102,14 @@ serve(async (req) => {
       if (testerError) throw new Error(`DB error inserting tester: ${testerError.message}`);
 
       // Send Email invitation via Resend API
-      const signUpUrl = `${new URL(req.url).origin}/auth?mode=signup&email=${encodeURIComponent(formattedEmail)}`;
-      const htmlContent = getTesterInviteHtml(name, durationLabel, signUpUrl);
+      const siteUrl = Deno.env.get("SITE_URL") || "https://voecerto.com.br";
+      const signUpUrl = new URL(
+        `/auth?mode=signup&email=${encodeURIComponent(formattedEmail)}`,
+        siteUrl
+      ).toString();
+      const htmlContent = await renderEmailTemplate("TesterInviteEmail", {
+        linkConvite: signUpUrl,
+      });
 
       const emailResponse = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -116,9 +118,10 @@ serve(async (req) => {
           "Authorization": `Bearer ${RESEND_API_KEY}`
         },
         body: JSON.stringify({
-          from: "Voe Certo <onboarding@resend.dev>",
+          from: "Voe Certo <convites@email.voecerto.com.br>",
           to: [formattedEmail],
-          subject: "🧪 Convite Especial: Seja Tester da Voe Certo e ganhe Premium! ✈️",
+          reply_to: "contato@voecerto.com.br",
+          subject: "Você foi convidado para o grupo de testers do Voe Certo",
           html: htmlContent
         })
       });

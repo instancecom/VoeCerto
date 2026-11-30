@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { BrandingProvider } from "@/contexts/BrandingContext";
 import Index from "./pages/Index";
 import AuthPage from "./pages/AuthPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SimuladosPage from "./pages/SimuladosPage";
 import ExamPage from "./pages/ExamPage";
 import ANACExamPage from "./pages/ANACExamPage";
@@ -49,6 +50,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
               <Route path="/simulados" element={<SimuladosPage />} />
               <Route path="/simulados/:category" element={<SimuladosPage />} />
               <Route path="/simulado-anac" element={<ANACExamPage />} />

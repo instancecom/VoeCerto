@@ -128,13 +128,17 @@ serve(async (req) => {
       // Envia o e-mail transacional de confirmação de plano ativado via Resend
       if (customerEmail) {
         try {
-          await supabase.functions.invoke('send-email', {
+          const { error: emailError } = await supabase.functions.invoke('send-email', {
             body: {
               action: 'plan_activated',
               email: customerEmail,
-              planName: targetPlan.toUpperCase()
+              planName: targetPlan.toUpperCase(),
+              dataProximaCobranca: new Date(expiresAt).toLocaleDateString('pt-BR', {
+                timeZone: 'America/Sao_Paulo'
+              })
             }
           });
+          if (emailError) throw emailError;
           console.log(`E-mail de confirmação do plano [${targetPlan}] enviado para ${customerEmail}`);
         } catch (emailErr) {
           console.warn("Aviso: Falha não-bloqueante ao disparar e-mail via Resend:", emailErr);
@@ -143,6 +147,31 @@ serve(async (req) => {
     } else if (isFutureCancellationEvent) {
       // O aluno cancelou a renovação automática, mas MANTÉM o acesso restante do ciclo que ele já pagou!
       console.log(`Cancelamento de renovação registrado para ${targetUserId}. Acesso mantido até a expiração do ciclo.`);
+      if (customerEmail) {
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("plan_expires_at")
+          .eq("user_id", targetUserId)
+          .maybeSingle();
+
+        if (profileError) throw profileError;
+        if (profile?.plan_expires_at) {
+          const { error: emailError } = await supabase.functions.invoke("send-email", {
+            body: {
+              action: "subscription_canceled",
+              email: customerEmail,
+              dataFimAcesso: new Date(profile.plan_expires_at).toLocaleDateString("pt-BR", {
+                timeZone: "America/Sao_Paulo"
+              })
+            }
+          });
+          if (emailError) {
+            console.warn("Aviso: Falha não-bloqueante ao enviar confirmação de cancelamento:", emailError);
+          }
+        } else {
+          console.warn("Não foi enviado o e-mail de cancelamento: data de fim de acesso indisponível.");
+        }
+      }
     } else if (isImmediateRevokeEvent) {
       // O período pago expirou totalmente OU houve reembolso/estorno -> Revoga o acesso
       console.log(`Revogando plano e acesso para o usuário ${targetUserId}`);

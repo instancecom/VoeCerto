@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
@@ -79,6 +80,7 @@ export default function ProfilePage() {
   const [bio, setBio] = useState('');
   const [targetRole, setTargetRole] = useState('');
   const [targetExamDate, setTargetExamDate] = useState('');
+  const [recebeMarketing, setRecebeMarketing] = useState(profile?.recebe_marketing ?? true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
@@ -102,6 +104,10 @@ export default function ProfilePage() {
       }
     } catch {}
   }, [profile?.full_name, storageKey]);
+
+  useEffect(() => {
+    setRecebeMarketing(profile?.recebe_marketing ?? true);
+  }, [profile?.recebe_marketing]);
 
   // ── Insígnias Conquistadas ──
   const { data: userInsignias = [], isLoading: loadingInsignias } = useUserInsignias();
@@ -172,6 +178,7 @@ export default function ProfilePage() {
         .from('profiles')
         .update({
           full_name: trimmedName,
+          recebe_marketing: recebeMarketing,
           updated_at: new Date().toISOString(),
         })
         .eq('user_id', user.id);
@@ -618,6 +625,23 @@ export default function ProfilePage() {
                 onChange={(e) => setTargetExamDate(e.target.value)}
                 style={{ fontSize: '16px' }}
                 className="rounded-[5px] h-10 text-sm"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-[5px] border border-border p-3">
+              <div className="space-y-1">
+                <Label htmlFor="marketingPreference" className="text-xs font-bold text-foreground">
+                  Receber novidades e promoções
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Você pode alterar essa preferência quando quiser.
+                </p>
+              </div>
+              <Switch
+                id="marketingPreference"
+                checked={recebeMarketing}
+                onCheckedChange={setRecebeMarketing}
+                aria-label="Receber e-mails de marketing"
               />
             </div>
 

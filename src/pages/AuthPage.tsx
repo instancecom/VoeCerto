@@ -19,6 +19,17 @@ const getDriveImageUrl = (url: string | null): string | null => {
   return url;
 };
 
+const getAuthErrorDetails = (error: unknown) => {
+  if (typeof error !== 'object' || error === null) {
+    return { message: '', status: undefined };
+  }
+
+  return {
+    message: 'message' in error && typeof error.message === 'string' ? error.message : '',
+    status: 'status' in error && typeof error.status === 'number' ? error.status : undefined,
+  };
+};
+
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -30,6 +41,41 @@ export default function AuthPage() {
   const location = useLocation();
   const { toast } = useToast();
   const { settings: branding } = useBranding();
+
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Informe seu e-mail',
+        description: 'Digite seu e-mail para receber o link de redefinição.',
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/redefinir-senha`,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Confira seu e-mail',
+        description: 'Se houver uma conta com esse endereço, enviaremos um link para redefinir sua senha.',
+      });
+    } catch (error: unknown) {
+      console.error('Password reset request error:', error);
+      const { message } = getAuthErrorDetails(error);
+      toast({
+        variant: 'destructive',
+        title: 'Não foi possível enviar o link',
+        description: message || 'Tente novamente em alguns instantes.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -89,19 +135,19 @@ export default function AuthPage() {
           navigate('/');
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Auth error:', error);
-      
+      const { message, status } = getAuthErrorDetails(error);
       let errorMessage = 'Ocorreu um erro. Tente novamente.';
       
-      if (error.message?.includes('Invalid login credentials')) {
+      if (message.includes('Invalid login credentials')) {
         errorMessage = 'Email ou senha incorretos.';
-      } else if (error.message?.includes('User already registered')) {
+      } else if (message.includes('User already registered')) {
         errorMessage = 'Este email já está cadastrado. Faça login.';
-      } else if (error.message?.includes('Password should be')) {
+      } else if (message.includes('Password should be')) {
         errorMessage = 'A senha deve ter pelo menos 6 caracteres.';
-      } else if (error.message?.includes('rate limit') || error.status === 429) {
-        errorMessage = 'Muitas tentativas de cadastro. O limite de envio de emails foi atingido, aguarde cerca de uma hora ou use outro provedor de email (SMTP) no Supabase.';
+      } else if (message.includes('rate limit') || status === 429) {
+        errorMessage = 'Muitas tentativas. Aguarde um pouco antes de tentar novamente.';
       }
       
       toast({
@@ -220,6 +266,18 @@ export default function AuthPage() {
                   )}
                 </button>
               </div>
+              {isLogin && (
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    disabled={isLoading}
+                    className="text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </div>
+              )}
             </div>
 
             <Button

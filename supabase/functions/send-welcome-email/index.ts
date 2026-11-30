@@ -1,84 +1,57 @@
-// @ts-ignore
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { getWelcomeEmailHtml } from "./emailTemplates.ts"
+import { renderEmailTemplate } from "../_shared/email.ts";
 
-// A chave da API do Resend deve ser configurada nos secrets do Supabase
-// @ts-ignore
-const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
+const replyTo = "contato@voecerto.com.br";
 
-serve(async (req: any) => {
+Deno.serve(async (request) => {
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405 });
+  }
+
   try {
-    // Permitir apenas requisições POST (Webhook do Supabase)
-    if (req.method !== 'POST') {
-      return new Response(JSON.stringify({ error: 'Method not allowed' }), { 
-        status: 405,
-        headers: { "Content-Type": "application/json" }
-      })
+    const apiKey = Deno.env.get("RESEND_API_KEY");
+    if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
+
+    const payload = await request.json();
+    const record = payload.record;
+    const email = record?.email;
+    if (typeof email !== "string" || !email.trim()) {
+      return Response.json(
+        { error: "Webhook payload does not contain a recipient email" },
+        { status: 400 },
+      );
     }
 
-    const payload = await req.json()
-    
-    // O Webhook do Supabase Database Trigger envia o novo registro em payload.record
-    const record = payload.record
-    
-    // Verificamos se o email existe no payload
-    // OBS: Dependendo da tabela (auth.users ou public.profiles), o campo pode mudar
-    const userEmail = record?.email
-    
-    if (!userEmail) {
-      return new Response(JSON.stringify({ error: 'Nenhum email encontrado no registro do webhook.' }), { 
-        status: 400,
-        headers: { "Content-Type": "application/json" }
-      })
-    }
+    const name = record.full_name || record.first_name || record.nome || "Aeronauta";
+    const siteUrl = Deno.env.get("SITE_URL") || "https://voecerto.com.br";
+    const html = await renderEmailTemplate("WelcomeEmail", {
+      nome: name,
+      linkSimulado: new URL("/simulados", siteUrl).toString(),
+    });
 
-    // Tenta pegar o nome da tabela profiles, caso não exista, usa um default
-    const userName = record?.full_name || record?.first_name || record?.nome || "Aeronauta"
-
-    // Gera o HTML do email usando nossos componentes
-    const htmlContent = getWelcomeEmailHtml(userName)
-
-    // Fazemos a requisição direta para a API do Resend (mais leve que importar a lib inteira no Deno)
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${RESEND_API_KEY}`
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        // IMPORTANTE: Esse email deve ter um domínio verificado no Resend.
-        // Se você ainda não verificou o domínio voecerto.com.br no Resend,
-        // mude o "from" temporariamente para: 'onboarding@resend.dev'
-        from: 'Voe Certo <onboarding@resend.dev>', 
-        to: [userEmail],
-        subject: 'Bem-vindo(a) à Voe Certo ✈️',
-        html: htmlContent,
-      })
-    })
+        from: "Voe Certo <boasvindas@email.voecerto.com.br>",
+        to: [email],
+        reply_to: replyTo,
+        subject: `Bem-vindo a bordo, ${name} — vamos começar`,
+        html,
+      }),
+    });
 
-    if (!res.ok) {
-      const errorData = await res.text()
-      throw new Error(`Erro na API do Resend: ${errorData}`)
+    if (!response.ok) {
+      const errorBody = await response.text();
+      console.error("Resend API error:", response.status, errorBody);
+      return new Response("Unable to send welcome email", { status: 502 });
     }
 
-    const data = await res.json()
-
-    return new Response(
-      JSON.stringify({ message: "Email enviado com sucesso!", id: data.id }),
-      { 
-        status: 200, 
-        headers: { "Content-Type": "application/json" } 
-      }
-    )
-
-  } catch (error: any) {
-    console.error("Erro ao enviar email de boas-vindas:", error.message || error)
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { 
-        status: 500, 
-        headers: { "Content-Type": "application/json" } 
-      }
-    )
+    return Response.json({ success: true });
+  } catch (error) {
+    console.error("Welcome email error:", error);
+    return new Response("Internal email delivery error", { status: 500 });
   }
-})
+});
