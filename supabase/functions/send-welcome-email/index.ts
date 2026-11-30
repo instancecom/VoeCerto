@@ -22,7 +22,7 @@ Deno.serve(async (request) => {
     }
 
     const name = record.full_name || record.first_name || record.nome || "Aeronauta";
-    const siteUrl = Deno.env.get("SITE_URL") || "https://voecerto.com.br";
+    const siteUrl = Deno.env.get("SITE_URL") || "https://www.voecerto.com.br";
     const html = await renderEmailTemplate("WelcomeEmail", {
       nome: name,
       linkSimulado: new URL("/simulados", siteUrl).toString(),

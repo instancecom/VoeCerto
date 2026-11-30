@@ -102,7 +102,7 @@ serve(async (req) => {
       if (testerError) throw new Error(`DB error inserting tester: ${testerError.message}`);
 
       // Send Email invitation via Resend API
-      const siteUrl = Deno.env.get("SITE_URL") || "https://voecerto.com.br";
+      const siteUrl = Deno.env.get("SITE_URL") || "https://www.voecerto.com.br";
       const signUpUrl = new URL(
         `/auth?mode=signup&email=${encodeURIComponent(formattedEmail)}`,
         siteUrl

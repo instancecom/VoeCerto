@@ -90,7 +90,7 @@ Deno.serve(async (request) => {
       throw new EmailInputError("email must be a valid email address");
     }
     const name = optionalString(payload.name, "Tripulante");
-    const siteUrl = Deno.env.get("SITE_URL") || "https://voecerto.com.br";
+    const siteUrl = Deno.env.get("SITE_URL") || "https://www.voecerto.com.br";
     const appLink = (path: string) => new URL(path, siteUrl).toString();
 
     let template: EmailTemplateName;

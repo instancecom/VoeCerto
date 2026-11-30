@@ -12,8 +12,8 @@ Execute `npm run email:templates` antes de implantar as Edge Functions que envia
 
 1. Verifique no Resend o domínio `email.voecerto.com.br` e configure nele os remetentes usados pelos templates.
 2. Gere um segredo em **Supabase Dashboard → Authentication → Hooks → Send Email Hook** e salve o valor completo como secret `SEND_EMAIL_HOOK_SECRET`.
-3. Configure `RESEND_API_KEY` e `SITE_URL` nos secrets do projeto Supabase. O projeto também fornece `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
-4. Em **Authentication → URL Configuration**, permita `${SITE_URL}/redefinir-senha` como URL de redirecionamento.
+3. Configure `RESEND_API_KEY` e `SITE_URL=https://www.voecerto.com.br` nos secrets do projeto Supabase. O projeto também fornece `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+4. Em **Authentication → URL Configuration**, defina `Site URL` como `https://www.voecerto.com.br` e permita `https://www.voecerto.com.br/**` nas URLs de redirecionamento. Mantenha URLs da Vercel apenas se ainda forem necessárias para previews.
 5. Gere os HTMLs e implante `send-auth-email` com `verify_jwt` desativado; a função valida a assinatura do hook com `SEND_EMAIL_HOOK_SECRET`.
 6. Em **Authentication → Hooks → Send Email Hook**, selecione a Edge Function `send-auth-email` e habilite o hook.
 7. Mantenha o provedor de e-mail habilitado em **Authentication → Providers → Email**. Com o hook ativo, o Auth envia os e-mails pelo Resend; não desative o provedor de autenticação.
