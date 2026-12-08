@@ -43,7 +43,6 @@ export default function ProgressPage() {
   const { data: exams, isLoading: examsLoading } = useExams();
   const { data: subcategories } = useSubcategories();
 
-  const [showAllHistory, setShowAllHistory] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<'all' | 'bloco' | 'livre' | 'banca'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isDiagnosticOpen, setIsDiagnosticOpen] = useState(false);
@@ -451,8 +450,8 @@ export default function ProgressPage() {
                         </div>
                       </div>
 
-                      <div className="divide-y divide-border/60">
-                        {(showAllHistory ? filteredHistory : filteredHistory.slice(0, 5)).map(result => {
+                      <div className="max-h-[320px] divide-y divide-border/60 overflow-y-auto overscroll-contain pr-1 sm:max-h-[360px]">
+                        {filteredHistory.map(result => {
                           const exam = exams?.find(e => e.id === result.exam_id);
                           const passed = (Number(result.score) || 0) >= 70;
 
@@ -496,16 +495,6 @@ export default function ProgressPage() {
                         )}
                       </div>
 
-                      {filteredHistory.length > 5 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="mt-2 h-8 w-full rounded-lg text-xs font-semibold text-muted-foreground"
-                          onClick={() => setShowAllHistory(!showAllHistory)}
-                        >
-                          {showAllHistory ? 'Recolher Histórico' : `Exibir mais ${filteredHistory.length - 5} simulados`}
-                        </Button>
-                      )}
                     </section>
                   </div>
 
