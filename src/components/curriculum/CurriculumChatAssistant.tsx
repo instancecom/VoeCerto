@@ -592,7 +592,7 @@ export function CurriculumChatAssistant({
                 onClick={() => handleSendMessage()}
                 disabled={isLoadingMike || isGenerating || !inputText.trim()}
                 size="icon"
-                className="h-8 w-8 shrink-0 rounded-lg bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8] disabled:bg-[#2563EB] disabled:opacity-100"
+                className="h-8 w-8 shrink-0 rounded-full bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8] disabled:bg-[#2563EB] disabled:opacity-100"
                 title="Enviar mensagem"
                 aria-label="Enviar mensagem"
               >
