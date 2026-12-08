@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Shuffle, Loader2 } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 
 export function ExamLoadingScreen() {
   return (
@@ -9,20 +9,13 @@ export function ExamLoadingScreen() {
         animate={{ opacity: 1, scale: 1 }}
         className="text-center max-w-sm"
       >
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-          className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent/10 mb-6"
-        >
-          <Shuffle className="w-8 h-8 text-accent" />
-        </motion.div>
+        <LoaderCircle className="block h-10 w-10 animate-spin text-accent mx-auto mb-6" aria-hidden="true" />
         <h2 className="text-xl font-bold text-foreground mb-2">
           Preparando simulado...
         </h2>
         <p className="text-muted-foreground text-sm">
           Embaralhando questões e alternativas
         </p>
-        <Loader2 className="w-5 h-5 animate-spin text-accent mx-auto mt-4" />
       </motion.div>
     </div>
   );
