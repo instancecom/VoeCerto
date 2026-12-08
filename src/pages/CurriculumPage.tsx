@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   User, Briefcase, GraduationCap, Award, Plus, Trash2, X, ChevronLeft,
-  Download, Save, Loader2, Lock, FileText, Sparkles, Layout, Globe, Star, ArrowRight, Shield, MessageSquare, Edit3, CheckCircle2, Lightbulb, Eye, Calendar, Clock, MapPin, Mail, MoreVertical, Search
+  ChevronRight, Download, Save, Loader2, Lock, FileText, Sparkles, Layout, Globe, Star, ArrowRight, Shield, MessageSquare, Edit3, CheckCircle2, Lightbulb, Eye, Calendar, Clock, MapPin, Mail, MoreVertical, Search
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -64,7 +64,7 @@ export default function CurriculumPage() {
   const [mode, setMode] = useState<'dashboard' | 'chat' | 'editor'>('dashboard');
   const [data, setData] = useState<CurriculumData>(EMPTY_DATA);
   const [newSkill, setNewSkill] = useState('');
-  const [editorSection, setEditorSection] = useState<'dados' | 'resumo' | 'experiencia' | 'formacao' | 'certificados' | 'extras'>('dados');
+  const [editorSection, setEditorSection] = useState<'dados' | 'resumo' | 'experiencia' | 'formacao' | 'certificados' | 'extras' | 'modelo'>('dados');
   const [mobileEditorView, setMobileEditorView] = useState<'edit' | 'preview'>('edit');
   const [isEnhancingSection, setIsEnhancingSection] = useState<string | null>(null);
   
@@ -606,13 +606,6 @@ export default function CurriculumPage() {
     const activeTemplateObj = TEMPLATES.find(t => t.id === (data.template || 'ats').toLowerCase());
 
     const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Aeronauta';
-    const initials = displayName
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p: string) => p[0]?.toUpperCase())
-      .join('') || 'VC';
-
     const SECTIONS = [
       { id: 'dados', label: 'Dados Pessoais', icon: User, desc: 'Nome, contato e localização' },
       { id: 'resumo', label: 'Resumo Profissional', icon: FileText, desc: 'Perfil e objetivo na aviação' },
@@ -620,287 +613,350 @@ export default function CurriculumPage() {
       { id: 'formacao', label: 'Formação Acadêmica', icon: GraduationCap, count: data.education?.length || 0, desc: 'Escolaridade e cursos' },
       { id: 'certificados', label: 'Cursos & ANAC', icon: Award, count: data.certificates?.length || 0, desc: 'CCT, CMS e licenças' },
       { id: 'extras', label: 'Idiomas & Habilidades', icon: Globe, count: (data.languages?.length || 0) + (data.skills?.length || 0), desc: 'Idiomas e competências' },
+      { id: 'modelo', label: 'Modelo de Currículo', icon: Layout, desc: 'Escolha o formato do currículo' },
     ];
 
     const currentSectionIndex = SECTIONS.findIndex(s => s.id === editorSection);
     const prevSection = currentSectionIndex > 0 ? SECTIONS[currentSectionIndex - 1] : null;
     const nextSection = currentSectionIndex < SECTIONS.length - 1 ? SECTIONS[currentSectionIndex + 1] : null;
+    const handleSaveAndContinue = () => {
+      const advance = () => {
+        if (nextSection) {
+          setEditorSection(nextSection.id as typeof editorSection);
+          setMobileEditorView('edit');
+        } else {
+          setMobileEditorView('preview');
+        }
+      };
+
+      if (!user) {
+        advance();
+        return;
+      }
+
+      saveMutation.mutate(data, { onSuccess: advance });
+    };
 
     return (
-      <div className="flex flex-col h-[100dvh] w-screen bg-background overflow-hidden fixed inset-0 z-50 select-text overscroll-none">
-        
-        {/* ── TOPBAR SUPERIOR ── */}
-        <header className="h-14 border-b border-border/80 px-3.5 sm:px-5 flex items-center justify-between shrink-0 bg-card/95 backdrop-blur-md z-20">
-          
-          {/* DESKTOP HEADER */}
-          <div className="hidden lg:flex items-center gap-3 min-w-0">
+      <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen overflow-hidden overscroll-none bg-[#F4F7FB] text-foreground">
+        <aside className="hidden h-full w-40 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-3 md:flex">
+          <div className="space-y-2">
+            <div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMode('dashboard')}
+                className="h-8 w-full justify-start gap-1 px-1 text-[10px] font-medium text-slate-600 hover:bg-slate-100"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Voltar para a galeria
+              </Button>
+              <p className="mt-3 px-1 text-[10px] font-semibold text-slate-500">Edição do currículo</p>
+            </div>
+
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              onClick={() => setMode('dashboard')}
-              className="h-8 px-2.5 gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground rounded-[5px]"
+              onClick={handleStartNewCurriculum}
+              className="h-9 w-full justify-start gap-2 border-slate-200 bg-blue-50/60 px-2 text-[10px] font-semibold text-[#163E7E] shadow-none hover:bg-blue-50"
             >
-              <ChevronLeft className="w-4 h-4 text-primary" />
-              <span>Galeria</span>
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+              <span className="text-left leading-tight">Novo currículo com Mike IA</span>
             </Button>
 
-            <div className="h-4 w-px bg-border" />
+            <nav aria-label="Etapas da edição do currículo" className="space-y-0.5">
+              {SECTIONS.map((section, index) => {
+                const isSelected = editorSection === section.id;
 
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-[4px] overflow-hidden border border-border bg-slate-900 shrink-0">
-                <img
-                  src="/images/avatars/mike_character_curiculum.png"
-                  alt="Mike"
-                  className="w-full h-full object-cover block"
-                />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-sm font-black text-foreground truncate">
-                  {data.profession || data.full_name || 'Editar Currículo'}
-                </h1>
-                <p className="text-[10px] text-muted-foreground truncate">
-                  Modelo: <span className="text-foreground font-semibold">{activeTemplateObj?.name || 'Digital / ATS'}</span>
-                </p>
-              </div>
-            </div>
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    aria-current={isSelected ? 'step' : undefined}
+                    onClick={() => setEditorSection(section.id as typeof editorSection)}
+                    className={`flex h-7 w-full items-center gap-2 rounded-md border-l-2 px-1.5 text-left text-[10px] transition-colors ${
+                      isSelected
+                        ? 'border-[#2563EB] bg-blue-50 font-semibold text-[#163E7E]'
+                        : 'border-transparent text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[9px] ${
+                      isSelected ? 'bg-[#2563EB] text-white' : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      {index + 1}
+                    </span>
+                    <span className="truncate">{section.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          {/* MOBILE HEADER (ULTRA MINIMALISTA) */}
-          <div className="flex lg:hidden items-center justify-between w-full">
+          <div className="rounded-lg border border-blue-100 bg-blue-50/70 p-2.5">
+            <p className="flex items-center gap-1.5 text-[10px] font-semibold text-[#163E7E]">
+              <Lightbulb className="h-3.5 w-3.5 text-[#2563EB]" />
+              Dica do Mike
+            </p>
+            <p className="mt-1 text-[9px] leading-relaxed text-slate-600">
+              Preencha todos os dados para ter um currículo mais completo.
+            </p>
+          </div>
+        </aside>
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <header className="hidden h-[52px] shrink-0 items-center justify-between gap-3 bg-[#163E7E] px-4 text-white md:flex">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10">
+                <User className="h-4 w-4" />
+              </div>
+              <span className="max-w-[160px] truncate text-[10px] font-semibold uppercase tracking-wide">
+                {data.full_name || displayName}
+              </span>
+              <Badge className="shrink-0 rounded-full border border-blue-200/30 bg-blue-100 px-2 py-0 text-[9px] font-medium text-[#163E7E] hover:bg-blue-100">
+                Em edição
+              </Badge>
+            </div>
+
+            <div className="flex min-w-[110px] max-w-[180px] flex-1 items-center gap-2">
+              <span className="shrink-0 text-[9px] font-medium">{currentSectionIndex + 1} de {SECTIONS.length}</span>
+              <div
+                role="progressbar"
+                aria-label="Progresso da edição"
+                aria-valuemin={1}
+                aria-valuemax={SECTIONS.length}
+                aria-valuenow={currentSectionIndex + 1}
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25"
+              >
+                <div
+                  className="h-full rounded-full bg-[#3B82F6] transition-[width]"
+                  style={{ width: `${((currentSectionIndex + 1) / SECTIONS.length) * 100}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setMobileEditorView('preview');
+                  document.getElementById('curriculum-preview-panel')?.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="h-8 gap-1.5 px-2 text-[10px] font-medium text-white hover:bg-white/10 hover:text-white"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Prévia do currículo
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => handleDownloadPDF()}
+                disabled={isDownloadingPDF}
+                className="h-8 gap-1.5 rounded-md bg-white px-2.5 text-[10px] font-semibold text-[#163E7E] hover:bg-blue-50"
+              >
+                {isDownloadingPDF ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                Baixar PDF
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Mais opções" className="h-8 w-8 text-white hover:bg-white/10 hover:text-white">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {user && (
+                    <DropdownMenuItem onClick={() => saveMutation.mutate(data)} disabled={saveMutation.isPending}>
+                      <Save className="mr-2 h-4 w-4" />
+                      Salvar currículo
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={handleStartNewCurriculum}>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Criar com Mike IA
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </header>
+
+          <header className="flex h-12 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-2.5 md:hidden">
             <Button
               variant="ghost"
-              size="sm"
+              size="icon"
+              aria-label="Voltar para a galeria"
               onClick={() => setMode('dashboard')}
-              className="h-8 px-2 gap-1 text-xs font-bold text-muted-foreground hover:text-foreground rounded-[5px]"
+              className="h-8 w-8 text-[#163E7E]"
             >
-              <ChevronLeft className="w-4 h-4 text-primary" />
-              <span>Galeria</span>
+              <ChevronLeft className="h-5 w-5" />
             </Button>
-
-            <div className="text-center min-w-0 px-2 flex-1">
-              <span className="text-xs font-black text-foreground block truncate">
-                {mobileEditorView === 'preview' 
-                  ? 'Prévia do PDF' 
-                  : `${currentSectionIndex + 1}/7 • ${SECTIONS[currentSectionIndex].label}`}
+            <div className="min-w-0 flex-1 px-1 text-center">
+              <span className="block truncate text-[11px] font-semibold uppercase text-[#163E7E]">
+                {data.full_name || displayName}
+              </span>
+              <span className="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-[9px] font-medium text-[#163E7E]">
+                Em edição
               </span>
             </div>
-
-            <Button
-              variant={mobileEditorView === 'preview' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setMobileEditorView(mobileEditorView === 'preview' ? 'edit' : 'preview')}
-              className={`h-8 px-3 text-xs font-bold rounded-[5px] gap-1 shrink-0 ${
-                mobileEditorView === 'preview'
-                  ? 'bg-[#0f172a] text-white hover:bg-slate-800'
-                  : 'border-border text-foreground hover:bg-muted'
-              }`}
-            >
-              {mobileEditorView === 'preview' ? (
-                <>
-                  <Edit3 className="w-3.5 h-3.5" /> Editar
-                </>
-              ) : (
-                <>
-                  <Eye className="w-3.5 h-3.5" /> Prévia
-                </>
-              )}
-            </Button>
-          </div>
-
-          {/* DESKTOP ACTIONS */}
-          <div className="hidden lg:flex items-center gap-2 shrink-0">
-            {user && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => saveMutation.mutate()}
-                disabled={saveMutation.isPending}
-                className="h-8 px-3 gap-1.5 font-bold text-xs rounded-[5px] border-border/80 hover:bg-muted"
-              >
-                {saveMutation.isPending ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5 text-primary" />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Mais opções" className="h-8 w-8 text-[#163E7E]">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {user && (
+                  <DropdownMenuItem onClick={() => saveMutation.mutate(data)} disabled={saveMutation.isPending}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Salvar currículo
+                  </DropdownMenuItem>
                 )}
-                <span>Salvar</span>
-              </Button>
-            )}
+                <DropdownMenuItem onClick={() => setMobileEditorView(mobileEditorView === 'preview' ? 'edit' : 'preview')}>
+                  <Eye className="mr-2 h-4 w-4" />
+                  {mobileEditorView === 'preview' ? 'Voltar para edição' : 'Prévia do currículo'}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleDownloadPDF()} disabled={isDownloadingPDF}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Baixar PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </header>
 
-            <Button
-              size="sm"
-              onClick={() => handleDownloadPDF()}
-              disabled={isDownloadingPDF}
-              className="h-8 px-3.5 gap-1.5 font-bold text-xs bg-primary text-primary-foreground hover:bg-primary/90 rounded-[5px] shadow-sm"
-            >
-              {isDownloadingPDF ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Download className="w-3.5 h-3.5" />
-              )}
-              <span>Baixar PDF</span>
-            </Button>
-          </div>
-        </header>
+          <main className="flex min-h-0 flex-1 overflow-hidden">
+            <div className={`min-h-0 w-full overflow-y-auto bg-[#F7FAFF] p-4 pb-6 sm:p-6 md:flex-[0_0_58%] md:border-r md:border-slate-200 md:p-5 ${
+              mobileEditorView === 'preview' ? 'hidden md:block' : 'block'
+            }`}>
+              <div className="mx-auto w-full max-w-[680px] space-y-3 md:mx-0 md:max-w-none md:space-y-5">
+                <div className="space-y-2 md:hidden">
+                  <div className="flex items-center justify-between">
+                    <h1 className="text-lg font-bold text-[#163E7E]">Seu currículo</h1>
+                    <span className="text-[10px] font-medium text-slate-500">
+                      {currentSectionIndex + 1} de {SECTIONS.length} etapas
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">Complete as etapas para montar seu currículo.</p>
+                  <div
+                    role="progressbar"
+                    aria-label="Progresso da edição"
+                    aria-valuemin={1}
+                    aria-valuemax={SECTIONS.length}
+                    aria-valuenow={currentSectionIndex + 1}
+                    className="h-1.5 overflow-hidden rounded-full bg-slate-200"
+                  >
+                    <div
+                      className="h-full rounded-full bg-[#2563EB] transition-[width]"
+                      style={{ width: `${((currentSectionIndex + 1) / SECTIONS.length) * 100}%` }}
+                    />
+                  </div>
+                </div>
 
-        {/* ── BARRA FINA DE PROGRESSO NO MOBILE (Passos 1 a 7) ── */}
-        {mobileEditorView === 'edit' && (
-          <div className="flex lg:hidden items-center gap-1.5 px-4 py-2 border-b border-border/60 bg-muted/20 shrink-0">
-            {SECTIONS.map((sec, idx) => {
-              const isDone = idx < currentSectionIndex;
-              const isCurrent = idx === currentSectionIndex;
-              return (
-                <button
-                  key={sec.id}
-                  onClick={() => setEditorSection(sec.id as any)}
-                  className={`h-1.5 flex-1 rounded-full transition-all ${
-                    isCurrent
-                      ? 'bg-primary'
-                      : isDone
-                      ? 'bg-primary/40'
-                      : 'bg-muted-foreground/20'
-                  }`}
-                  title={sec.label}
-                />
-              );
-            })}
-          </div>
-        )}
+                <nav aria-label="Etapas do currículo" className="space-y-0.5 md:hidden">
+                  {SECTIONS.map((section, index) => {
+                    const Icon = section.icon;
+                    const isSelected = editorSection === section.id;
 
-        {/* ── CORPO PRINCIPAL (SIDEBAR + WORKSPACE SPLIT) ── */}
-        <div className="flex flex-1 overflow-hidden h-[calc(100dvh-3.5rem)]">
-          
-          {/* ── SIDEBAR DESKTOP (ESTILO CHATGPT STUDIO) ── */}
-          <aside className="hidden md:flex flex-col w-64 border-r border-border/80 bg-muted/15 justify-between shrink-0 p-3 h-full">
-            <div className="space-y-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleStartNewCurriculum}
-                className="w-full justify-start gap-2 text-xs font-bold bg-card border-border/80 hover:bg-muted text-foreground rounded-[5px] h-9 shadow-sm"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                Novo com Mike IA
-              </Button>
-
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-2 mb-1.5">
-                  Seções de Edição
-                </p>
-                {SECTIONS.map((sec) => {
-                  const Icon = sec.icon;
-                  const isSelected = editorSection === sec.id;
-
-                  return (
-                    <button
-                      key={sec.id}
-                      onClick={() => setEditorSection(sec.id as any)}
-                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[5px] text-xs font-semibold transition-all ${
-                        isSelected
-                          ? 'bg-primary/10 text-primary font-bold shadow-xs'
-                          : 'text-foreground/75 hover:bg-muted/60 hover:text-foreground'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
-                        <span className="truncate">{sec.label}</span>
-                      </div>
-                      {typeof sec.count === 'number' && sec.count > 0 && (
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
-                          isSelected ? 'bg-primary text-primary-foreground font-bold' : 'bg-muted text-muted-foreground'
-                        }`}>
-                          {sec.count}
+                    return (
+                      <button
+                        key={section.id}
+                        type="button"
+                        aria-current={isSelected ? 'step' : undefined}
+                        onClick={() => setEditorSection(section.id as typeof editorSection)}
+                        className={`flex min-h-7 w-full items-center justify-between rounded-md border px-2.5 py-1 text-left transition-colors ${
+                          isSelected
+                            ? 'border-blue-100 bg-blue-50 text-[#163E7E]'
+                            : 'border-slate-200 bg-white text-slate-700'
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Icon className={`h-3.5 w-3.5 shrink-0 ${isSelected ? 'text-[#2563EB]' : 'text-slate-500'}`} />
+                          <span className="min-w-0">
+                            <span className="block truncate text-[10px] font-medium">{section.label}</span>
+                            {isSelected && <span className="block text-[9px] text-[#2563EB]">Em andamento</span>}
+                            {!isSelected && index < currentSectionIndex && (
+                              <span className="block text-[9px] text-slate-500">Concluída</span>
+                            )}
+                          </span>
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Perfil no rodapé da Sidebar */}
-            <div className="pt-3 border-t border-border/80 flex items-center gap-2.5 px-1">
-              <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
-                {initials}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-foreground truncate">{displayName}</p>
-                <p className="text-[10px] text-muted-foreground font-medium capitalize">
-                  Plano {planLabel || 'Gratuito'}
-                </p>
-              </div>
-            </div>
-          </aside>
-
-          {/* ── WORKSPACE SPLIT (EDITOR + PREVIEW) ── */}
-          <div className="flex-1 flex overflow-hidden">
-            
-            {/* ── PAINEL DE FORMULÁRIO / EDIÇÃO ── */}
-            <div className={`
-              flex-1 lg:max-w-xl xl:max-w-2xl overflow-y-auto p-4 sm:p-6 space-y-6 border-r border-border/70 bg-background pb-24 lg:pb-6
-              ${mobileEditorView === 'preview' ? 'hidden lg:block' : 'block'}
-            `}>
+                        <ChevronRight className={`h-3.5 w-3.5 shrink-0 ${isSelected ? 'text-[#2563EB]' : 'text-slate-400'}`} />
+                      </button>
+                    );
+                  })}
+                </nav>
 
               {/* SEÇÃO: DADOS PESSOAIS */}
               {editorSection === 'dados' && (
                 <div className="space-y-4">
                   <div>
-                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                      <User className="w-4 h-4 text-primary" /> Dados Pessoais & Contato
+                    <h2 className="text-base font-bold text-[#163E7E]">
+                      Dados Pessoais &amp; Contato
                     </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
+                    <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
                       Informações básicas de identificação e canais de contato com os recrutadores.
                     </p>
                   </div>
 
-                  <Card className="rounded-[5px] border-border/80 shadow-xs">
-                    <CardContent className="p-4 sm:p-5 space-y-4">
+                  <Card className="rounded-lg border-slate-200 bg-white shadow-sm">
+                    <CardContent className="space-y-2.5 p-3 sm:space-y-3 sm:p-4">
                       <div>
-                        <Label className="text-xs font-bold">Nome Completo</Label>
+                        <Label className="text-[10px] font-semibold sm:text-[11px]">
+                          Nome completo <span className="text-red-500">*</span>
+                        </Label>
                         <Input
                           value={data.full_name}
                           onChange={(e) => updateField('full_name', e.target.value)}
                           placeholder="Ex: Ana Maria Silva"
-                          className="mt-1 text-xs rounded-[5px]"
+                          className="mt-1 h-7 rounded-md border-slate-200 text-xs"
                         />
                       </div>
-                      <div>
-                        <Label className="text-xs font-bold">Cargo Desejado / Área de Atuação</Label>
-                        <Input
-                          value={data.profession}
-                          onChange={(e) => updateField('profession', e.target.value)}
-                          placeholder="Ex: Comissária de Bordo / ANAC CCT"
-                          className="mt-1 text-xs rounded-[5px]"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                          <Label className="text-xs font-bold">E-mail</Label>
+                          <Label className="text-[10px] font-semibold sm:text-[11px]">
+                            Cargo desejado / Área de atuação <span className="text-red-500">*</span>
+                          </Label>
                           <Input
-                            value={data.email}
-                            onChange={(e) => updateField('email', e.target.value)}
-                            placeholder="seu.email@exemplo.com"
-                            className="mt-1 text-xs rounded-[5px]"
+                            value={data.profession}
+                            onChange={(e) => updateField('profession', e.target.value)}
+                            placeholder="Ex: Comissário(a) de Bordo"
+                            className="mt-1 h-7 rounded-md border-slate-200 text-xs"
                           />
                         </div>
                         <div>
-                          <Label className="text-xs font-bold">Telefone com DDD</Label>
+                          <Label className="text-[10px] font-semibold sm:text-[11px]">
+                            Telefone com DDD <span className="text-red-500">*</span>
+                          </Label>
                           <Input
                             value={data.phone}
                             onChange={(e) => updateField('phone', e.target.value)}
                             placeholder="(11) 98888-7777"
-                            className="mt-1 text-xs rounded-[5px]"
+                            className="mt-1 h-7 rounded-md border-slate-200 text-xs"
                           />
                         </div>
                       </div>
                       <div>
-                        <Label className="text-xs font-bold">Cidade e Estado</Label>
+                        <Label className="text-[10px] font-semibold sm:text-[11px]">
+                          E-mail <span className="text-red-500">*</span>
+                        </Label>
+                        <Input
+                          value={data.email}
+                          onChange={(e) => updateField('email', e.target.value)}
+                          placeholder="seu.email@exemplo.com"
+                          className="mt-1 h-7 rounded-md border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-[10px] font-semibold sm:text-[11px]">
+                          Cidade e Estado <span className="text-red-500">*</span>
+                        </Label>
                         <Input
                           value={data.city}
                           onChange={(e) => updateField('city', e.target.value)}
                           placeholder="Ex: São Paulo - SP"
-                          className="mt-1 text-xs rounded-[5px]"
+                          className="mt-1 h-7 rounded-md border-slate-200 text-xs"
                         />
                       </div>
+                      <p className="flex items-center gap-1.5 pt-0.5 text-[10px] text-slate-500">
+                        <CheckCircle2 className="h-3 w-3 text-[#2563EB]" />
+                        Salve para manter suas alterações na galeria.
+                      </p>
                     </CardContent>
                   </Card>
                 </div>
@@ -1357,98 +1413,137 @@ export default function CurriculumPage() {
                 </div>
               )}
 
+              {editorSection === 'modelo' && (
+                <div className="space-y-4">
+                  <div>
+                    <h2 className="text-base font-bold text-[#163E7E]">Modelo de currículo</h2>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Escolha o formato que melhor representa seu perfil profissional.
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    {TEMPLATES.map((template) => {
+                      const TemplateIcon = template.icon;
+                      const isSelected = (data.template || 'ats').toLowerCase() === template.id;
+
+                      return (
+                        <button
+                          key={template.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => updateField('template', template.id)}
+                          className={`flex w-full items-start gap-3 rounded-lg border bg-white p-4 text-left transition-colors ${
+                            isSelected
+                              ? 'border-[#2563EB] ring-1 ring-[#2563EB]/15'
+                              : 'border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <TemplateIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#2563EB]" />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold text-slate-900">{template.name}</span>
+                              {isSelected && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2563EB]" />}
+                            </span>
+                            <span className="mt-1 block text-xs leading-relaxed text-slate-600">{template.desc}</span>
+                            <span className="mt-2 inline-flex rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-[#163E7E]">
+                              {template.badge}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Navegação entre seções DESKTOP (Voltar / Avançar) */}
-              <div className="hidden lg:flex pt-4 border-t border-border/80 items-center justify-between">
+              <div className="hidden items-center justify-between border-t border-slate-200 pt-4 md:flex">
                 {prevSection ? (
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    onClick={() => setEditorSection(prevSection.id as any)}
-                    className="text-xs font-semibold rounded-[5px] h-8 px-3"
+                    onClick={() => setEditorSection(prevSection.id as typeof editorSection)}
+                    className="h-8 gap-1.5 rounded-md border-slate-200 px-3 text-xs font-medium"
                   >
-                    ← {prevSection.label}
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    Voltar
                   </Button>
                 ) : <div />}
 
-                {nextSection && (
-                  <Button
-                    size="sm"
-                    onClick={() => setEditorSection(nextSection.id as any)}
-                    className="text-xs font-bold rounded-[5px] h-8 px-3.5 bg-muted hover:bg-muted/80 text-foreground border border-border"
-                  >
-                    {nextSection.label} →
-                  </Button>
-                )}
+                <Button
+                  size="sm"
+                  onClick={handleSaveAndContinue}
+                  disabled={saveMutation.isPending}
+                  className="h-8 gap-1.5 rounded-md bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                >
+                  {saveMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {user
+                    ? (nextSection ? 'Salvar e continuar' : 'Concluir edição')
+                    : (nextSection ? 'Continuar' : 'Concluir edição')}
+                  {nextSection && <ChevronRight className="h-3.5 w-3.5" />}
+                </Button>
               </div>
+            </div>
             </div>
 
             {/* ── PAINEL DIREITO: PRÉVIA EM TEMPO REAL (A4) ── */}
-            <div className={`
-              flex-1 bg-muted/30 p-4 sm:p-6 overflow-y-auto flex flex-col items-center justify-start pb-24 lg:pb-6
-              ${mobileEditorView === 'edit' ? 'hidden lg:flex' : 'flex'}
-            `}>
+            <div
+              id="curriculum-preview-panel"
+              className={`min-h-0 flex-1 flex-col items-center justify-start overflow-y-auto bg-[#EEF3FA] p-4 sm:p-6 md:flex ${
+                mobileEditorView === 'edit' ? 'hidden' : 'flex'
+              }`}
+            >
               <div className="w-full max-w-[210mm] space-y-3">
-                <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-                  <span className="font-bold flex items-center gap-1.5">
+                <div className="flex items-center justify-between px-1 text-xs text-slate-500">
+                  <span className="flex items-center gap-1.5 font-semibold">
                     <CheckCircle2 className="w-3.5 h-3.5 text-success" />
                     Visualização em Tempo Real ({activeTemplateObj?.name || 'Digital / ATS'})
                   </span>
                   <span className="font-mono text-[10px] hidden sm:inline">Formato A4 (210mm × 297mm)</span>
                 </div>
 
-                <div className="shadow-lg rounded-[2px] overflow-hidden border border-border/80 bg-white">
+                <div className="overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-lg">
                   <CurriculumPreview data={data} />
                 </div>
               </div>
             </div>
 
-          </div>
-        </div>
+          </main>
 
         {/* ── BARRA FIXA DE AÇÃO NO MOBILE (RODAPÉ) ── */}
-        <div className="flex lg:hidden items-center justify-between p-3 border-t border-border bg-card/95 backdrop-blur-md shrink-0 gap-2 z-20">
+        <div className="z-20 flex shrink-0 items-center gap-2 border-t border-slate-200 bg-white/95 p-2.5 pb-[max(env(safe-area-inset-bottom,0px),0.75rem)] backdrop-blur-md md:hidden">
           {mobileEditorView === 'edit' ? (
             <>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                disabled={currentSectionIndex === 0}
-                onClick={() => prevSection && setEditorSection(prevSection.id as any)}
-                className="text-xs font-semibold rounded-[5px] h-9 px-3 disabled:opacity-30"
+                onClick={() => prevSection
+                  ? setEditorSection(prevSection.id as typeof editorSection)
+                  : setMode('dashboard')}
+                className="h-9 flex-1 gap-1 rounded-md border-slate-200 px-2 text-[10px] font-medium text-[#163E7E]"
               >
-                ← Anterior
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Voltar
               </Button>
-
-              {user && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => saveMutation.mutate()}
-                  disabled={saveMutation.isPending}
-                  className="text-xs font-bold rounded-[5px] h-9 px-3 border-border hover:bg-muted"
-                >
-                  {saveMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 text-primary" />}
-                  <span className="hidden xs:inline">Salvar</span>
-                </Button>
-              )}
-
-              {nextSection ? (
-                <Button
-                  size="sm"
-                  onClick={() => setEditorSection(nextSection.id as any)}
-                  className="text-xs font-bold rounded-[5px] h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  Próximo →
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  onClick={() => setMobileEditorView('preview')}
-                  className="text-xs font-bold rounded-[5px] h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  Ver Prévia →
-                </Button>
-              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setMobileEditorView('preview')}
+                className="h-9 flex-1 gap-1 rounded-md border-slate-200 px-2 text-[10px] font-medium text-[#163E7E]"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Prévia
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleSaveAndContinue}
+                disabled={saveMutation.isPending}
+                className="h-9 flex-[1.35] gap-1 rounded-md bg-[#2563EB] px-2 text-[10px] font-semibold text-white hover:bg-[#1D4ED8]"
+              >
+                {saveMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span className="text-[9px]">{user ? (nextSection ? 'Salvar e continuar' : 'Concluir') : (nextSection ? 'Continuar' : 'Concluir')}</span>
+                {nextSection && <ChevronRight className="h-3.5 w-3.5" />}
+              </Button>
             </>
           ) : (
             <>
@@ -1456,24 +1551,36 @@ export default function CurriculumPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setMobileEditorView('edit')}
-                className="text-xs font-bold rounded-[5px] h-9 px-3 border-border"
+                className="h-9 flex-1 gap-1 rounded-md border-slate-200 px-2 text-[10px] font-medium text-[#163E7E]"
               >
-                ← Voltar a Editar
+                <Edit3 className="h-3.5 w-3.5" />
+                Editar
               </Button>
-
+              {user && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => saveMutation.mutate(data)}
+                  disabled={saveMutation.isPending}
+                  className="h-9 flex-1 gap-1 rounded-md border-slate-200 px-2 text-[10px] font-medium text-[#163E7E]"
+                >
+                  {saveMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                  Salvar
+                </Button>
+              )}
               <Button
                 size="sm"
                 onClick={() => handleDownloadPDF()}
                 disabled={isDownloadingPDF}
-                className="text-xs font-bold rounded-[5px] h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 ml-2"
+                className="h-9 flex-1 gap-1 rounded-md bg-[#2563EB] px-2 text-[10px] font-semibold text-white hover:bg-[#1D4ED8]"
               >
-                {isDownloadingPDF ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Download className="w-3.5 h-3.5 mr-1" />}
+                {isDownloadingPDF ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                 Baixar PDF
               </Button>
             </>
           )}
         </div>
-
+      </div>
       </div>
     );
   }
