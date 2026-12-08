@@ -207,37 +207,58 @@ export type Database = {
       }
       career_guide_steps: {
         Row: {
+          action_items: Json
           created_at: string | null
           description: string | null
+          estimated_cost: string | null
+          estimated_time: string | null
           guide_id: string
           id: string
+          mike_tip: string | null
           microcourse_ids: string[] | null
           simulado_ids: string[] | null
           step_order: number | null
           title: string
           updated_at: string | null
+          useful_links: Json
+          what_is: string | null
+          why_it_matters: string | null
         }
         Insert: {
+          action_items?: Json
           created_at?: string | null
           description?: string | null
+          estimated_cost?: string | null
+          estimated_time?: string | null
           guide_id: string
           id?: string
+          mike_tip?: string | null
           microcourse_ids?: string[] | null
           simulado_ids?: string[] | null
           step_order?: number | null
           title: string
           updated_at?: string | null
+          useful_links?: Json
+          what_is?: string | null
+          why_it_matters?: string | null
         }
         Update: {
+          action_items?: Json
           created_at?: string | null
           description?: string | null
+          estimated_cost?: string | null
+          estimated_time?: string | null
           guide_id?: string
           id?: string
+          mike_tip?: string | null
           microcourse_ids?: string[] | null
           simulado_ids?: string[] | null
           step_order?: number | null
           title?: string
           updated_at?: string | null
+          useful_links?: Json
+          what_is?: string | null
+          why_it_matters?: string | null
         }
         Relationships: [
           {
@@ -677,6 +698,7 @@ export type Database = {
         Row: {
           completed: boolean | null
           completed_at: string | null
+          completed_items: Json
           created_at: string | null
           id: string
           step_id: string
@@ -685,6 +707,7 @@ export type Database = {
         Insert: {
           completed?: boolean | null
           completed_at?: string | null
+          completed_items?: Json
           created_at?: string | null
           id?: string
           step_id: string
@@ -693,6 +716,7 @@ export type Database = {
         Update: {
           completed?: boolean | null
           completed_at?: string | null
+          completed_items?: Json
           created_at?: string | null
           id?: string
           step_id?: string

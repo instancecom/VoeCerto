@@ -6,6 +6,13 @@ export interface CareerGuideStep {
   guide_id: string;
   title: string;
   description: string | null;
+  estimated_time: string | null;
+  estimated_cost: string | null;
+  what_is: string | null;
+  why_it_matters: string | null;
+  action_items: string[];
+  useful_links: { title: string; url: string }[];
+  mike_tip: string | null;
   step_order: number;
   simulado_ids: string[];
   microcourse_ids: string[];
@@ -55,6 +62,8 @@ export function useCareerGuideWithSteps(guideId: string | undefined) {
         ...s,
         simulado_ids: Array.isArray(s.simulado_ids) ? s.simulado_ids : [],
         microcourse_ids: Array.isArray(s.microcourse_ids) ? s.microcourse_ids : [],
+        action_items: Array.isArray(s.action_items) ? s.action_items : [],
+        useful_links: Array.isArray(s.useful_links) ? s.useful_links : [],
       }));
 
       return { ...guideRes.data, steps } as CareerGuide;
@@ -116,6 +125,13 @@ export function useUpsertGuideStep() {
       guide_id: string;
       title: string;
       description?: string;
+      estimated_time?: string | null;
+      estimated_cost?: string | null;
+      what_is?: string | null;
+      why_it_matters?: string | null;
+      action_items?: string[];
+      useful_links?: { title: string; url: string }[];
+      mike_tip?: string | null;
       step_order: number;
       simulado_ids: string[];
       microcourse_ids: string[];
@@ -126,6 +142,13 @@ export function useUpsertGuideStep() {
           .update({
             title: step.title,
             description: step.description || null,
+            estimated_time: step.estimated_time || null,
+            estimated_cost: step.estimated_cost || null,
+            what_is: step.what_is || null,
+            why_it_matters: step.why_it_matters || null,
+            action_items: step.action_items || [],
+            useful_links: step.useful_links || [],
+            mike_tip: step.mike_tip || null,
             step_order: step.step_order,
             simulado_ids: step.simulado_ids,
             microcourse_ids: step.microcourse_ids,
@@ -139,6 +162,13 @@ export function useUpsertGuideStep() {
             guide_id: step.guide_id,
             title: step.title,
             description: step.description || null,
+            estimated_time: step.estimated_time || null,
+            estimated_cost: step.estimated_cost || null,
+            what_is: step.what_is || null,
+            why_it_matters: step.why_it_matters || null,
+            action_items: step.action_items || [],
+            useful_links: step.useful_links || [],
+            mike_tip: step.mike_tip || null,
             step_order: step.step_order,
             simulado_ids: step.simulado_ids,
             microcourse_ids: step.microcourse_ids,
@@ -190,6 +220,42 @@ export function useGuideStepProgress(guideId: string | undefined) {
         .in('step_id', stepIds);
       if (error) throw error;
       return data || [];
+    },
+  });
+}
+
+export function useUpdateGuideStepChecklist() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      stepId,
+      guideId,
+      completedItems,
+      totalItems,
+    }: {
+      stepId: string;
+      guideId: string;
+      completedItems: number[];
+      totalItems: number;
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      const completed = totalItems > 0 && completedItems.length === totalItems;
+      const { error } = await supabase
+        .from('guide_step_progress')
+        .upsert({
+          user_id: user.id,
+          step_id: stepId,
+          completed,
+          completed_at: completed ? new Date().toISOString() : null,
+          completed_items: completedItems,
+        }, { onConflict: 'user_id,step_id' });
+      if (error) throw error;
+      return { guideId };
+    },
+    onSuccess: ({ guideId }) => {
+      qc.invalidateQueries({ queryKey: ['guide-step-progress', guideId] });
     },
   });
 }

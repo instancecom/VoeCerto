@@ -39,6 +39,13 @@ interface StepForm {
   id?: string;
   title: string;
   description: string;
+  estimated_time: string;
+  estimated_cost: string;
+  what_is: string;
+  why_it_matters: string;
+  action_items: string[];
+  useful_links: { title: string; url: string }[];
+  mike_tip: string;
   simulado_ids: string[];
   microcourse_ids: string[];
 }
@@ -254,6 +261,13 @@ function GuideStepsEditor({ guideId, onBack }: { guideId: string; onBack: () => 
     setEditingStep({
       title: '',
       description: '',
+      estimated_time: '',
+      estimated_cost: '',
+      what_is: '',
+      why_it_matters: '',
+      action_items: [],
+      useful_links: [],
+      mike_tip: '',
       simulado_ids: [],
       microcourse_ids: [],
     });
@@ -265,6 +279,13 @@ function GuideStepsEditor({ guideId, onBack }: { guideId: string; onBack: () => 
       id: step.id,
       title: step.title,
       description: step.description || '',
+      estimated_time: step.estimated_time || '',
+      estimated_cost: step.estimated_cost || '',
+      what_is: step.what_is || '',
+      why_it_matters: step.why_it_matters || '',
+      action_items: step.action_items || [],
+      useful_links: step.useful_links || [],
+      mike_tip: step.mike_tip || '',
       simulado_ids: step.simulado_ids || [],
       microcourse_ids: step.microcourse_ids || [],
     });
@@ -272,12 +293,27 @@ function GuideStepsEditor({ guideId, onBack }: { guideId: string; onBack: () => 
 
   const handleSaveStep = async () => {
     if (!editingStep?.title.trim()) return toast.error('Título da etapa obrigatório');
+    const hasInvalidLink = editingStep.useful_links.some(link => {
+      const title = link.title.trim();
+      const url = link.url.trim();
+      return (title || url) && (!title || !/^https?:\/\//i.test(url));
+    });
+    if (hasInvalidLink) return toast.error('Preencha o nome e uma URL http(s) válida para cada link.');
     try {
       await upsertStep.mutateAsync({
         id: editingStep.id,
         guide_id: guideId,
         title: editingStep.title.trim(),
         description: editingStep.description.trim(),
+        estimated_time: editingStep.estimated_time.trim(),
+        estimated_cost: editingStep.estimated_cost.trim(),
+        what_is: editingStep.what_is.trim(),
+        why_it_matters: editingStep.why_it_matters.trim(),
+        action_items: editingStep.action_items.map(item => item.trim()).filter(Boolean),
+        useful_links: editingStep.useful_links
+          .map(link => ({ title: link.title.trim(), url: link.url.trim() }))
+          .filter(link => link.title && link.url),
+        mike_tip: editingStep.mike_tip.trim(),
         step_order: isNew ? (guide?.steps?.length || 0) : (guide?.steps?.findIndex(s => s.id === editingStep.id) ?? 0),
         simulado_ids: editingStep.simulado_ids,
         microcourse_ids: editingStep.microcourse_ids,
@@ -385,6 +421,92 @@ function GuideStepsEditor({ guideId, onBack }: { guideId: string; onBack: () => 
               placeholder="O que o aluno deve fazer nesta etapa..." 
               rows={4} 
             />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>Tempo estimado</Label>
+              <Input value={editingStep.estimated_time} onChange={e => setEditingStep({ ...editingStep, estimated_time: e.target.value })} placeholder="Ex.: 1 dia" />
+            </div>
+            <div>
+              <Label>Custo estimado</Label>
+              <Input value={editingStep.estimated_cost} onChange={e => setEditingStep({ ...editingStep, estimated_cost: e.target.value })} placeholder="Ex.: R$ 0,00" />
+            </div>
+          </div>
+          <div>
+            <Label>O que é</Label>
+            <Textarea value={editingStep.what_is} onChange={e => setEditingStep({ ...editingStep, what_is: e.target.value })} placeholder="Explique o que é esta etapa..." rows={3} />
+          </div>
+          <div>
+            <Label>Por que importa</Label>
+            <Textarea value={editingStep.why_it_matters} onChange={e => setEditingStep({ ...editingStep, why_it_matters: e.target.value })} placeholder="Explique por que esta etapa é importante..." rows={3} />
+          </div>
+          <div className="space-y-2">
+            <Label>O que fazer</Label>
+            {editingStep.action_items.map((item, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <Input
+                  value={item}
+                  onChange={e => setEditingStep({
+                    ...editingStep,
+                    action_items: editingStep.action_items.map((current, itemIndex) => itemIndex === index ? e.target.value : current),
+                  })}
+                  placeholder={`Ação ${index + 1}`}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Remover ação"
+                  onClick={() => setEditingStep({ ...editingStep, action_items: editingStep.action_items.filter((_, itemIndex) => itemIndex !== index) })}
+                >
+                  <Trash2 className="w-4 h-4 text-destructive" />
+                </Button>
+              </div>
+            ))}
+            <Button type="button" variant="outline" size="sm" onClick={() => setEditingStep({ ...editingStep, action_items: [...editingStep.action_items, ''] })}>
+              <Plus className="w-4 h-4 mr-2" />Adicionar ação
+            </Button>
+            <p className="text-xs text-muted-foreground">O status da etapa será concluído automaticamente quando o usuário marcar todas as ações.</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Links úteis</Label>
+            {editingStep.useful_links.map((link, index) => (
+              <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                <Input
+                  value={link.title}
+                  onChange={e => setEditingStep({
+                    ...editingStep,
+                    useful_links: editingStep.useful_links.map((current, linkIndex) => linkIndex === index ? { ...current, title: e.target.value } : current),
+                  })}
+                  placeholder="Nome do link"
+                />
+                <Input
+                  value={link.url}
+                  onChange={e => setEditingStep({
+                    ...editingStep,
+                    useful_links: editingStep.useful_links.map((current, linkIndex) => linkIndex === index ? { ...current, url: e.target.value } : current),
+                  })}
+                  placeholder="https://..."
+                  type="url"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Remover link"
+                  onClick={() => setEditingStep({ ...editingStep, useful_links: editingStep.useful_links.filter((_, linkIndex) => linkIndex !== index) })}
+                >
+                  <Trash2 className="w-4 h-4 text-destructive" />
+                </Button>
+              </div>
+            ))}
+            <Button type="button" variant="outline" size="sm" onClick={() => setEditingStep({ ...editingStep, useful_links: [...editingStep.useful_links, { title: '', url: '' }] })}>
+              <Plus className="w-4 h-4 mr-2" />Adicionar link
+            </Button>
+          </div>
+          <div>
+            <Label>Dica do Mike</Label>
+            <Textarea value={editingStep.mike_tip} onChange={e => setEditingStep({ ...editingStep, mike_tip: e.target.value })} placeholder="Uma dica para orientar o aluno..." rows={3} />
           </div>
 
           {/* Simulados */}

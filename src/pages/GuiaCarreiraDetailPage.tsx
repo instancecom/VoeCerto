@@ -12,6 +12,8 @@ import {
   useCareerGuideWithSteps,
   useGuideStepProgress,
   useToggleStepProgress,
+  useUpdateGuideStepChecklist,
+  type CareerGuideStep,
 } from '@/hooks/useCareerGuides';
 import { useSimuladoOptions } from '@/hooks/useGuiaEtapas';
 import { useQuery } from '@tanstack/react-query';
@@ -20,8 +22,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePlan } from '@/hooks/usePlan';
 import {
   ArrowLeft, ArrowRight, BookOpen, GraduationCap, CheckCircle2, Lock, Crown, Plane, Sparkles,
-  PlayCircle, MapPin, Navigation, ListFilter, Map as MapIcon, X, Check
+  PlayCircle, MapPin, Navigation, ListFilter, Map as MapIcon, X, Check,
+  Clock3, CircleDollarSign, FileText, Target, ListChecks, Link as LinkIcon, Lightbulb, ExternalLink, Rocket,
 } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 
 function useMicrocourseMap() {
@@ -44,12 +48,13 @@ export default function GuiaCarreiraDetailPage() {
   const toggleProgress = useToggleStepProgress();
   const { data: simuladoOptions } = useSimuladoOptions();
   const { data: microcourseMap } = useMicrocourseMap();
+  const updateChecklist = useUpdateGuideStepChecklist();
 
   // Visualização: 'map' (Rota de Voo com Pins) ou 'list' (Visão em Lista)
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
 
   // Modal para detalhar a etapa ao clicar no Pin
-  const [selectedStepModal, setSelectedStepModal] = useState<{ step: any; index: number } | null>(null);
+  const [selectedStepModal, setSelectedStepModal] = useState<{ step: CareerGuideStep; index: number } | null>(null);
 
   // Modal para conversão/login se o usuário não autenticado tentar fazer check
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -66,6 +71,51 @@ export default function GuiaCarreiraDetailPage() {
   const totalSteps = guide?.steps?.length || 0;
   const completedCount = totalSteps > 0 ? guide!.steps!.filter(s => completedStepIds.has(s.id)).length : 0;
   const progressPercent = totalSteps > 0 ? Math.round((completedCount / totalSteps) * 100) : 0;
+  const selectedStep = selectedStepModal?.step;
+  const selectedProgress = selectedStep
+    ? progress?.find(item => item.step_id === selectedStep.id)
+    : undefined;
+  const storedCompletedItems = Array.isArray(selectedProgress?.completed_items)
+    ? selectedProgress.completed_items.filter((item): item is number => typeof item === 'number')
+    : [];
+  const checkedItems = selectedProgress?.completed && !storedCompletedItems.length && selectedStep?.action_items?.length
+    ? selectedStep.action_items.map((_: string, index: number) => index)
+    : storedCompletedItems;
+  const completedItemCount = checkedItems.length;
+  const stepPercent = selectedStep?.action_items?.length
+    ? Math.round((completedItemCount / selectedStep.action_items.length) * 100)
+    : selectedProgress?.completed ? 100 : 0;
+
+  const handleToggleChecklistItem = async (step: CareerGuideStep, itemIndex: number) => {
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    const row = progress?.find(item => item.step_id === step.id);
+    const previousItems = Array.isArray(row?.completed_items)
+      ? row.completed_items.filter((item): item is number => typeof item === 'number')
+      : row?.completed && !step.action_items?.length
+        ? []
+        : row?.completed && (!Array.isArray(row.completed_items) || row.completed_items.length === 0)
+          ? step.action_items.map((_: string, index: number) => index)
+          : [];
+    const nextItems = previousItems.includes(itemIndex)
+      ? previousItems.filter(index => index !== itemIndex)
+      : [...previousItems, itemIndex];
+
+    try {
+      await updateChecklist.mutateAsync({
+        stepId: step.id,
+        guideId: guideId!,
+        completedItems: nextItems,
+        totalItems: step.action_items.length,
+      });
+    } catch (error) {
+      toast.error('Não foi possível salvar seu progresso.');
+      console.error(error);
+    }
+  };
 
   const getSimuladoLabel = (item: string) => {
     const [id, mode] = item.split(':');
@@ -451,8 +501,14 @@ export default function GuiaCarreiraDetailPage() {
                             {isCompleted ? <Check className="w-5 h-5" /> : index + 1}
                           </div>
                           <div>
-                            <h3 className="text-base sm:text-lg font-bold text-foreground">{step.title}</h3>
-                            <p className="text-xs text-muted-foreground">Etapa {index + 1} de {totalSteps}</p>
+                            <button
+                              type="button"
+                              className="text-left"
+                              onClick={() => setSelectedStepModal({ step, index })}
+                            >
+                              <h3 className="text-base font-bold text-foreground hover:text-primary sm:text-lg">{step.title}</h3>
+                              <p className="text-xs text-muted-foreground">Etapa {index + 1} de {totalSteps}</p>
+                            </button>
                           </div>
                         </div>
 
@@ -509,105 +565,274 @@ export default function GuiaCarreiraDetailPage() {
       {/* MODAL DETALHADO AO CLICAR NO PIN DO MAPA                           */}
       {/* =================================================================== */}
       <Dialog open={!!selectedStepModal} onOpenChange={(open) => !open && setSelectedStepModal(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 rounded-[5px] border-border bg-card">
+        <DialogContent className="flex h-[calc(100dvh-1rem)] max-h-[900px] w-[calc(100vw-1rem)] max-w-[980px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl md:h-auto md:max-h-[90vh]">
           {selectedStepModal && (
             <>
-              {/* Header do Modal */}
-              <div className="bg-primary text-primary-foreground p-6 relative border-b border-primary/20">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-amber-400 text-slate-900 font-black text-xl flex items-center justify-center shrink-0 shadow-md">
-                      {selectedStepModal.index + 1}
+              <div className="shrink-0 bg-gradient-to-r from-blue-50 via-white to-sky-100 text-slate-900">
+                <div className="relative overflow-hidden px-5 pb-3 pt-5 sm:px-7 sm:pt-6">
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_5%,rgba(59,130,246,0.12),transparent_45%)]" />
+                  <div className="relative">
+                    <Badge variant="outline" className="mb-1 border-blue-200 bg-white/70 text-blue-700">
+                      Guia de carreira
+                    </Badge>
+                    <DialogTitle className="text-lg font-extrabold leading-tight text-slate-900 sm:text-2xl">
+                      {guide?.title || 'Visão geral da jornada'}
+                    </DialogTitle>
+                    {guide?.description && (
+                      <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">{guide.description}</p>
+                    )}
+                  </div>
+                </div>
+                <nav aria-label="Etapas do guia" className="relative flex gap-1 overflow-x-auto border-t border-blue-100 px-4 py-2 sm:px-7">
+                  {guide?.steps?.map((step, index) => {
+                    const isDone = completedStepIds.has(step.id);
+                    const isSelected = index === selectedStepModal.index;
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        onClick={() => setSelectedStepModal({ step, index })}
+                        aria-current={isSelected ? 'step' : undefined}
+                        className={`flex min-w-[72px] flex-1 flex-col items-center gap-1 border-b-2 px-1 pb-1.5 text-center transition-colors sm:min-w-[88px] ${
+                          isSelected ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-blue-700'
+                        }`}
+                      >
+                        <span className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-bold ${
+                          isDone ? 'border-blue-600 bg-blue-600 text-white' : isSelected ? 'border-blue-600 text-blue-700' : 'border-slate-300 bg-white'
+                        }`}>
+                          {isDone ? <Check className="h-3.5 w-3.5" /> : index + 1}
+                        </span>
+                        <span className="max-w-full truncate text-[10px] font-semibold sm:text-[11px]">{step.title}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-4 sm:px-6 sm:py-5">
+                <div className="mb-3 grid grid-cols-3 gap-2">
+                  {selectedStep.estimated_time && (
+                    <div className="flex min-w-0 items-center gap-2 rounded-lg bg-blue-50 px-2.5 py-2.5 sm:px-3">
+                      <Clock3 className="h-5 w-5 shrink-0 text-blue-600" />
+                      <div className="min-w-0">
+                        <p className="text-[9px] text-slate-500 sm:text-[10px]">Tempo estimado</p>
+                        <p className="truncate text-[11px] font-bold text-slate-900 sm:text-xs">{selectedStep.estimated_time}</p>
+                      </div>
                     </div>
-                    <div>
-                      <Badge variant="outline" className="text-[10px] border-amber-400/40 text-amber-300 bg-amber-400/10 rounded-[5px] mb-1">
-                        Etapa {selectedStepModal.index + 1} de {totalSteps}
-                      </Badge>
-                      <DialogTitle className="text-xl font-black text-primary-foreground leading-tight">
-                        {selectedStepModal.step.title}
-                      </DialogTitle>
+                  )}
+                  {selectedStep.estimated_cost && (
+                    <div className="flex min-w-0 items-center gap-2 rounded-lg bg-blue-50 px-2.5 py-2.5 sm:px-3">
+                      <CircleDollarSign className="h-5 w-5 shrink-0 text-blue-600" />
+                      <div className="min-w-0">
+                        <p className="text-[9px] text-slate-500 sm:text-[10px]">Custo estimado</p>
+                        <p className="truncate text-[11px] font-bold text-slate-900 sm:text-xs">{selectedStep.estimated_cost}</p>
+                      </div>
                     </div>
+                  )}
+                  <div className="flex min-w-0 items-center gap-2 rounded-lg bg-blue-50 px-2.5 py-2.5 sm:px-3">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-blue-600" />
+                    <div className="min-w-0">
+                      <p className="text-[9px] text-slate-500 sm:text-[10px]">Status</p>
+                      <p className="flex items-center gap-1 truncate text-[11px] font-bold text-slate-900 sm:text-xs">
+                        <span className={`h-1.5 w-1.5 rounded-full ${selectedProgress?.completed ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                        {selectedProgress?.completed ? 'Concluída' : 'Pendente'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_192px]">
+                  <aside className="order-1 rounded-xl border border-blue-100 bg-slate-50 p-3 md:order-2">
+                    <div className="flex items-center gap-3 md:flex-col md:gap-1">
+                      <div className="relative h-[88px] w-[88px] shrink-0">
+                        <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100" aria-label={`${stepPercent}% da etapa concluída`}>
+                          <circle cx="50" cy="50" r="42" fill="none" stroke="#dbe5f5" strokeWidth="8" />
+                          <circle
+                            cx="50"
+                            cy="50"
+                            r="42"
+                            fill="none"
+                            stroke="#fbbf24"
+                            strokeWidth="8"
+                            strokeLinecap="round"
+                            strokeDasharray={263.9}
+                            strokeDashoffset={263.9 - (263.9 * stepPercent) / 100}
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                          <span className="text-lg font-extrabold leading-none text-slate-900">{stepPercent}%</span>
+                          <span className="mt-1 text-[8px] text-slate-500">da etapa concluída</span>
+                        </div>
+                      </div>
+                      <div className="min-w-0 md:mt-2 md:w-full md:border-t md:border-slate-200 md:pt-3">
+                        <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                          <FileText className="h-4 w-4 text-blue-700" />Resumo da etapa
+                        </h3>
+                        {selectedStep.estimated_time && (
+                          <p className="mt-2 flex items-center gap-1.5 text-[10px] text-slate-600">
+                            <Clock3 className="h-3.5 w-3.5 text-blue-600" />{selectedStep.estimated_time}
+                          </p>
+                        )}
+                        {selectedStep.estimated_cost && (
+                          <p className="mt-1 flex items-center gap-1.5 text-[10px] text-slate-600">
+                            <CircleDollarSign className="h-3.5 w-3.5 text-blue-600" />{selectedStep.estimated_cost}
+                          </p>
+                        )}
+                        <p className="mt-1 flex items-center gap-1.5 text-[10px] text-slate-600">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
+                          {selectedProgress?.completed ? 'Concluída' : 'Pendente'}
+                        </p>
+                        {selectedStep.action_items?.length > 0 && (
+                          <p className="mt-1 text-[10px] text-slate-500">
+                            {completedItemCount} de {selectedStep.action_items.length} ações concluídas
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {!selectedStep.action_items?.length && (
+                      <Button
+                        type="button"
+                        variant={selectedProgress?.completed ? 'outline' : 'default'}
+                        size="sm"
+                        className="mt-3 h-8 w-full gap-1.5 text-[10px]"
+                        onClick={() => handleToggleStep(selectedStep.id, !!selectedProgress?.completed)}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {selectedProgress?.completed ? 'Desmarcar etapa' : 'Marcar concluída'}
+                      </Button>
+                    )}
+                    {selectedStepModal.index < totalSteps - 1 && (
+                      <div className="mt-3 hidden rounded-lg bg-blue-100/70 p-2.5 md:block">
+                        <p className="flex items-center gap-1.5 text-[10px] font-bold text-blue-900">
+                          <Rocket className="h-4 w-4" />Próximo passo
+                        </p>
+                        <p className="mt-1 text-[9px] leading-relaxed text-slate-600">
+                          {guide?.steps?.[selectedStepModal.index + 1]?.title}
+                        </p>
+                      </div>
+                    )}
+                  </aside>
+
+                  <div className="order-2 min-w-0 space-y-2 md:order-1">
+                    {(selectedStep.what_is || selectedStep.description) && (
+                      <section className="rounded-xl border border-blue-100 p-3">
+                        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FileText className="h-5 w-5" /></span>
+                          O que é
+                        </h3>
+                        <div className="pl-10">{renderDescription(selectedStep.what_is || selectedStep.description)}</div>
+                      </section>
+                    )}
+                    {selectedStep.why_it_matters && (
+                      <section className="rounded-xl border border-blue-100 p-3">
+                        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><Target className="h-5 w-5" /></span>
+                          Por que importa
+                        </h3>
+                        <div className="pl-10">{renderDescription(selectedStep.why_it_matters)}</div>
+                      </section>
+                    )}
+                    {selectedStep.action_items?.length > 0 && (
+                      <section className="rounded-xl border border-blue-100 p-3">
+                        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><ListChecks className="h-5 w-5" /></span>
+                          O que fazer
+                        </h3>
+                        <div className="mt-2 space-y-1.5 pl-1 sm:pl-10">
+                          {selectedStep.action_items.map((item: string, index: number) => (
+                            <label key={`${index}-${item}`} className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-slate-700">
+                              <Checkbox
+                                checked={checkedItems.includes(index)}
+                                onCheckedChange={() => handleToggleChecklistItem(selectedStep, index)}
+                                className="mt-0.5 h-4 w-4 shrink-0 border-slate-400 data-[state=checked]:border-blue-700 data-[state=checked]:bg-blue-700"
+                              />
+                              <span>{item}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                    {selectedStep.useful_links?.some((link: { title: string; url: string }) => link.title && /^https?:\/\//i.test(link.url)) && (
+                      <section className="rounded-xl border border-blue-100 p-3">
+                        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><LinkIcon className="h-5 w-5" /></span>
+                          Links úteis
+                        </h3>
+                        <div className="mt-2 space-y-1 pl-1 sm:pl-10">
+                          {selectedStep.useful_links
+                            .filter((link: { title: string; url: string }) => link.title && /^https?:\/\//i.test(link.url))
+                            .map((link: { title: string; url: string }, index: number) => (
+                              <a
+                                key={`${link.url}-${index}`}
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-between gap-2 rounded-md bg-blue-50 px-2.5 py-1.5 text-[11px] font-medium text-blue-800 hover:bg-blue-100"
+                              >
+                                <span className="flex min-w-0 items-center gap-1.5 truncate"><ExternalLink className="h-3.5 w-3.5 shrink-0" />{link.title}</span>
+                                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                              </a>
+                            ))}
+                        </div>
+                      </section>
+                    )}
+                    {selectedStep.mike_tip && (
+                      <section className="flex items-center gap-3 overflow-hidden rounded-xl bg-blue-50 p-3">
+                        <Lightbulb className="h-7 w-7 shrink-0 text-blue-600" />
+                        <div className="min-w-0">
+                          <h3 className="text-xs font-bold text-blue-900">Dica do Mike</h3>
+                          <div className="text-[11px] leading-relaxed text-slate-700">{renderDescription(selectedStep.mike_tip)}</div>
+                        </div>
+                      </section>
+                    )}
+                    {(selectedStep.simulado_ids?.length > 0 || selectedStep.microcourse_ids?.length > 0) && (
+                      <section className="rounded-xl border border-blue-100 p-3">
+                        <h3 className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-900">
+                          <BookOpen className="h-4 w-4 text-blue-700" />Simulados e cursos
+                        </h3>
+                        {!canAccessGuideContent ? (
+                          <div className="flex items-center justify-between gap-3 rounded-lg bg-blue-50 p-3">
+                            <span className="flex items-center gap-2 text-[11px] text-slate-600"><Lock className="h-4 w-4 text-blue-700" />Assine para liberar os exercícios.</span>
+                            <Button size="sm" asChild className="h-8 text-[10px]">
+                              <Link to="/premium"><Crown className="mr-1 h-3.5 w-3.5" />Upgrade</Link>
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="grid gap-1.5 sm:grid-cols-2">
+                            {selectedStep.simulado_ids?.map((id: string) => (
+                              <Link key={id} to={getSimuladoLink(id)} onClick={() => setSelectedStepModal(null)} className="flex items-center justify-between gap-2 rounded-md bg-blue-50 px-2.5 py-2 text-[11px] font-semibold text-slate-700 hover:bg-blue-100">
+                                <span className="truncate">{getSimuladoLabel(id)}</span><ArrowRight className="h-3.5 w-3.5 shrink-0 text-blue-700" />
+                              </Link>
+                            ))}
+                            {selectedStep.microcourse_ids?.map((id: string) => (
+                              <Link key={id} to="/microcursos" onClick={() => setSelectedStepModal(null)} className="flex items-center justify-between gap-2 rounded-md bg-blue-50 px-2.5 py-2 text-[11px] font-semibold text-slate-700 hover:bg-blue-100">
+                                <span className="truncate">{microcourseMap?.get(id) || 'Microcurso'}</span><ArrowRight className="h-3.5 w-3.5 shrink-0 text-blue-700" />
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Conteúdo do Modal */}
-              <div className="p-6 space-y-6">
-                <div>
-                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                    <Navigation className="w-4 h-4 text-primary" /> O que deve ser feito nesta etapa:
-                  </h4>
-                  {renderDescription(selectedStepModal.step.description)}
-                </div>
-
-                {/* Recursos da etapa */}
-                {(selectedStepModal.step.simulado_ids?.length > 0 || selectedStepModal.step.microcourse_ids?.length > 0) && (
-                  <div className="pt-4 border-t border-border">
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
-                      <BookOpen className="w-4 h-4 text-primary" /> Simulados e Cursos para esta etapa:
-                    </h4>
-                    
-                    {!canAccessGuideContent ? (
-                      <div className="p-4 rounded-[5px] bg-primary/5 border border-primary/10 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <Lock className="w-5 h-5 text-primary" />
-                          <span className="text-xs text-muted-foreground font-medium">Assine o plano para liberar os exercícios desta etapa.</span>
-                        </div>
-                        <Button size="sm" asChild className="rounded-[5px] text-xs font-bold">
-                          <Link to="/premium"><Crown className="w-3.5 h-3.5 mr-1" /> Upgrade</Link>
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {selectedStepModal.step.simulado_ids?.map((id: string) => (
-                          <Link key={id} to={getSimuladoLink(id)} onClick={() => setSelectedStepModal(null)} className="block group">
-                            <div className="p-3.5 rounded-[5px] border border-border bg-muted/40 hover:bg-white hover:border-primary flex items-center justify-between transition-all shadow-sm">
-                              <div className="flex items-center gap-2.5 overflow-hidden">
-                                <Plane className="w-4 h-4 text-primary shrink-0" />
-                                <span className="text-xs font-bold text-foreground truncate group-hover:text-primary">
-                                  {getSimuladoLabel(id)}
-                                </span>
-                              </div>
-                              <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
-                            </div>
-                          </Link>
-                        ))}
-                        {selectedStepModal.step.microcourse_ids?.map((id: string) => (
-                          <Link key={id} to="/microcursos" onClick={() => setSelectedStepModal(null)} className="block group">
-                            <div className="p-3.5 rounded-[5px] border border-border bg-muted/40 hover:bg-white hover:border-primary flex items-center justify-between transition-all shadow-sm">
-                              <div className="flex items-center gap-2.5 overflow-hidden">
-                                <GraduationCap className="w-4 h-4 text-primary shrink-0" />
-                                <span className="text-xs font-bold text-foreground truncate group-hover:text-primary">
-                                  {microcourseMap?.get(id) || 'Microcurso'}
-                                </span>
-                              </div>
-                              <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Botão de Marcar como Concluído */}
-                <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
-                  <span className="text-xs text-muted-foreground font-medium">
-                    {completedStepIds.has(selectedStepModal.step.id) ? 'Etapa concluída!' : 'Concluiu esta etapa?'}
-                  </span>
-                  <Button
-                    variant={completedStepIds.has(selectedStepModal.step.id) ? 'outline' : 'default'}
-                    onClick={() => {
-                      const isComp = completedStepIds.has(selectedStepModal.step.id);
+              <div className="shrink-0 border-t border-blue-100 bg-white px-4 py-3 sm:px-6">
+                <Button
+                  type="button"
+                  className="h-10 w-full gap-2 bg-amber-400 text-slate-900 hover:bg-amber-500"
+                  onClick={() => {
+                    if (selectedStepModal.index < totalSteps - 1) {
+                      const nextIndex = selectedStepModal.index + 1;
+                      setSelectedStepModal({ step: guide!.steps![nextIndex], index: nextIndex });
+                    } else {
                       setSelectedStepModal(null);
-                      handleToggleStep(selectedStepModal.step.id, isComp);
-                    }}
-                    className="gap-2 font-bold text-xs rounded-[5px]"
-                  >
-                    <CheckCircle2 className={`w-4 h-4 ${completedStepIds.has(selectedStepModal.step.id) ? 'text-success' : ''}`} />
-                    {completedStepIds.has(selectedStepModal.step.id) ? 'Desmarcar Etapa' : 'Marcar Etapa como Concluída'}
-                  </Button>
-                </div>
+                    }
+                  }}
+                >
+                  {selectedStepModal.index < totalSteps - 1 ? 'Continuar' : 'Concluir guia'}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
               </div>
             </>
           )}
