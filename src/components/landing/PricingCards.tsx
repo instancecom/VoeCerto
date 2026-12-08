@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { Send, Crown, Gem, Plane, Check, ArrowRight, ShieldCheck, Lock, Headphones } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Send, Crown, Gem, Plane, Check, ArrowRight, ShieldCheck, Lock, Headphones, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { CHECKOUT_REDIRECT_PATH, startPlanCheckout } from '@/lib/checkout';
+import { toast } from 'sonner';
 
 export interface Plan {
   id: string;
@@ -22,6 +27,74 @@ interface PricingCardsProps {
 }
 
 export function PricingCards({ plans }: PricingCardsProps) {
+  const { user, hasActivePlan } = useAuth();
+  const navigate = useNavigate();
+  const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
+
+  const handlePaidPlanClick = async (plan: Plan) => {
+    const authRedirectUrl = `/auth?mode=signup&redirect=${encodeURIComponent(CHECKOUT_REDIRECT_PATH)}`;
+
+    if (!user) {
+      navigate(authRedirectUrl);
+      return;
+    }
+
+    if (hasActivePlan) {
+      navigate('/premium');
+      return;
+    }
+
+    setLoadingPlanId(plan.id);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setLoadingPlanId(null);
+        navigate(authRedirectUrl);
+        return;
+      }
+
+      await startPlanCheckout({ planId: plan.id, priceId: plan.id });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Erro inesperado';
+      toast.error(`Erro ao iniciar checkout: ${message}`);
+      setLoadingPlanId(null);
+    }
+  };
+
+  const renderPlanButton = (plan: Plan, className: string, iconSizeClass: string) => {
+    const isLoading = loadingPlanId === plan.id;
+
+    if (plan.id === 'free') {
+      return (
+        <Button asChild className={className}>
+          <Link to={plan.checkoutLink}>
+            {plan.ctaLabel || 'Assinar agora'} <ArrowRight className={iconSizeClass} />
+          </Link>
+        </Button>
+      );
+    }
+
+    return (
+      <Button
+        type="button"
+        onClick={() => handlePaidPlanClick(plan)}
+        disabled={!!loadingPlanId}
+        className={className}
+      >
+        {isLoading ? (
+          <>
+            <Loader2 className={`${iconSizeClass} animate-spin`} />
+            Abrindo checkout...
+          </>
+        ) : (
+          <>
+            {plan.ctaLabel || 'Assinar agora'} <ArrowRight className={iconSizeClass} />
+          </>
+        )}
+      </Button>
+    );
+  };
+
   return (
     <section 
       id="planos"
@@ -150,18 +223,15 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
                   {/* Botão de Ação Mobile */}
                   <div>
-                    <Button
-                      asChild
-                      className={`w-full h-11 font-bold text-xs tracking-wide transition-all rounded-[5px] flex items-center justify-center gap-1.5 ${
+                    {renderPlanButton(
+                      plan,
+                      `w-full h-11 font-bold text-xs tracking-wide transition-all rounded-[5px] flex items-center justify-center gap-1.5 ${
                         isCenter
                           ? 'bg-[#0066ff] hover:bg-blue-700 text-white shadow-md shadow-blue-500/20'
                           : 'bg-transparent hover:bg-blue-50 text-blue-600 dark:text-blue-400 border border-blue-400/80 dark:border-blue-600'
-                      }`}
-                    >
-                      <Link to={plan.checkoutLink}>
-                        {plan.ctaLabel || 'Assinar agora'} <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </Button>
+                      }`,
+                      'w-3.5 h-3.5'
+                    )}
                   </div>
 
                 </div>
@@ -307,18 +377,15 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
                     {/* Botão de Ação (Mantendo strict rounded-[5px]) */}
                     <div>
-                      <Button
-                        asChild
-                        className={`w-full h-12 font-bold text-sm tracking-wide transition-all rounded-[5px] flex items-center justify-center gap-2 ${
+                      {renderPlanButton(
+                        plan,
+                        `w-full h-12 font-bold text-sm tracking-wide transition-all rounded-[5px] flex items-center justify-center gap-2 ${
                           isCenter
                             ? 'bg-[#0066ff] hover:bg-blue-700 text-white shadow-md shadow-blue-500/20'
                             : 'bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900'
-                        }`}
-                      >
-                        <Link to={plan.checkoutLink}>
-                          {plan.ctaLabel || 'Assinar agora'} <ArrowRight className="w-4 h-4" />
-                        </Link>
-                      </Button>
+                        }`,
+                        'w-4 h-4'
+                      )}
                     </div>
 
                   </div>

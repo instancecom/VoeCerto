@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Check, Crown, Plane, Zap, Star, Loader2, ExternalLink, Tag, X, ShieldCheck, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { CHECKOUT_REDIRECT_PATH, startPlanCheckout } from '@/lib/checkout';
 import { toast } from 'sonner';
 
 const PLANS = [
@@ -48,14 +49,16 @@ interface AppliedCoupon {
 }
 
 export default function PremiumPage() {
-  const { user } = useAuth();
-  const [searchParams] = useSearchParams();
+  const { user, isLoading: authLoading, hasActivePlan } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState<string | null>(null);
   const [currentPlan, setCurrentPlan] = useState<string>('free');
   const [highlightedPlan, setHighlightedPlan] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const autoCheckoutTriggeredRef = useRef(false);
 
   useEffect(() => {
     if (searchParams.get('canceled') === 'true') {
@@ -93,6 +96,57 @@ export default function PremiumPage() {
     checkSub();
   }, [user]);
 
+  useEffect(() => {
+    if (authLoading || autoCheckoutTriggeredRef.current) return;
+    if (searchParams.get('autoCheckout') !== 'true') return;
+
+    const planParam = searchParams.get('plan') || 'completo';
+    const targetPlan = PLANS.find((p) => p.id === planParam) || PLANS[0];
+
+    const runAutoCheckout = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        autoCheckoutTriggeredRef.current = true;
+        navigate(`/auth?mode=signup&redirect=${encodeURIComponent(CHECKOUT_REDIRECT_PATH)}`, { replace: true });
+        return;
+      }
+
+      autoCheckoutTriggeredRef.current = true;
+      setLoading(targetPlan.id);
+
+      try {
+        let resolvedPlan = currentPlan;
+        if (!hasActivePlan && resolvedPlan === 'free') {
+          const { data: subData, error: subError } = await supabase.functions.invoke('check-subscription');
+          if (!subError && subData?.plan) {
+            resolvedPlan = subData.plan;
+            setCurrentPlan(subData.plan);
+          }
+        }
+
+        if (hasActivePlan || resolvedPlan === targetPlan.id) {
+          toast.info('Você já possui o Plano Completo ativo.');
+          setLoading(null);
+          setSearchParams({ plan: targetPlan.id }, { replace: true });
+          return;
+        }
+
+        await startPlanCheckout({
+          planId: targetPlan.id,
+          priceId: targetPlan.priceId,
+        });
+      } catch (err: unknown) {
+        console.error('Erro ao iniciar auto-checkout:', err);
+        const message = err instanceof Error ? err.message : 'Erro inesperado';
+        toast.error(`Erro ao iniciar checkout: ${message}`);
+        setLoading(null);
+        setSearchParams({ plan: targetPlan.id }, { replace: true });
+      }
+    };
+
+    runAutoCheckout();
+  }, [authLoading, searchParams, hasActivePlan, currentPlan, navigate, setSearchParams]);
+
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
     setCouponLoading(true);
@@ -129,38 +183,21 @@ export default function PremiumPage() {
 
   const handleCheckout = async (priceId: string, planId: string) => {
     if (!user) {
-      toast.error('Faça login para assinar um plano.');
+      navigate(`/auth?mode=signup&redirect=${encodeURIComponent(CHECKOUT_REDIRECT_PATH)}`);
       return;
     }
     setLoading(planId);
     try {
-      const body: any = { planId, priceId };
-      if (appliedCoupon?.code) {
-        body.couponCode = appliedCoupon.code;
-      } else if (appliedCoupon?.stripe_promotion_code_id) {
-        body.promotionCodeId = appliedCoupon.stripe_promotion_code_id;
-      }
-      
-      console.log('Iniciando checkout para o plano:', planId, 'com cupom:', appliedCoupon?.code);
-      const { data, error } = await supabase.functions.invoke('create-checkout', { body });
-      
-      if (error) {
-        console.error('Erro na Edge Function:', error);
-        let detailedMessage = error.message;
-        toast.error(`Erro ao iniciar checkout: ${detailedMessage}`);
-        setLoading(null);
-        return;
-      }
-      
-      if (data?.url) {
-        window.location.href = data.url;
-        return;
-      }
-      
-      throw new Error('URL de checkout não recebida');
-    } catch (err: any) {
+      await startPlanCheckout({
+        planId,
+        priceId,
+        couponCode: appliedCoupon?.code,
+        promotionCodeId: appliedCoupon?.stripe_promotion_code_id,
+      });
+    } catch (err: unknown) {
       console.error('Erro catch checkout:', err);
-      toast.error(`Erro ao iniciar checkout: ${err.message || 'Erro inesperado'}`);
+      const message = err instanceof Error ? err.message : 'Erro inesperado';
+      toast.error(`Erro ao iniciar checkout: ${message}`);
       setLoading(null);
     }
   };
@@ -299,7 +336,7 @@ export default function PremiumPage() {
                           {loading === plan.id
                             ? <Loader2 className="w-4 h-4 animate-spin" />
                             : <CreditCard className="w-4 h-4" />}
-                          {user ? 'Assinar Agora' : 'Login para Assinar'}
+                          {user ? 'Assinar Agora' : 'Criar Conta para Assinar'}
                         </Button>
                       )}
                     </CardContent>

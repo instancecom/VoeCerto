@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useBranding } from '@/contexts/BrandingContext';
+import { isSafeRedirectPath } from '@/lib/checkout';
 
 const getDriveImageUrl = (url: string | null): string | null => {
   if (!url) return null;
@@ -41,6 +42,10 @@ export default function AuthPage() {
   const location = useLocation();
   const { toast } = useToast();
   const { settings: branding } = useBranding();
+
+  const rawRedirect = new URLSearchParams(location.search).get('redirect');
+  const redirectTarget = isSafeRedirectPath(rawRedirect) ? rawRedirect : '/';
+  const isCheckoutRedirect = redirectTarget.includes('/premium') && redirectTarget.includes('autoCheckout=true');
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
@@ -102,11 +107,13 @@ export default function AuthPage() {
 
         toast({
           title: 'Bem-vindo de volta!',
-          description: 'Login realizado com sucesso.',
+          description: isCheckoutRedirect
+            ? 'Login realizado! Preparando seu checkout...'
+            : 'Login realizado com sucesso.',
         });
-        navigate('/');
+        navigate(redirectTarget);
       } else {
-        const redirectUrl = `${window.location.origin}/`;
+        const redirectUrl = `${window.location.origin}${redirectTarget}`;
         
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -124,15 +131,19 @@ export default function AuthPage() {
         if (!data.session) {
           toast({
             title: 'Verifique seu email',
-            description: 'Enviamos um link de confirmação para o seu email. Confirme para acessar sua conta.',
+            description: isCheckoutRedirect
+              ? 'Enviamos um link de confirmação para o seu email. Confirme para ir direto ao checkout.'
+              : 'Enviamos um link de confirmação para o seu email. Confirme para acessar sua conta.',
           });
           setIsLogin(true);
         } else {
           toast({
             title: 'Conta criada!',
-            description: 'Sua conta foi criada com sucesso. Você já pode começar!',
+            description: isCheckoutRedirect
+              ? 'Conta criada! Redirecionando para o checkout...'
+              : 'Sua conta foi criada com sucesso. Você já pode começar!',
           });
-          navigate('/');
+          navigate(redirectTarget);
         }
       }
     } catch (error: unknown) {
@@ -143,7 +154,8 @@ export default function AuthPage() {
       if (message.includes('Invalid login credentials')) {
         errorMessage = 'Email ou senha incorretos.';
       } else if (message.includes('User already registered')) {
-        errorMessage = 'Este email já está cadastrado. Faça login.';
+        errorMessage = 'Este email já está cadastrado. Faça login para continuar.';
+        setIsLogin(true);
       } else if (message.includes('Password should be')) {
         errorMessage = 'A senha deve ter pelo menos 6 caracteres.';
       } else if (message.includes('rate limit') || status === 429) {
@@ -203,6 +215,13 @@ export default function AuthPage() {
                 ? 'Entre para continuar seu treinamento técnico'
                 : 'Comece sua jornada para a aprovação padrão ANAC'}
             </p>
+            {isCheckoutRedirect && (
+              <div className="mt-3 rounded-[6px] border border-primary/20 bg-primary/5 px-3 py-2 text-xs font-medium text-primary">
+                {isLogin
+                  ? 'Entre na sua conta para prosseguir direto ao checkout do Plano Completo.'
+                  : 'Crie sua conta para seguir automaticamente para o checkout do Plano Completo.'}
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
