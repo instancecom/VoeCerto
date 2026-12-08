@@ -262,8 +262,8 @@ export function BlockExam({ questions, blockName, questionLimit, onFinish, onExi
                       const isCorrectOption = index === currentQuestion.shuffledCorrectAnswer;
                       const letter = optionLetters[index];
 
-                      let containerClass = 'border-border/70 bg-card hover:border-primary/40 hover:bg-muted/40';
-                      let letterClass = 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary';
+                      let containerClass = 'border-border/70 bg-card hover:border-[#2563EB] hover:bg-[#2563EB]/5';
+                      let letterClass = 'bg-muted text-muted-foreground group-hover:bg-[#2563EB]/10 group-hover:text-[#2563EB]';
                       let textClass = 'text-muted-foreground group-hover:text-foreground';
 
                       if (showAnswer) {
@@ -281,8 +281,8 @@ export function BlockExam({ questions, blockName, questionLimit, onFinish, onExi
                           textClass = 'text-muted-foreground';
                         }
                       } else if (isSelected) {
-                        containerClass = 'border-accent bg-accent/5 shadow-sm lg:border-primary lg:bg-primary/5';
-                        letterClass = 'bg-accent text-accent-foreground lg:bg-primary lg:text-primary-foreground';
+                        containerClass = 'border-[#2563EB] bg-[#2563EB]/5 shadow-sm';
+                        letterClass = 'bg-[#2563EB] text-white';
                         textClass = 'text-foreground font-semibold';
                       }
 

@@ -37,9 +37,9 @@ export function ExamProgressCard({ label, answered, total }: ExamProgressCardPro
 
 export function ExamTipCard() {
   return (
-    <div className="rounded-[10px] border border-primary/10 bg-card p-2.5 shadow-sm">
-      <div className="rounded-[8px] border border-primary/10 bg-primary/[0.04] p-3">
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-primary">
+    <div className="rounded-[10px] border border-[#2563EB]/20 bg-card p-2.5 shadow-sm">
+      <div className="rounded-[8px] border border-[#2563EB]/15 bg-[#2563EB]/[0.04] p-3">
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#2563EB]">
           <Lightbulb className="h-4 w-4" />
           <span>Dica</span>
         </div>

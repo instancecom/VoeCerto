@@ -297,8 +297,8 @@ function BancaExamInner({
                           onClick={() => submitAnswer(currentQuestion.id, index)}
                           className={`w-full text-left rounded-[8px] border-2 transition-all duration-200 group ${
                             isSelected
-                              ? 'border-accent bg-accent/5 shadow-sm lg:border-primary lg:bg-primary/5'
-                              : 'border-border/70 bg-card hover:border-primary/40 hover:bg-muted/40'
+                              ? 'border-[#2563EB] bg-[#2563EB]/5 shadow-sm'
+                              : 'border-border/70 bg-card hover:border-[#2563EB] hover:bg-[#2563EB]/5'
                           }`}
                           whileHover={{ scale: 1.002 }}
                           whileTap={{ scale: 0.998 }}
@@ -307,8 +307,8 @@ function BancaExamInner({
                             {/* Caixa com Letra */}
                             <span className={`w-7 h-7 sm:w-9 sm:h-9 rounded-[6px] flex items-center justify-center font-black text-xs sm:text-sm shrink-0 transition-colors ${
                               isSelected
-                                ? 'bg-accent text-accent-foreground shadow-sm lg:bg-primary lg:text-primary-foreground'
-                                : 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary'
+                                ? 'bg-[#2563EB] text-white shadow-sm'
+                                : 'bg-muted text-muted-foreground group-hover:bg-[#2563EB]/10 group-hover:text-[#2563EB]'
                             }`}>
                               {isSelected ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /> : letter}
                             </span>
