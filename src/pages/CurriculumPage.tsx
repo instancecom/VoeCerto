@@ -1506,9 +1506,10 @@ export default function CurriculumPage() {
                     src={airplaneSunset}
                     alt=""
                     aria-hidden="true"
-                    className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-[center_38%] opacity-40 grayscale brightness-110 sm:w-1/2 sm:opacity-45"
+                    className="absolute inset-0 h-full w-full object-contain object-right opacity-90"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-white/75 via-blue-50/45 to-transparent dark:from-slate-900/85 dark:via-slate-900/45 dark:to-blue-950/10" />
+                  <div className="absolute inset-y-0 right-0 w-[62%] bg-[#2563EB]/35 mix-blend-color" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-blue-50/25 to-transparent dark:from-slate-900/80 dark:via-slate-900/35 dark:to-blue-950/10" />
                   <div className="relative z-10 flex min-h-[150px] items-start justify-between gap-3 p-4 sm:min-h-[190px] sm:items-center sm:px-7 sm:py-6">
                     <div className="max-w-[68%] pt-5 sm:max-w-xl sm:pt-0">
                       <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
