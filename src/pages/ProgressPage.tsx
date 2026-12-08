@@ -248,16 +248,6 @@ export default function ProgressPage() {
       <main className="flex-1 pt-20 sm:pt-24 pb-12">
         <div className="container mx-auto px-3 sm:px-6 max-w-6xl">
           <ErrorBoundary fallbackTitle="Painel de Progresso">
-            <div className="mb-4 flex justify-end">
-              <Button
-                onClick={() => setIsDiagnosticOpen(true)}
-                className="gap-2 font-bold text-xs sm:text-sm h-9 sm:h-10 px-3 sm:px-5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg shrink-0 shadow-sm"
-              >
-                <Sparkles className="w-4 h-4 shrink-0" />
-                Diagnóstico com Mike
-              </Button>
-            </div>
-
             <AIDiagnosticModal
               isOpen={isDiagnosticOpen}
               onClose={() => setIsDiagnosticOpen(false)}
@@ -269,16 +259,27 @@ export default function ProgressPage() {
             />
 
             {!stats || stats.totalExams === 0 ? (
-              <Card className="p-8 sm:p-12 text-center border-dashed rounded-xl">
-                <BarChart3 className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-                <h2 className="text-lg font-bold mb-2">Nenhum simulado concluído ainda</h2>
-                <p className="text-xs sm:text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-                  Realize seu primeiro simulado teórico para desbloquear o diagnóstico de assertividade e a curva de aprendizado.
-                </p>
-                <Button asChild className="rounded-lg font-semibold hover-yellow">
-                  <Link to="/simulados">Encontrar Simulados</Link>
-                </Button>
-              </Card>
+              <>
+                <div className="mb-4 flex justify-end">
+                  <Button
+                    onClick={() => setIsDiagnosticOpen(true)}
+                    className="gap-2 rounded-lg bg-blue-600 px-3 text-xs font-bold text-white shadow-sm hover:bg-blue-700 sm:h-10 sm:px-5 sm:text-sm"
+                  >
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                    Diagnóstico com Mike
+                  </Button>
+                </div>
+                <Card className="rounded-xl border-dashed p-8 text-center sm:p-12">
+                  <BarChart3 className="mx-auto mb-4 h-12 w-12 text-muted-foreground/30" />
+                  <h2 className="mb-2 text-lg font-bold">Nenhum simulado concluído ainda</h2>
+                  <p className="mx-auto mb-6 max-w-md text-xs text-muted-foreground sm:text-sm">
+                    Realize seu primeiro simulado teórico para desbloquear o diagnóstico de assertividade e a curva de aprendizado.
+                  </p>
+                  <Button asChild className="rounded-lg font-semibold hover-yellow">
+                    <Link to="/simulados">Encontrar Simulados</Link>
+                  </Button>
+                </Card>
+              </>
             ) : (
               <>
                 <section
@@ -307,25 +308,47 @@ export default function ProgressPage() {
                       <p className="truncate text-lg sm:text-2xl font-black">
                         {profile?.full_name || user?.email?.split('@')[0] || 'Aeronauta'}
                       </p>
-                      <p className="mt-1 text-[10px] sm:text-xs font-semibold text-amber-300">
+                      <p className="mt-1 hidden text-[10px] font-semibold text-amber-300 lg:block sm:text-xs">
                         Meta da Banca: Mínimo 70% por Bloco
                       </p>
+                      <div className="mt-1 flex items-center justify-between gap-2 lg:hidden">
+                        <p className="min-w-0 flex-1 text-[10px] font-semibold leading-tight text-amber-300">
+                          Meta da Banca: Mínimo 70% por Bloco
+                        </p>
+                        <Button
+                          onClick={() => setIsDiagnosticOpen(true)}
+                          aria-label="Abrir diagnóstico com Mike"
+                          className="h-7 shrink-0 gap-1 rounded-md bg-blue-600 px-2 text-[9px] font-bold text-white shadow-sm hover:bg-blue-700"
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          Diagnóstico com Mike
+                        </Button>
+                      </div>
                     </div>
 
-                    <div className="hidden lg:flex shrink-0 gap-3">
-                      <div className="min-w-[118px] rounded-lg border border-white/15 bg-slate-950/25 px-3 py-2">
-                        <span className="block text-[10px] font-bold uppercase tracking-wide text-white/70">Sequência</span>
-                        <span className="flex items-center gap-1.5 text-lg font-black">
-                          <Flame className="w-4 h-4 text-orange-400" />
-                          {stats.currentStreak} {stats.currentStreak === 1 ? 'dia' : 'dias'}
-                        </span>
-                      </div>
-                      <div className="min-w-[118px] rounded-lg border border-white/15 bg-slate-950/25 px-3 py-2">
-                        <span className="block text-[10px] font-bold uppercase tracking-wide text-white/70">Questões</span>
-                        <span className="flex items-center gap-1.5 text-lg font-black">
-                          <Hash className="w-4 h-4 text-sky-300" />
-                          {stats.totalQuestions}
-                        </span>
+                    <div className="hidden shrink-0 flex-col items-end gap-2 lg:flex">
+                      <Button
+                        onClick={() => setIsDiagnosticOpen(true)}
+                        className="h-9 gap-2 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        Diagnóstico com Mike
+                      </Button>
+                      <div className="flex gap-3">
+                        <div className="min-w-[118px] rounded-lg border border-white/15 bg-slate-950/25 px-3 py-2">
+                          <span className="block text-[10px] font-bold uppercase tracking-wide text-white/70">Sequência</span>
+                          <span className="flex items-center gap-1.5 text-lg font-black">
+                            <Flame className="w-4 h-4 text-orange-400" />
+                            {stats.currentStreak} {stats.currentStreak === 1 ? 'dia' : 'dias'}
+                          </span>
+                        </div>
+                        <div className="min-w-[118px] rounded-lg border border-white/15 bg-slate-950/25 px-3 py-2">
+                          <span className="block text-[10px] font-bold uppercase tracking-wide text-white/70">Questões</span>
+                          <span className="flex items-center gap-1.5 text-lg font-black">
+                            <Hash className="w-4 h-4 text-sky-300" />
+                            {stats.totalQuestions}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
