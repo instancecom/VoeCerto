@@ -570,7 +570,13 @@ export default function GuiaCarreiraDetailPage() {
             <>
               <div className="shrink-0 bg-gradient-to-r from-blue-50 via-white to-sky-100 text-slate-900">
                 <div className="relative overflow-hidden px-5 pb-3 pt-5 sm:px-7 sm:pt-6">
-                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_5%,rgba(59,130,246,0.12),transparent_45%)]" />
+                  <img
+                    src="/images/landing/hero-bg.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[center_35%]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-blue-50 via-blue-50/95 to-blue-50/15" />
                   <div className="relative">
                     <Badge variant="outline" className="mb-1 border-blue-200 bg-white/70 text-blue-700">
                       Guia de carreira
