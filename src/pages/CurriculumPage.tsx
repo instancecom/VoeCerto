@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   User, Briefcase, GraduationCap, Award, Plus, Trash2, X, ChevronLeft,
-  Download, Save, Loader2, Lock, FileText, Sparkles, Layout, Globe, Star, ArrowRight, Shield, MessageSquare, Edit3, CheckCircle2, Lightbulb, Eye, Calendar, Clock, MapPin, Mail
+  Download, Save, Loader2, Lock, FileText, Sparkles, Layout, Globe, Star, ArrowRight, Shield, MessageSquare, Edit3, CheckCircle2, Lightbulb, Eye, Calendar, Clock, MapPin, Mail, MoreVertical, Search
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,6 +24,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CurriculumPreview, CurriculumData, Experience, Education, Certificate, Language } from '@/components/curriculum/CurriculumPreview';
 import { CurriculumChatAssistant } from '@/components/curriculum/CurriculumChatAssistant';
+import airplaneSunset from '@/assets/airplane-sunset.jpg';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
@@ -68,6 +70,7 @@ export default function CurriculumPage() {
   
   // Modal de Pré-visualização na Galeria
   const [previewModalCurriculum, setPreviewModalCurriculum] = useState<CurriculumData | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Carrega TODOS os currículos do usuário (Banco Supabase + Armazenamento Local)
   const { data: savedCurriculums = [], isLoading: loadingSaved } = useQuery({
@@ -158,6 +161,12 @@ export default function CurriculumPage() {
       });
     },
     enabled: !!user,
+  });
+  const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
+  const visibleCurriculums = savedCurriculums.filter((curr) => {
+    if (!normalizedSearch) return true;
+    return [curr.profession, curr.full_name, curr.city, curr.email]
+      .some(value => value?.toLocaleLowerCase().includes(normalizedSearch));
   });
 
   // Galeria é sempre o ponto de entrada — o usuário navega para o chat via botão
@@ -1489,33 +1498,54 @@ export default function CurriculumPage() {
             {/* MODO GALERIA (dashboard)                                          */}
             {/* ================================================================ */}
             {mode === 'dashboard' && (
-              <div className="space-y-8 print:hidden">
+              <div className="space-y-5 print:hidden">
 
-                {/* Header da Galeria */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight flex items-center gap-2.5">
-                      <FileText className="w-7 h-7 text-primary shrink-0" />
-                      Meus Currículos
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {savedCurriculums.length > 0
-                        ? `${savedCurriculums.length} currículo${savedCurriculums.length > 1 ? 's' : ''} salvo${savedCurriculums.length > 1 ? 's' : ''}`
-                        : 'Crie seu primeiro currículo profissional com ajuda da IA'}
-                    </p>
-                  </div>
-
-                  {savedCurriculums.length > 0 && (
+                {/* Banner da Galeria */}
+                <section className="relative isolate overflow-hidden rounded-xl border border-blue-100 bg-gradient-to-br from-sky-50 via-blue-50 to-blue-100 shadow-sm dark:border-blue-900/50 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950">
+                  <img
+                    src={airplaneSunset}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-[center_38%] opacity-20 grayscale brightness-125 sm:w-1/2 sm:opacity-25"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-blue-50/85 to-blue-100/30 dark:from-slate-900/95 dark:via-slate-900/80 dark:to-blue-950/30" />
+                  <div className="relative z-10 flex min-h-[150px] items-start justify-between gap-3 p-4 sm:min-h-[190px] sm:items-center sm:px-7 sm:py-6">
+                    <div className="max-w-[68%] pt-5 sm:max-w-xl sm:pt-0">
+                      <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                        Meus currículos
+                      </h1>
+                      <p className="mt-1 max-w-md text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                        Organize, edite e baixe seus currículos em um só lugar.
+                      </p>
+                    </div>
                     <Button
-                      variant="outline"
                       onClick={handleStartNewCurriculum}
-                      className="gap-2 font-semibold text-xs sm:text-sm bg-muted/60 hover:bg-muted border-border text-foreground rounded-[5px] h-10 px-5 shadow-none shrink-0"
+                      className="mt-5 h-9 shrink-0 gap-1.5 rounded-lg bg-amber-400 px-3 text-[11px] font-bold text-slate-900 shadow-sm hover:bg-amber-500 sm:mt-0 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
                     >
-                      <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                      Criar Currículo
+                      <Plus className="h-4 w-4" />
+                      Criar currículo
                     </Button>
-                  )}
-                </div>
+                  </div>
+                </section>
+
+                {savedCurriculums.length > 0 && (
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-full sm:max-w-sm">
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                      <Input
+                        value={searchTerm}
+                        onChange={(event) => setSearchTerm(event.target.value)}
+                        placeholder="Buscar currículo..."
+                        aria-label="Buscar currículo"
+                        className="h-10 rounded-lg border-blue-100 bg-white/90 pl-9 text-xs shadow-sm placeholder:text-slate-400 focus-visible:ring-blue-500 dark:border-border dark:bg-card"
+                      />
+                    </div>
+                    <div className="hidden h-px flex-1 bg-blue-100 sm:block dark:bg-border" />
+                    <span className="hidden shrink-0 text-xs font-medium text-slate-600 sm:block dark:text-muted-foreground">
+                      {visibleCurriculums.length} currículo{visibleCurriculums.length === 1 ? '' : 's'}
+                    </span>
+                  </div>
+                )}
 
                 {/* ─── EMPTY STATE ────────────────────────────────────────── */}
                 {savedCurriculums.length === 0 && (
@@ -1533,21 +1563,20 @@ export default function CurriculumPage() {
                         Crie seu primeiro currículo profissional em minutos com a ajuda do Mike, nossa IA especializada em aviação civil.
                       </p>
                     </div>
-                    <Button
-                      onClick={handleStartNewCurriculum}
-                      className="gap-2.5 font-semibold text-sm bg-muted/80 hover:bg-muted border border-border text-foreground rounded-[5px] h-12 px-8 shadow-none"
-                      variant="outline"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                      Criar meu primeiro Currículo com Mike
-                    </Button>
                   </motion.div>
                 )}
 
-                {/* ─── NETFLIX GRID ───────────────────────────────────────── */}
-                {savedCurriculums.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    {savedCurriculums.map((curr) => {
+                {savedCurriculums.length > 0 && visibleCurriculums.length === 0 && (
+                  <div className="rounded-xl border border-dashed border-blue-200 bg-blue-50/50 px-4 py-8 text-center dark:border-border dark:bg-card/50">
+                    <p className="text-sm font-semibold text-foreground">Nenhum currículo encontrado</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Tente buscar por outro nome ou cargo.</p>
+                  </div>
+                )}
+
+                {/* ─── GALERIA DE CURRÍCULOS ──────────────────────────────── */}
+                {visibleCurriculums.length > 0 && (
+                  <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 scrollbar-none md:grid md:grid-cols-4 md:overflow-visible md:pb-0">
+                    {visibleCurriculums.map((curr, index) => {
                       const templateObj = TEMPLATES.find(t => t.id === (curr.template || 'ats').toLowerCase());
 
                       return (
@@ -1556,72 +1585,86 @@ export default function CurriculumPage() {
                           initial={{ opacity: 0, scale: 0.97 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ duration: 0.2 }}
-                          className="group relative bg-card border border-border/80 rounded-[5px] overflow-hidden shadow-sm hover:shadow-md hover:border-primary/30 transition-all"
+                          className={`group relative flex min-h-[190px] flex-[0_0_46%] snap-start flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg md:min-w-0 md:flex-auto ${
+                            index === 0
+                              ? 'border-blue-500 shadow-blue-100/70 dark:shadow-blue-950/30'
+                              : 'border-blue-100 hover:border-blue-300 dark:border-border dark:hover:border-blue-800'
+                          }`}
                         >
-                          {/* Faixa de cor no topo — estilo Netflix */}
-                          <div className="h-1.5 w-full bg-gradient-to-r from-primary via-sky-500 to-primary/40" />
-
-                          {/* Conteúdo principal */}
-                          <div className="p-4 sm:p-5">
-                            <div className="flex items-start justify-between gap-2 mb-3">
-                              <Badge
-                                variant="outline"
-                                className="text-[10px] font-bold border-amber-400/40 text-amber-600 dark:text-amber-400 bg-amber-400/10 rounded-[5px] uppercase shrink-0"
-                              >
-                                {templateObj?.name || 'Digital / ATS'}
-                              </Badge>
-                              {curr.updated_at && (
-                                <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono shrink-0">
-                                  <Clock className="w-3 h-3" />
-                                  {format(new Date(curr.updated_at), 'dd/MM/yy', { locale: ptBR })}
-                                </span>
+                          <div className="flex flex-1 flex-col p-3 sm:p-4">
+                            <div className="mb-2 flex min-h-5 items-center pr-7">
+                              {index === 0 && (
+                                <Badge className="h-5 gap-1 rounded-full border-0 bg-blue-100 px-2 text-[9px] font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300">
+                                  <Clock className="h-3 w-3" />
+                                  Mais recente
+                                </Badge>
                               )}
                             </div>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Mais opções para ${curr.profession || 'currículo'}`}
+                                  className="absolute right-1.5 top-1.5 h-7 w-7 rounded-full text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:text-muted-foreground dark:hover:bg-muted"
+                                >
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="min-w-36 rounded-lg">
+                                <DropdownMenuItem
+                                  onSelect={() => {
+                                    if (window.confirm(`Excluir o currículo "${curr.profession || 'selecionado'}"?`)) {
+                                      deleteMutation.mutate(curr);
+                                    }
+                                  }}
+                                  className="gap-2 text-destructive focus:text-destructive"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                  Excluir currículo
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
 
-                            <h3 className="font-black text-base text-foreground line-clamp-1 mb-0.5">
+                            <h3 className="line-clamp-2 min-h-10 text-[13px] font-black leading-snug text-slate-900 dark:text-foreground sm:text-base">
                               {curr.profession || 'Sem cargo definido'}
                             </h3>
-                            <p className="text-xs text-muted-foreground font-semibold mb-3 truncate">{curr.full_name}</p>
+                            <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-muted-foreground sm:text-[11px]">
+                              {curr.full_name}
+                            </p>
+                            <p className="mt-1 truncate text-[9px] font-medium text-slate-500 dark:text-muted-foreground sm:text-[10px]">
+                              Modelo {templateObj?.name || 'Digital / ATS'}
+                            </p>
 
                             {(curr.city || curr.email) && (
-                              <div className="text-[11px] text-muted-foreground space-y-0.5 mb-4">
-                                {curr.city && <p className="truncate flex items-center gap-1"><MapPin className="w-3 h-3 text-muted-foreground/70 shrink-0" /> {curr.city}</p>}
-                                {curr.email && <p className="truncate flex items-center gap-1"><Mail className="w-3 h-3 text-muted-foreground/70 shrink-0" /> {curr.email}</p>}
+                              <div className="mt-1 space-y-0.5 text-[9px] text-slate-500 dark:text-muted-foreground sm:text-[10px]">
+                                {curr.city && <p className="flex items-center gap-1 truncate"><MapPin className="h-3 w-3 shrink-0" />{curr.city}</p>}
+                                {curr.email && <p className="flex items-center gap-1 truncate"><Mail className="h-3 w-3 shrink-0" />{curr.email}</p>}
                               </div>
                             )}
 
-                            {/* Ações — sempre visíveis no mobile, hover no desktop */}
-                            <div className="flex items-center gap-2 pt-3 border-t border-border/70
-                                            sm:opacity-0 sm:translate-y-1
-                                            sm:group-hover:opacity-100 sm:group-hover:translate-y-0
-                                            transition-all duration-200">
+                            {curr.updated_at && (
+                              <p className="mt-auto flex items-center gap-1 pt-3 text-[9px] leading-tight text-slate-500 dark:text-muted-foreground sm:text-[10px]">
+                                <Clock className="h-3 w-3 shrink-0" />
+                                <span>Atualizado em {format(new Date(curr.updated_at), 'dd/MM/yyyy', { locale: ptBR })}</span>
+                              </p>
+                            )}
+
+                            <div className="mt-2 flex items-center gap-1.5 border-t border-blue-100 pt-2 dark:border-border">
                               <Button
                                 size="sm"
                                 onClick={() => setPreviewModalCurriculum(curr)}
-                                className="gap-1.5 font-bold text-xs flex-1 rounded-[5px] bg-[#0f172a] text-white hover:bg-slate-800 shadow-sm h-8"
-                              >
-                                <Eye className="w-3.5 h-3.5" /> Visualizar
-                              </Button>
-                              <Button
-                                size="sm"
                                 variant="outline"
-                                onClick={() => { setData(curr); setMode('editor'); }}
-                                className="gap-1.5 font-bold text-xs rounded-[5px] border-border hover:bg-muted h-8"
+                                className="h-7 min-w-0 flex-1 gap-1 rounded-md border-blue-200 px-1.5 text-[9px] font-bold text-blue-700 hover:bg-blue-50 hover:text-blue-800 dark:border-border dark:text-blue-300 dark:hover:bg-muted sm:h-8 sm:gap-1.5 sm:px-2 sm:text-[11px]"
                               >
-                                <Edit3 className="w-3.5 h-3.5" /> Editar
+                                <Eye className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" /> Visualizar
                               </Button>
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  if (window.confirm(`Excluir o currículo "${curr.profession || 'selecionado'}"?`)) {
-                                    deleteMutation.mutate(curr);
-                                  }
-                                }}
-                                className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10 rounded-[5px] shrink-0"
-                                title="Excluir"
+                                onClick={() => { setData(curr); setMode('editor'); }}
+                                className="h-7 min-w-0 flex-1 gap-1 rounded-md bg-[#2563EB] px-1.5 text-[9px] font-bold text-white hover:bg-[#1D4ED8] sm:h-8 sm:gap-1.5 sm:px-2 sm:text-[11px]"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Edit3 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" /> Editar
                               </Button>
                             </div>
                           </div>
