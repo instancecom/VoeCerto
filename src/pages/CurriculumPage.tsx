@@ -639,7 +639,7 @@ export default function CurriculumPage() {
 
     return (
       <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen overflow-hidden overscroll-none bg-[#F4F7FB] text-foreground">
-        <aside className="hidden h-full w-40 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-3 md:flex">
+        <aside className="hidden h-full w-44 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-3 md:flex">
           <div className="space-y-2">
             <div>
               <Button
@@ -658,10 +658,10 @@ export default function CurriculumPage() {
               variant="outline"
               size="sm"
               onClick={handleStartNewCurriculum}
-              className="h-9 w-full justify-start gap-2 border-slate-200 bg-blue-50/60 px-2 text-[10px] font-semibold text-[#163E7E] shadow-none hover:bg-blue-50"
+              className="h-10 w-full justify-start gap-2 border-slate-200 bg-blue-50/60 px-2 text-[10px] font-semibold text-[#163E7E] shadow-none hover:bg-blue-50"
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
-              <span className="text-left leading-tight">Novo currículo com Mike IA</span>
+              <span className="min-w-0 flex-1 break-words text-left leading-tight">Novo currículo com Mike IA</span>
             </Button>
 
             <nav aria-label="Etapas da edição do currículo" className="space-y-0.5">
