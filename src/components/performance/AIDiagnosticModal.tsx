@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
+import {
+  AlertTriangle, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Clock3,
+  Loader2, ShieldCheck, Sparkles, Target, TrendingUp, XCircle,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,6 +10,7 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import airplaneSunset from '@/assets/airplane-sunset.jpg';
 
 interface AIDiagnosticModalProps {
   isOpen: boolean;
@@ -185,213 +189,361 @@ export function AIDiagnosticModal({
     { value: 'all' as const, label: 'Completo' },
   ];
 
+  const averageScore = totalCompletedExams > 0
+    ? Math.round(safeExamResults.reduce((total, result) => total + (Number(result?.score) || 0), 0) / totalCompletedExams)
+    : 0;
+
+  const subcategoryPerformance = safeSubcategories.map((subcategory) => {
+    const scores = safeExamResults.flatMap((result) => {
+      const exam = safeExams.find((item) => item?.id === result?.exam_id);
+      return exam?.subcategory_id === subcategory?.id ? [Number(result?.score) || 0] : [];
+    });
+
+    return {
+      id: subcategory?.id,
+      name: subcategory?.name || 'Matéria',
+      average: scores.length ? Math.round(scores.reduce((total, score) => total + score, 0) / scores.length) : null,
+    };
+  });
+  const evaluatedSubcategories = subcategoryPerformance.filter(
+    (subcategory): subcategory is typeof subcategory & { average: number } => subcategory.average !== null,
+  );
+  const strongCount = evaluatedSubcategories.filter((subcategory) => subcategory.average >= 70).length;
+  const attentionCount = evaluatedSubcategories.filter((subcategory) => subcategory.average >= 50 && subcategory.average < 70).length;
+  const criticalCount = evaluatedSubcategories.filter((subcategory) => subcategory.average < 50).length;
+  const notEvaluatedCount = subcategoryPerformance.length - evaluatedSubcategories.length;
+
+  const performanceCards = [
+    { label: 'Ponto forte', value: strongCount, caption: 'Meta de 70% atingida', Icon: CheckCircle2, color: 'text-emerald-600', background: 'bg-emerald-500/10', border: 'border-emerald-500/25' },
+    { label: 'Em atenção', value: attentionCount, caption: 'Pode melhorar', Icon: AlertTriangle, color: 'text-amber-600', background: 'bg-amber-500/10', border: 'border-amber-500/25' },
+    { label: 'Ponto crítico', value: criticalCount, caption: 'Requer atenção', Icon: XCircle, color: 'text-rose-600', background: 'bg-rose-500/10', border: 'border-rose-500/25' },
+    { label: 'Não avaliado', value: notEvaluatedCount, caption: 'Ainda sem dados', Icon: CircleHelp, color: 'text-blue-600', background: 'bg-blue-500/10', border: 'border-blue-500/25' },
+  ];
+
+  const readinessPercentage = averageScore;
+  const performanceLabel = diagnostic?.trend?.status === 'improving'
+    ? 'Em evolução'
+    : diagnostic?.trend?.status === 'declining'
+    ? 'Precisa de atenção'
+    : diagnostic?.trend?.status === 'stable'
+    ? 'Estável'
+    : averageScore >= 70
+    ? 'Meta atingida'
+    : averageScore > 0
+    ? 'Em evolução'
+    : 'Sem resultados';
+
+  const analysisItems = diagnostic ? [
+    {
+      title: sanitizeMojibake(diagnostic.critical_point?.title || 'Ponto crítico'),
+      description: sanitizeMojibake(diagnostic.critical_point?.description),
+      topics: diagnostic.critical_point?.topics || [],
+      tone: 'critical' as const,
+    },
+    {
+      title: sanitizeMojibake(diagnostic.positive_point?.title || 'Ponto positivo'),
+      description: sanitizeMojibake(diagnostic.positive_point?.description),
+      topics: diagnostic.positive_point?.topics || [],
+      tone: 'positive' as const,
+    },
+    {
+      title: sanitizeMojibake(diagnostic.recommendation?.title || 'Seu próximo passo'),
+      description: sanitizeMojibake(diagnostic.recommendation?.description),
+      topics: diagnostic.recommendation?.suggested_exam_type ? [diagnostic.recommendation.suggested_exam_type] : [],
+      tone: 'recommendation' as const,
+    },
+  ].filter((item) => item.description) : [];
+
+  const generatedTopics = [
+    ...(diagnostic?.critical_point?.topics || []).map((name) => ({ name: sanitizeMojibake(name), label: 'Ponto crítico', tone: 'critical' as const })),
+    ...(diagnostic?.positive_point?.topics || []).map((name) => ({ name: sanitizeMojibake(name), label: 'Ponto forte', tone: 'positive' as const })),
+  ].filter((topic) => topic.name);
+  const analyzedTopics = generatedTopics.length
+    ? Array.from(new Map(generatedTopics.map((topic) => [topic.name, topic])).values()).slice(0, 4)
+    : [...evaluatedSubcategories]
+      .sort((a, b) => a.average - b.average)
+      .slice(0, 4)
+      .map((subcategory) => ({
+        name: subcategory.name,
+        label: `${subcategory.average}% de acertos`,
+        tone: subcategory.average >= 70 ? 'positive' as const : 'critical' as const,
+      }));
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[90vh] overflow-y-auto p-0 rounded-[5px] border-border bg-card shadow-xl gap-0">
-
-        {/* ── Header Minimalista ── */}
-        <div className="bg-[#0f172a] text-white px-5 py-3.5 flex items-center justify-between border-b border-border/40 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[5px] overflow-hidden border border-white/10 shrink-0 bg-[#091326]">
-              <img
-                src="/images/avatars/mike_character_analytic.png"
-                alt="Mike"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <DialogTitle className="text-sm font-bold text-white tracking-tight">
-                  Diagnóstico com Mike
-                </DialogTitle>
-                <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-[3px] bg-white/10 text-white/80 uppercase">
-                  IA
-                </span>
-              </div>
-              <DialogDescription className="text-xs text-white/60 truncate">
-                Parecer técnico e recomendações para a ANAC
-              </DialogDescription>
-            </div>
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-xl sm:max-w-xl [&>button]:z-20 [&>button]:text-white [&>button]:opacity-100 [&>button]:hover:bg-white/10 [&>button]:focus:ring-white [&>button]:focus:ring-offset-0">
+        <header
+          className="relative shrink-0 overflow-hidden bg-cover bg-[center_55%] px-4 py-3.5 text-white sm:px-5"
+          style={{
+            backgroundImage: `linear-gradient(90deg, rgba(7, 24, 57, .92) 0%, rgba(12, 45, 93, .76) 58%, rgba(12, 45, 93, .16) 100%), url(${airplaneSunset})`,
+          }}
+        >
+          <div className="pr-8">
+            <DialogTitle className="text-sm font-bold tracking-tight text-white sm:text-base">
+              Diagnóstico de desempenho
+            </DialogTitle>
+            <DialogDescription className="mt-1 max-w-[260px] text-[10px] leading-tight text-white/75 sm:text-xs">
+              Análise personalizada com base nas suas respostas
+            </DialogDescription>
           </div>
-        </div>
+        </header>
 
-        {/* ── Conteúdo Minimalista ── */}
-        <div className="p-4 sm:p-5 space-y-4">
-
-          {/* Avisos de Requisitos / Cooldown */}
-          {showWarning && (
-            <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 p-2.5 rounded-[5px] font-medium leading-relaxed">
-              {!hasMinExams && !hasMinAccountAge
-                ? 'Realize pelo menos 3 simulados e complete 7 dias de cadastro para liberar o diagnóstico.'
-                : !hasMinExams
-                ? `Você realizou ${totalCompletedExams} de 3 simulados necessários.`
-                : 'Aguarde pelo menos 7 dias de cadastro na plataforma.'}
-            </p>
-          )}
-
-          {isCooldownActive && diagnostic && (
-            <p className="text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-[5px] font-medium">
-              Próxima análise liberada em {remainingHours}h {remainingMinutes}min
-            </p>
-          )}
-
-          {/* Seletor de Período e Botão de Ação */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-              <span className="font-semibold uppercase tracking-wider text-[10px]">Período</span>
-              <span>{filteredResults.length} {filteredResults.length === 1 ? 'simulado' : 'simulados'}</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1 p-1 bg-muted/30 rounded-[5px] border border-border/60">
-              {PERIODS.map((p) => {
-                const isActive = selectedPeriod === p.value;
-                const isDisabled = isCooldownActive;
-                return (
-                  <button
-                    key={p.value}
-                    type="button"
-                    disabled={isDisabled}
-                    onClick={() => setSelectedPeriod(p.value)}
-                    className={`py-1.5 text-xs font-semibold rounded-[4px] transition-all text-center ${
-                      isActive
-                        ? 'bg-background text-foreground shadow-xs border border-border/80'
-                        : isDisabled
-                        ? 'text-muted-foreground/40 cursor-not-allowed'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <Button
-              onClick={handleGenerateDiagnostic}
-              disabled={!canRequest}
-              className={`w-full h-9 text-xs font-bold rounded-[5px] transition-all ${
-                canRequest
-                  ? 'bg-accent hover:bg-accent/90 text-accent-foreground'
-                  : 'bg-muted text-muted-foreground cursor-not-allowed opacity-60'
-              }`}
-            >
-              {isGenerating ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />
-                  Analisando dados...
-                </>
-              ) : isCooldownActive ? (
-                `Nova análise em ${remainingHours}h ${remainingMinutes}min`
-              ) : (
-                'Solicitar Diagnóstico'
-              )}
-            </Button>
-          </div>
-
-          {/* ── Parecer Técnico Consolidado ── */}
-          {diagnostic && (
-            <div className="space-y-3 pt-3 border-t border-border/60">
-              
-              {/* Barra de Status e Data */}
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-muted-foreground">
-                  {lastGeneratedAt ? formatDateSafe(lastGeneratedAt, "dd/MM/yyyy 'às' HH:mm", 'Atualizado') : 'Atualizado'}
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card p-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-600">
+                  <Clock3 className="h-4 w-4" />
                 </span>
-                {diagnostic.trend?.status === 'improving' && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-[3px] bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 uppercase tracking-wider">
-                    Evoluindo
-                  </span>
-                )}
-                {diagnostic.trend?.status === 'declining' && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-[3px] bg-red-500/10 text-red-600 border border-red-500/20 uppercase tracking-wider">
-                    Atenção
-                  </span>
-                )}
-                {diagnostic.trend?.status === 'stable' && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-[3px] bg-muted text-muted-foreground border border-border uppercase tracking-wider">
-                    Estável
-                  </span>
-                )}
+                <div className="min-w-0">
+                  <p className="text-[9px] font-semibold leading-tight text-muted-foreground">Próxima análise liberada em</p>
+                  <p className="truncate text-[11px] font-bold text-foreground">
+                    {isCooldownActive ? `${remainingHours}h ${remainingMinutes}min` : 'Disponível agora'}
+                  </p>
+                </div>
               </div>
+              <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card p-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-600">
+                  <TrendingUp className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[9px] font-semibold leading-tight text-muted-foreground">Seu desempenho atual</p>
+                  <p className="truncate text-[11px] font-bold text-foreground">{averageScore}% · {performanceLabel}</p>
+                </div>
+              </div>
+            </div>
 
-              {diagnostic.trend?.description && (
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {sanitizeMojibake(diagnostic.trend.description)}
-                </p>
-              )}
+            {showWarning && (
+              <p className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-2 text-[10px] font-medium leading-relaxed text-amber-700 dark:text-amber-300">
+                {!hasMinExams && !hasMinAccountAge
+                  ? 'Realize pelo menos 3 simulados e complete 7 dias de cadastro para liberar o diagnóstico.'
+                  : !hasMinExams
+                  ? `Você realizou ${totalCompletedExams} de 3 simulados necessários.`
+                  : 'Aguarde pelo menos 7 dias de cadastro na plataforma.'}
+              </p>
+            )}
 
-              {/* Lista de Pareceres Técnicos (Minimalista com Linha Lateral Accent) */}
-              <div className="space-y-2.5 pt-1">
-                
-                {/* 🔴 Ponto Crítico */}
-                {diagnostic.critical_point && (
-                  <div className="p-3.5 rounded-[5px] border border-border border-l-[3px] border-l-red-500 bg-card space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-                        {sanitizeMojibake(diagnostic.critical_point.title || 'Ponto Crítico')}
-                      </span>
-                      {Array.isArray(diagnostic.critical_point.topics) && diagnostic.critical_point.topics.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {diagnostic.critical_point.topics.map((t, i) => (
-                            <span key={i} className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-[3px] bg-red-500/10 text-red-600">
-                              {sanitizeMojibake(String(t))}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {sanitizeMojibake(diagnostic.critical_point.description)}
-                    </p>
-                  </div>
-                )}
-
-                {/* 🟢 Ponto Positivo */}
-                {diagnostic.positive_point && (
-                  <div className="p-3.5 rounded-[5px] border border-border border-l-[3px] border-l-emerald-500 bg-card space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-                        {sanitizeMojibake(diagnostic.positive_point.title || 'Ponto Forte')}
-                      </span>
-                      {Array.isArray(diagnostic.positive_point.topics) && diagnostic.positive_point.topics.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {diagnostic.positive_point.topics.map((t, i) => (
-                            <span key={i} className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-[3px] bg-emerald-500/10 text-emerald-600">
-                              {sanitizeMojibake(String(t))}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {sanitizeMojibake(diagnostic.positive_point.description)}
-                    </p>
-                  </div>
-                )}
-
-                {/* 🟡 Recomendação de Estudo */}
-                {diagnostic.recommendation && (
-                  <div className="p-3.5 rounded-[5px] border border-border border-l-[3px] border-l-amber-500 bg-card space-y-2.5">
-                    <span className="text-xs font-bold text-foreground uppercase tracking-wider block">
-                      {sanitizeMojibake(diagnostic.recommendation.title || 'Recomendação')}
-                    </span>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {sanitizeMojibake(diagnostic.recommendation.description)}
-                    </p>
-                    <Button
-                      size="sm"
-                      onClick={() => { onClose(); navigate('/simulados'); }}
-                      className="w-full h-8 text-xs font-bold rounded-[5px] bg-accent text-accent-foreground hover:bg-accent/90"
+            <div className="flex items-center gap-2">
+              <div className="grid min-w-0 flex-1 grid-cols-3 gap-1 rounded-lg border border-border bg-muted/30 p-1" role="group" aria-label="Período da análise">
+                {PERIODS.map((period) => {
+                  const isActive = selectedPeriod === period.value;
+                  return (
+                    <button
+                      key={period.value}
+                      type="button"
+                      disabled={isCooldownActive}
+                      onClick={() => setSelectedPeriod(period.value)}
+                      className={`rounded-md px-1 py-1.5 text-[9px] font-semibold transition-colors sm:text-[10px] ${
+                        isActive
+                          ? 'bg-background text-foreground shadow-sm'
+                          : isCooldownActive
+                          ? 'cursor-not-allowed text-muted-foreground/50'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
                     >
-                      Ir para Simulado Recomendado
-                    </Button>
-                  </div>
-                )}
-
+                      {period.label}
+                    </button>
+                  );
+                })}
               </div>
+              <Button
+                onClick={handleGenerateDiagnostic}
+                disabled={!canRequest}
+                aria-label="Solicitar diagnóstico com Mike"
+                className={`h-9 shrink-0 gap-1.5 rounded-lg px-2.5 text-[10px] font-bold sm:px-3 ${
+                  canRequest
+                    ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                    : 'cursor-not-allowed bg-muted text-muted-foreground opacity-70'
+                }`}
+              >
+                {isGenerating ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                <span className="hidden sm:inline">{isGenerating ? 'Analisando...' : 'Solicitar diagnóstico'}</span>
+                <span className="sm:hidden">{isGenerating ? 'Analisando' : 'Solicitar'}</span>
+              </Button>
             </div>
-          )}
+            <p className="-mt-2 text-right text-[9px] text-muted-foreground">
+              {filteredResults.length} {filteredResults.length === 1 ? 'simulado no período' : 'simulados no período'}
+            </p>
 
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)]">
+              <div className="space-y-3">
+                <section className="rounded-xl border border-border bg-card p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold text-foreground">Seu desempenho até agora</h3>
+                    <span className="text-[9px] text-muted-foreground">{totalCompletedExams} simulados</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    {performanceCards.map(({ label, value, caption, Icon, color, background, border }) => (
+                      <div key={label} className={`min-w-0 rounded-lg border ${border} ${background} p-2`}>
+                        <div className="flex items-center gap-1">
+                          <Icon className={`h-3.5 w-3.5 shrink-0 ${color}`} />
+                          <span className="truncate text-[9px] font-semibold text-muted-foreground">{label}</span>
+                        </div>
+                        <p className={`mt-1 text-base font-black leading-none ${color}`}>{value}</p>
+                        <p className="mt-1 truncate text-[8px] leading-tight text-muted-foreground">{caption}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="rounded-xl border border-border bg-card p-3">
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <ShieldCheck className="h-4 w-4 text-primary" />
+                    <h3 className="text-xs font-bold text-foreground">Resultados da análise</h3>
+                    {lastGeneratedAt && (
+                      <span className="ml-auto text-[8px] text-muted-foreground">
+                        {formatDateSafe(lastGeneratedAt, 'dd/MM HH:mm', 'Atualizado')}
+                      </span>
+                    )}
+                  </div>
+
+                  {diagnostic?.trend?.description && (
+                    <p className="mb-2 rounded-md bg-blue-500/5 px-2 py-1.5 text-[9px] leading-snug text-muted-foreground">
+                      {sanitizeMojibake(diagnostic.trend.description)}
+                    </p>
+                  )}
+
+                  {analysisItems.length ? (
+                    <div className="space-y-1.5">
+                      {analysisItems.map((item) => {
+                        const Icon = item.tone === 'critical'
+                          ? XCircle
+                          : item.tone === 'positive'
+                          ? CheckCircle2
+                          : Target;
+                        const toneClasses = item.tone === 'critical'
+                          ? { icon: 'bg-rose-500/10 text-rose-600', border: 'border-l-rose-500', badge: 'bg-rose-500/10 text-rose-600' }
+                          : item.tone === 'positive'
+                          ? { icon: 'bg-emerald-500/10 text-emerald-600', border: 'border-l-emerald-500', badge: 'bg-emerald-500/10 text-emerald-600' }
+                          : { icon: 'bg-amber-500/10 text-amber-600', border: 'border-l-amber-500', badge: 'bg-amber-500/10 text-amber-700' };
+
+                        return (
+                          <details key={item.tone} className={`group rounded-lg border border-border border-l-2 ${toneClasses.border} bg-card`}>
+                            <summary className="flex cursor-pointer list-none items-center gap-2 p-2 [&::-webkit-details-marker]:hidden">
+                              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${toneClasses.icon}`}>
+                                <Icon className="h-3.5 w-3.5" />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-[9px] font-bold text-foreground">{item.title}</span>
+                                <span className="block truncate text-[8px] text-muted-foreground">{item.description}</span>
+                              </span>
+                              {item.topics[0] && (
+                                <span className={`hidden max-w-[62px] truncate rounded-full px-1.5 py-0.5 text-[8px] font-semibold sm:block ${toneClasses.badge}`}>
+                                  {sanitizeMojibake(item.topics[0])}
+                                </span>
+                              )}
+                              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                            </summary>
+                            <div className="space-y-1.5 px-2 pb-2 pl-10">
+                              <p className="text-[9px] leading-relaxed text-muted-foreground">{item.description}</p>
+                              {!!item.topics.length && (
+                                <div className="flex flex-wrap gap-1">
+                                  {item.topics.map((topic, index) => (
+                                    <span key={`${topic}-${index}`} className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold ${toneClasses.badge}`}>
+                                      {sanitizeMojibake(topic)}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </details>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="rounded-lg border border-dashed border-border p-3 text-[10px] leading-relaxed text-muted-foreground">
+                      Solicite o diagnóstico para receber seus pontos fortes, pontos de atenção e recomendações personalizadas.
+                    </p>
+                  )}
+                </section>
+              </div>
+
+              <aside className="space-y-3">
+                <section className="rounded-xl bg-gradient-to-br from-[#0b1c42] to-[#16427d] p-3.5 text-white shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-bold uppercase tracking-wide text-amber-300">Prontidão para a banca</p>
+                      <p className="mt-1 text-2xl font-black leading-none">{readinessPercentage}%</p>
+                      <p className="mt-1 text-[9px] text-white/75">Aproveitamento atual</p>
+                    </div>
+                    <div
+                      className="relative flex h-[62px] w-[62px] shrink-0 items-center justify-center rounded-full"
+                      style={{
+                        background: `conic-gradient(#fbbf24 ${readinessPercentage}%, rgba(255,255,255,.2) ${readinessPercentage}%)`,
+                      }}
+                    >
+                      <div className="absolute inset-[5px] flex items-center justify-center rounded-full bg-[#12366b] text-[11px] font-bold">
+                        {readinessPercentage}%
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
+                    <div className="h-full rounded-full bg-amber-400" style={{ width: `${averageScore}%` }} />
+                  </div>
+                  <p className="mt-1 text-[8px] text-white/75">Meta ANAC: 70%</p>
+                </section>
+
+                <section className="hidden rounded-xl border border-border bg-card p-3 sm:block">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="text-[10px] font-bold text-foreground">Principais temas analisados</h3>
+                    <span className="text-[9px] text-muted-foreground">{analyzedTopics.length}</span>
+                  </div>
+                  {analyzedTopics.length ? (
+                    <div className="space-y-1.5">
+                      {analyzedTopics.map((topic) => (
+                        <div key={topic.name} className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-1.5">
+                          <span className={`h-2 w-2 shrink-0 rounded-full ${topic.tone === 'positive' ? 'bg-emerald-500' : 'bg-blue-500'}`} />
+                          <span className="min-w-0 flex-1 truncate text-[9px] font-medium text-foreground">{topic.name}</span>
+                          <span className="shrink-0 text-[8px] text-muted-foreground">{topic.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[9px] text-muted-foreground">Os temas aparecem após a análise dos simulados.</p>
+                  )}
+                </section>
+
+                <details className="group rounded-xl border border-border bg-card p-3 sm:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[10px] font-bold text-foreground [&::-webkit-details-marker]:hidden">
+                    Principais temas analisados
+                    <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="mt-2 space-y-1.5">
+                    {analyzedTopics.length ? analyzedTopics.map((topic) => (
+                      <div key={topic.name} className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-1.5">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${topic.tone === 'positive' ? 'bg-emerald-500' : 'bg-blue-500'}`} />
+                        <span className="min-w-0 flex-1 truncate text-[9px] font-medium text-foreground">{topic.name}</span>
+                        <span className="shrink-0 text-[8px] text-muted-foreground">{topic.label}</span>
+                      </div>
+                    )) : (
+                      <p className="text-[9px] text-muted-foreground">Os temas aparecem após a análise dos simulados.</p>
+                    )}
+                  </div>
+                </details>
+              </aside>
+            </div>
+
+            <footer className="flex flex-col gap-2 border-t border-border/60 pt-2 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
+                <CheckCircle2 className="h-3 w-3 shrink-0 text-blue-600" />
+                {diagnostic ? 'Seu progresso é salvo automaticamente.' : 'Seu diagnóstico será salvo automaticamente.'}
+              </p>
+              {diagnostic?.recommendation && (
+                <Button
+                  size="sm"
+                  onClick={() => { onClose(); navigate('/simulados'); }}
+                  className="h-8 w-full gap-2 rounded-lg bg-amber-400 text-[10px] font-bold text-slate-950 hover:bg-amber-300 sm:w-auto"
+                >
+                  <span className="truncate">Ir para Simulado Recomendado</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                </Button>
+              )}
+            </footer>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
