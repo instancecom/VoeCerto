@@ -32,6 +32,22 @@ export interface CareerGuide {
   steps?: CareerGuideStep[];
 }
 
+export interface CareerGuideStepInput {
+  guide_id: string;
+  title: string;
+  description: string | null;
+  estimated_time: string | null;
+  estimated_cost: string | null;
+  what_is: string | null;
+  why_it_matters: string | null;
+  action_items: string[];
+  useful_links: { title: string; url: string }[];
+  mike_tip: string | null;
+  step_order: number;
+  simulado_ids: string[];
+  microcourse_ids: string[];
+}
+
 export function useCareerGuides() {
   return useQuery({
     queryKey: ['career-guides'],
@@ -179,6 +195,24 @@ export function useUpsertGuideStep() {
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['career-guide', vars.guide_id] });
       qc.invalidateQueries({ queryKey: ['career-guides'] });
+    },
+  });
+}
+
+export function useCreateGuideSteps() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (steps: CareerGuideStepInput[]) => {
+      if (!steps.length) return;
+      const { error } = await supabase.from('career_guide_steps').insert(steps);
+      if (error) throw error;
+    },
+    onSuccess: async (_, steps) => {
+      const guideIds = new Set(steps.map(step => step.guide_id));
+      await Promise.all([
+        ...Array.from(guideIds, guide_id => qc.invalidateQueries({ queryKey: ['career-guide', guide_id] })),
+        qc.invalidateQueries({ queryKey: ['career-guides'] }),
+      ]);
     },
   });
 }

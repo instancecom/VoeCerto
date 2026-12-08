@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import Papa from 'papaparse';
 import {
   useCareerGuides,
   useCreateCareerGuide,
+  useCreateGuideSteps,
   useUpdateCareerGuide,
   useDeleteCareerGuide,
   useCareerGuideWithSteps,
+  type CareerGuideStepInput,
   useUpsertGuideStep,
   useDeleteGuideStep,
 } from '@/hooks/useCareerGuides';
@@ -19,10 +22,40 @@ import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel, SelectSeparator } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import {
   Loader2, Plus, Trash2, Save, ArrowLeft, Edit, ChevronDown, ChevronUp, X, BookOpen, Layers, GraduationCap,
+  FileSpreadsheet, Upload, Download,
 } from 'lucide-react';
+
+type CsvImportMode = 'new-guides' | 'existing-guide';
+type GuideCsvRow = Record<string, string | undefined>;
+
+const guideCsvTemplate = [{
+  guide_title: 'Guia de exemplo',
+  guide_description: 'Descrição geral do guia',
+  guide_category: 'comissaria',
+  step_title: 'Primeira etapa',
+  step_description: 'Instruções adicionais da etapa',
+  estimated_time: '1 dia',
+  estimated_cost: 'R$ 0,00',
+  what_is: 'Explique o que é esta etapa',
+  why_it_matters: 'Explique por que esta etapa importa',
+  action_items: 'Confirmar os requisitos|Separar os documentos',
+  useful_links: 'ANAC::https://www.gov.br/anac',
+  mike_tip: 'Uma dica prática do Mike',
+}];
+
+function csvValue(row: GuideCsvRow, key: string) {
+  return (row[key] || '').trim();
+}
+
+function getErrorMessage(error: unknown) {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === 'object' && 'message' in error) return String(error.message);
+  return 'Ocorreu um erro inesperado.';
+}
 
 function useMicrocourseOptions() {
   return useQuery({
@@ -53,8 +86,17 @@ interface StepForm {
 export function CareerGuidesManager() {
   const { data: guides, isLoading } = useCareerGuides();
   const createGuide = useCreateCareerGuide();
+  const createGuideSteps = useCreateGuideSteps();
   const updateGuide = useUpdateCareerGuide();
   const deleteGuide = useDeleteCareerGuide();
+  const [isCsvImportOpen, setIsCsvImportOpen] = useState(false);
+  const [csvImportMode, setCsvImportMode] = useState<CsvImportMode>('new-guides');
+  const [csvImportGuideId, setCsvImportGuideId] = useState('');
+  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [isImportingCsv, setIsImportingCsv] = useState(false);
+  const csvFileInput = useRef<HTMLInputElement>(null);
+  const { data: selectedImportGuide, isLoading: isLoadingImportGuide } =
+    useCareerGuideWithSteps(csvImportGuideId || undefined);
 
   const [showForm, setShowForm] = useState(false);
   const [editingGuideId, setEditingGuideId] = useState<string | null>(null);
@@ -62,6 +104,223 @@ export function CareerGuidesManager() {
   const [formTitle, setFormTitle] = useState('');
   const [formDesc, setFormDesc] = useState('');
   const [formCategory, setFormCategory] = useState('geral');
+
+  const downloadCsvTemplate = () => {
+    const csv = Papa.unparse(guideCsvTemplate);
+    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'modelo-guias-de-carreira.csv';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const closeCsvImport = (open: boolean) => {
+    if (!open && isImportingCsv) return;
+    setIsCsvImportOpen(open);
+    if (!open) {
+      setCsvFile(null);
+      if (csvFileInput.current) csvFileInput.current.value = '';
+    }
+  };
+
+  const handleCsvImport = async () => {
+    if (!csvFile) {
+      toast.error('Selecione um arquivo CSV.');
+      return;
+    }
+    if (csvImportMode === 'existing-guide' && !csvImportGuideId) {
+      toast.error('Selecione o guia que receberá as etapas.');
+      return;
+    }
+    if (csvImportMode === 'existing-guide' && isLoadingImportGuide) {
+      toast.error('Aguarde o carregamento das etapas do guia.');
+      return;
+    }
+
+    setIsImportingCsv(true);
+    let importedGuideCount = 0;
+    let importedStepCount = 0;
+
+    try {
+      const parsed = await new Promise<Papa.ParseResult<GuideCsvRow>>((resolve, reject) => {
+        Papa.parse<GuideCsvRow>(csvFile, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          transformHeader: header => header.trim().toLowerCase(),
+          complete: resolve,
+          error: reject,
+        });
+      });
+
+      if (parsed.errors.length) {
+        throw new Error(`CSV inválido: ${parsed.errors[0].message}`);
+      }
+
+      const headers = parsed.meta.fields || [];
+      if (!headers.includes('step_title')) {
+        throw new Error('O CSV precisa conter a coluna "step_title". Baixe o modelo para conferir os cabeçalhos.');
+      }
+      if (csvImportMode === 'new-guides' && !headers.includes('guide_title')) {
+        throw new Error('Para criar guias novos, o CSV precisa conter a coluna "guide_title".');
+      }
+      if (!parsed.data.length) {
+        throw new Error('O arquivo CSV não contém linhas para importar.');
+      }
+
+      const validCategories = new Set(['comissaria', 'piloto', 'mecanico', 'geral']);
+      const rows = parsed.data.map((row, index) => {
+        const stepTitle = csvValue(row, 'step_title');
+        const guideTitle = csvValue(row, 'guide_title');
+        const categoryValue = csvValue(row, 'guide_category').toLowerCase();
+        const lineNumber = index + 2;
+
+        if (!stepTitle) throw new Error(`Informe o título da etapa na linha ${lineNumber}.`);
+        if (csvImportMode === 'new-guides' && !guideTitle) {
+          throw new Error(`Informe o título do guia na linha ${lineNumber}.`);
+        }
+        if (categoryValue && !validCategories.has(categoryValue)) {
+          throw new Error(`Categoria inválida na linha ${lineNumber}. Use comissaria, piloto, mecanico ou geral.`);
+        }
+
+        const actionItems = csvValue(row, 'action_items')
+          .split('|')
+          .map(item => item.trim())
+          .filter(Boolean);
+        const usefulLinks = csvValue(row, 'useful_links')
+          .split('|')
+          .map(entry => entry.trim())
+          .filter(Boolean)
+          .map(entry => {
+            const separator = entry.indexOf('::');
+            if (separator <= 0) {
+              throw new Error(`Link inválido na linha ${lineNumber}. Use Nome do link::https://endereco.`);
+            }
+            const title = entry.slice(0, separator).trim();
+            const url = entry.slice(separator + 2).trim();
+            if (!title || !/^https?:\/\//i.test(url)) {
+              throw new Error(`Link inválido na linha ${lineNumber}. Use um nome e uma URL http(s) válida.`);
+            }
+            return { title, url };
+          });
+
+        return {
+          guideTitle,
+          guideDescription: csvValue(row, 'guide_description'),
+          guideCategory: categoryValue,
+          step: {
+            title: stepTitle,
+            description: csvValue(row, 'step_description') || null,
+            estimated_time: csvValue(row, 'estimated_time') || null,
+            estimated_cost: csvValue(row, 'estimated_cost') || null,
+            what_is: csvValue(row, 'what_is') || null,
+            why_it_matters: csvValue(row, 'why_it_matters') || null,
+            action_items: actionItems,
+            useful_links: usefulLinks,
+            mike_tip: csvValue(row, 'mike_tip') || null,
+            simulado_ids: [],
+            microcourse_ids: [],
+          },
+        };
+      });
+
+      if (csvImportMode === 'existing-guide') {
+        if (!selectedImportGuide) throw new Error('Não foi possível carregar o guia selecionado.');
+        const nextStepOrder = (selectedImportGuide.steps || []).reduce(
+          (highestOrder, step) => Math.max(highestOrder, step.step_order),
+          -1,
+        ) + 1;
+        const steps: CareerGuideStepInput[] = rows.map((row, index) => ({
+          guide_id: csvImportGuideId,
+          ...row.step,
+          step_order: nextStepOrder + index,
+        }));
+        await createGuideSteps.mutateAsync(steps);
+        importedStepCount = steps.length;
+      } else {
+        const groups = new Map<string, {
+          title: string;
+          description: string;
+          category: string;
+          steps: typeof rows;
+        }>();
+
+        for (const row of rows) {
+          const key = row.guideTitle.toLocaleLowerCase();
+          const existingGuide = guides?.find(guide => guide.title.trim().toLocaleLowerCase() === key);
+          if (existingGuide) {
+            throw new Error(`O guia "${row.guideTitle}" já existe. Use o modo "Etapas de um guia existente".`);
+          }
+          const group = groups.get(key);
+          if (!group) {
+            groups.set(key, {
+              title: row.guideTitle,
+              description: row.guideDescription,
+              category: row.guideCategory,
+              steps: [row],
+            });
+            continue;
+          }
+          if (group.description && row.guideDescription && group.description !== row.guideDescription) {
+            throw new Error(`A descrição do guia "${row.guideTitle}" diverge entre as linhas do CSV.`);
+          }
+          if (group.category && row.guideCategory && group.category !== row.guideCategory) {
+            throw new Error(`A categoria do guia "${row.guideTitle}" diverge entre as linhas do CSV.`);
+          }
+          if (!group.description) group.description = row.guideDescription;
+          if (!group.category) group.category = row.guideCategory;
+          group.steps.push(row);
+        }
+
+        for (const group of groups.values()) {
+          const guide = await createGuide.mutateAsync({
+            title: group.title,
+            description: group.description,
+            category: group.category || 'geral',
+          });
+          importedGuideCount += 1;
+
+          const steps: CareerGuideStepInput[] = group.steps.map((row, index) => ({
+            guide_id: guide.id,
+            ...row.step,
+            step_order: index,
+          }));
+          try {
+            await createGuideSteps.mutateAsync(steps);
+            importedStepCount += steps.length;
+          } catch (error) {
+            try {
+              await deleteGuide.mutateAsync(guide.id);
+              importedGuideCount -= 1;
+            } catch (rollbackError) {
+              throw new Error(
+                `Falha ao importar etapas do guia "${group.title}" e também ao remover o guia incompleto: ${getErrorMessage(rollbackError)}`,
+              );
+            }
+            throw error;
+          }
+        }
+      }
+
+      toast.success(
+        csvImportMode === 'new-guides'
+          ? `${importedGuideCount} guia(s) e ${importedStepCount} etapa(s) importados.`
+          : `${importedStepCount} etapa(s) adicionadas ao guia.`,
+      );
+      setIsCsvImportOpen(false);
+      setCsvFile(null);
+      if (csvFileInput.current) csvFileInput.current.value = '';
+    } catch (error) {
+      const partialResult = importedGuideCount || importedStepCount
+        ? ` Importação parcial: ${importedGuideCount} guia(s) e ${importedStepCount} etapa(s) concluídos.`
+        : '';
+      toast.error(`${getErrorMessage(error)}${partialResult}`);
+      console.error('Falha ao importar guias do CSV:', error);
+    } finally {
+      setIsImportingCsv(false);
+    }
+  };
 
   const handleCreate = async () => {
     if (!formTitle.trim()) return toast.error('Título obrigatório');
@@ -135,10 +394,97 @@ export function CareerGuidesManager() {
           <h2 className="text-xl sm:text-2xl font-bold text-foreground">Guias de Carreira</h2>
           <p className="text-sm text-muted-foreground">Crie e gerencie guias com etapas sequenciais.</p>
         </div>
-        <Button onClick={() => { setShowForm(!showForm); setEditingGuide(null); setFormTitle(''); setFormDesc(''); setFormCategory('geral'); }} className="w-full sm:w-auto shrink-0">
-          <Plus className="w-4 h-4 mr-2" />Novo Guia
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button variant="outline" onClick={() => setIsCsvImportOpen(true)} className="w-full sm:w-auto shrink-0">
+            <Upload className="w-4 h-4 mr-2" />Importar CSV
+          </Button>
+          <Button onClick={() => { setShowForm(!showForm); setEditingGuide(null); setFormTitle(''); setFormDesc(''); setFormCategory('geral'); }} className="w-full sm:w-auto shrink-0">
+            <Plus className="w-4 h-4 mr-2" />Novo Guia
+          </Button>
+        </div>
       </div>
+
+      <Dialog open={isCsvImportOpen} onOpenChange={closeCsvImport}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Importar guias por CSV</DialogTitle>
+            <DialogDescription>
+              Importe novos guias com etapas ou acrescente etapas a um guia existente.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>O que deseja importar?</Label>
+              <Select
+                value={csvImportMode}
+                onValueChange={value => {
+                  if (value === 'new-guides' || value === 'existing-guide') setCsvImportMode(value);
+                }}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="new-guides">Criar guias novos e suas etapas</SelectItem>
+                  <SelectItem value="existing-guide">Adicionar etapas a um guia existente</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {csvImportMode === 'existing-guide' && (
+              <div className="space-y-2">
+                <Label>Guia que receberá as etapas</Label>
+                <Select value={csvImportGuideId || undefined} onValueChange={setCsvImportGuideId}>
+                  <SelectTrigger><SelectValue placeholder="Selecione um guia..." /></SelectTrigger>
+                  <SelectContent>
+                    {guides?.map(guide => (
+                      <SelectItem key={guide.id} value={guide.id}>{guide.title}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+              <p>Use uma linha por etapa e baixe o modelo para conferir os nomes das colunas. Em “Criar guias novos”, repita os dados do guia em cada etapa.</p>
+              <p className="mt-2"><strong>Ações:</strong> separe cada item com <code>|</code>. <strong>Links:</strong> use <code>Nome::https://url</code> e separe vários com <code>|</code>.</p>
+              <p className="mt-2">O título da etapa é obrigatório. Os demais campos podem ficar vazios e não serão exibidos no guia.</p>
+            </div>
+
+            <input
+              ref={csvFileInput}
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              onChange={event => setCsvFile(event.target.files?.[0] || null)}
+            />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                className="min-w-0 flex-1 justify-start"
+                onClick={() => csvFileInput.current?.click()}
+                disabled={isImportingCsv}
+              >
+                <FileSpreadsheet className="mr-2 h-4 w-4 shrink-0" />
+                <span className="truncate">{csvFile?.name || 'Selecionar arquivo CSV'}</span>
+              </Button>
+              <Button type="button" variant="ghost" onClick={downloadCsvTemplate} disabled={isImportingCsv}>
+                <Download className="mr-2 h-4 w-4" />Baixar modelo
+              </Button>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-border pt-3">
+              <Button type="button" variant="ghost" onClick={() => closeCsvImport(false)} disabled={isImportingCsv}>
+                Cancelar
+              </Button>
+              <Button type="button" onClick={handleCsvImport} disabled={isImportingCsv || !csvFile}>
+                {isImportingCsv ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                Importar
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {(showForm || editingGuide) && (
         <Card className="border-primary bg-card">
