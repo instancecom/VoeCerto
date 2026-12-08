@@ -363,7 +363,8 @@ export default function ProgressPage() {
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 items-start gap-3 sm:gap-4 lg:grid-cols-12">
-                  <section className="order-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1">
+                  <div className="contents lg:col-span-7 lg:col-start-1 lg:flex lg:flex-col lg:gap-3">
+                    <section className="order-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:order-none">
                     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                       <div className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-destructive">
                         <AlertTriangle className="w-3.5 h-3.5" />
@@ -414,9 +415,102 @@ export default function ProgressPage() {
                         )}
                       </div>
                     </div>
-                  </section>
+                    </section>
 
-                  <section className="order-3 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1">
+                    <section className="order-5 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none">
+                      <div className="mb-3 flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 className="text-sm font-bold sm:text-base">Histórico de Simulados</h2>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div className="relative min-w-0 flex-1 sm:flex-none">
+                            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
+                            <Input
+                              placeholder="Buscar prova..."
+                              value={searchQuery}
+                              onChange={e => setSearchQuery(e.target.value)}
+                              className="h-8 w-full rounded-lg pl-8 text-xs sm:w-40"
+                            />
+                          </div>
+                          <Select
+                            value={historyFilter}
+                            onValueChange={value => {
+                              if (value === 'all' || value === 'bloco' || value === 'livre' || value === 'banca') {
+                                setHistoryFilter(value);
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="h-8 w-[116px] rounded-lg text-[10px] sm:w-32 sm:text-xs">
+                              <SelectValue placeholder="Modo" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-lg">
+                              <SelectItem value="all">Todos Modos</SelectItem>
+                              <SelectItem value="bloco">Bloco</SelectItem>
+                              <SelectItem value="livre">Livre</SelectItem>
+                              <SelectItem value="banca">Banca ANAC</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div className="divide-y divide-border/60">
+                        {(showAllHistory ? filteredHistory : filteredHistory.slice(0, 5)).map(result => {
+                          const exam = exams?.find(e => e.id === result.exam_id);
+                          const passed = (Number(result.score) || 0) >= 70;
+
+                          return (
+                            <div key={result.id} className="flex items-center justify-between gap-2 rounded-lg px-1 py-2.5 transition-colors hover:bg-muted/30 sm:gap-3">
+                              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[10px] font-black sm:h-10 sm:w-10 sm:text-xs ${
+                                  passed
+                                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                    : 'border-destructive/30 bg-destructive/10 text-destructive'
+                                }`}>
+                                  {Number(result.score) || 0}%
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="truncate text-[11px] font-bold sm:text-sm">{exam?.title || 'Simulado Geral'}</p>
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[9px] text-muted-foreground sm:gap-2 sm:text-[11px]">
+                                    <span className="font-semibold uppercase text-accent">{result.exam_mode || 'Livre'}</span>
+                                    <span>•</span>
+                                    <span>{formatDateSafe(result.completed_at, "dd 'de' MMM, HH:mm", 'Data indisponível')}</span>
+                                    <span className="sm:hidden">• {Math.round((Number(result.time_spent) || 0) / 60)} min</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                                <div className="hidden text-right sm:block">
+                                  <span className="block text-[10px] font-bold uppercase text-muted-foreground">Tempo</span>
+                                  <span className="text-xs font-semibold">{Math.round((Number(result.time_spent) || 0) / 60)} min</span>
+                                </div>
+                                <Button asChild size="sm" variant="outline" className="h-7 rounded-lg px-2 text-[10px] sm:px-2.5 sm:text-xs">
+                                  <Link to={`/resultado/${result.id}`}>Ver Detalhes</Link>
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        {filteredHistory.length === 0 && (
+                          <div className="py-8 text-center text-xs italic text-muted-foreground">
+                            Nenhum simulado encontrado para os filtros selecionados.
+                          </div>
+                        )}
+                      </div>
+
+                      {filteredHistory.length > 5 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="mt-2 h-8 w-full rounded-lg text-xs font-semibold text-muted-foreground"
+                          onClick={() => setShowAllHistory(!showAllHistory)}
+                        >
+                          {showAllHistory ? 'Recolher Histórico' : `Exibir mais ${filteredHistory.length - 5} simulados`}
+                        </Button>
+                      )}
+                    </section>
+                  </div>
+
+                  <div className="contents lg:col-span-5 lg:col-start-8 lg:flex lg:flex-col lg:gap-3">
+                    <section className="order-3 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none">
                     <div className="mb-1 flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Média Geral de Acertos</span>
                       <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-bold ${
@@ -485,9 +579,9 @@ export default function ProgressPage() {
                         </div>
                       )}
                     </div>
-                  </section>
+                    </section>
 
-                  <section className="order-4 flex min-w-0 items-center justify-between gap-4 overflow-hidden rounded-xl border border-blue-900 bg-gradient-to-r from-[#0b1c42] to-[#123b78] p-4 text-white shadow-sm sm:p-5 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-2">
+                    <section className="order-4 flex min-w-0 items-center justify-between gap-4 overflow-hidden rounded-xl border border-blue-900 bg-gradient-to-r from-[#0b1c42] to-[#123b78] p-4 text-white shadow-sm sm:p-5 lg:order-none">
                     <div>
                       <span className="block text-[10px] font-bold uppercase tracking-wide text-amber-300">Prontidão da Banca</span>
                       <p className="mt-0.5 text-base font-black">{stats.anacReadiness}% Concluído</p>
@@ -506,100 +600,9 @@ export default function ProgressPage() {
                       />
                       <span className="text-xs font-black">{stats.anacReadiness}%</span>
                     </div>
-                  </section>
+                    </section>
 
-                  <section className="order-5 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-2">
-                    <div className="mb-3 flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
-                      <h2 className="text-sm font-bold sm:text-base">Histórico de Simulados</h2>
-                      <div className="flex min-w-0 items-center gap-2">
-                        <div className="relative min-w-0 flex-1 sm:flex-none">
-                          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/60" />
-                          <Input
-                            placeholder="Buscar prova..."
-                            value={searchQuery}
-                            onChange={e => setSearchQuery(e.target.value)}
-                            className="h-8 w-full rounded-lg pl-8 text-xs sm:w-40"
-                          />
-                        </div>
-                        <Select
-                          value={historyFilter}
-                          onValueChange={value => {
-                            if (value === 'all' || value === 'bloco' || value === 'livre' || value === 'banca') {
-                              setHistoryFilter(value);
-                            }
-                          }}
-                        >
-                          <SelectTrigger className="h-8 w-[116px] rounded-lg text-[10px] sm:w-32 sm:text-xs">
-                            <SelectValue placeholder="Modo" />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-lg">
-                            <SelectItem value="all">Todos Modos</SelectItem>
-                            <SelectItem value="bloco">Bloco</SelectItem>
-                            <SelectItem value="livre">Livre</SelectItem>
-                            <SelectItem value="banca">Banca ANAC</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    <div className="divide-y divide-border/60">
-                      {(showAllHistory ? filteredHistory : filteredHistory.slice(0, 5)).map(result => {
-                        const exam = exams?.find(e => e.id === result.exam_id);
-                        const passed = (Number(result.score) || 0) >= 70;
-
-                        return (
-                          <div key={result.id} className="flex items-center justify-between gap-2 rounded-lg px-1 py-2.5 transition-colors hover:bg-muted/30 sm:gap-3">
-                            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-[10px] font-black sm:h-10 sm:w-10 sm:text-xs ${
-                                passed
-                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                  : 'border-destructive/30 bg-destructive/10 text-destructive'
-                              }`}>
-                                {Number(result.score) || 0}%
-                              </div>
-                              <div className="min-w-0">
-                                <p className="truncate text-[11px] font-bold sm:text-sm">{exam?.title || 'Simulado Geral'}</p>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[9px] text-muted-foreground sm:gap-2 sm:text-[11px]">
-                                  <span className="font-semibold uppercase text-accent">{result.exam_mode || 'Livre'}</span>
-                                  <span>•</span>
-                                  <span>{formatDateSafe(result.completed_at, "dd 'de' MMM, HH:mm", 'Data indisponível')}</span>
-                                  <span className="sm:hidden">• {Math.round((Number(result.time_spent) || 0) / 60)} min</span>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                              <div className="hidden text-right sm:block">
-                                <span className="block text-[10px] font-bold uppercase text-muted-foreground">Tempo</span>
-                                <span className="text-xs font-semibold">{Math.round((Number(result.time_spent) || 0) / 60)} min</span>
-                              </div>
-                              <Button asChild size="sm" variant="outline" className="h-7 rounded-lg px-2 text-[10px] sm:px-2.5 sm:text-xs">
-                                <Link to={`/resultado/${result.id}`}>Ver Detalhes</Link>
-                              </Button>
-                            </div>
-                          </div>
-                        );
-                      })}
-
-                      {filteredHistory.length === 0 && (
-                        <div className="py-8 text-center text-xs italic text-muted-foreground">
-                          Nenhum simulado encontrado para os filtros selecionados.
-                        </div>
-                      )}
-                    </div>
-
-                    {filteredHistory.length > 5 && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-2 h-8 w-full rounded-lg text-xs font-semibold text-muted-foreground"
-                        onClick={() => setShowAllHistory(!showAllHistory)}
-                      >
-                        {showAllHistory ? 'Recolher Histórico' : `Exibir mais ${filteredHistory.length - 5} simulados`}
-                      </Button>
-                    )}
-                  </section>
-
-                  <div className="order-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs shadow-sm sm:justify-start sm:gap-6 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-3">
+                    <div className="order-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs shadow-sm sm:justify-start sm:gap-6 lg:order-none">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
                       <span className="text-muted-foreground">Corretas:</span>
@@ -609,6 +612,7 @@ export default function ProgressPage() {
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" />
                       <span className="text-muted-foreground">Incorretas:</span>
                       <span className="font-bold">{Math.max(0, stats.totalQuestions - stats.totalCorrect)}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
