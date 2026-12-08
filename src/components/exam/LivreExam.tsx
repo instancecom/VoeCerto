@@ -5,6 +5,7 @@ import {
   BookOpen, Loader2, LogOut, LayoutGrid,
 } from 'lucide-react';
 import { QuestionAIChat } from './QuestionAIChat';
+import { ExamProgressCard, ExamTipCard } from './ExamSidebarCards';
 import { Button } from '@/components/ui/button';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -276,8 +277,8 @@ export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, o
                           textClass = 'text-muted-foreground';
                         }
                       } else if (isSelected) {
-                        containerClass = 'border-accent bg-accent/5 shadow-sm';
-                        letterClass = 'bg-accent text-accent-foreground';
+                        containerClass = 'border-accent bg-accent/5 shadow-sm lg:border-primary lg:bg-primary/5';
+                        letterClass = 'bg-accent text-accent-foreground lg:bg-primary lg:text-primary-foreground';
                         textClass = 'text-foreground font-semibold';
                       }
 
@@ -393,19 +394,11 @@ export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, o
           {/* COLUNA DIREITA: SIDEBAR (4 cols - Visível em telas lg+) */}
           <div className="hidden lg:block lg:col-span-4 space-y-5">
             {/* Card Status Respondidas */}
-            <div className="bg-[#0f172a] dark:bg-card text-white rounded-[10px] p-5 shadow-md border border-slate-800 dark:border-border">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full border-2 border-emerald-400/40 bg-emerald-400/10 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">PROGRESSO DO SIMULADO</p>
-                  <p className="text-xl font-black text-white leading-tight">
-                    {answeredCount} <span className="text-slate-400 text-sm font-normal">/ {shuffledQuestions.length} respondidas</span>
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ExamProgressCard
+              label="PROGRESSO DO SIMULADO"
+              answered={answeredCount}
+              total={shuffledQuestions.length}
+            />
 
             {/* Card Navegador de Questões */}
             <div className="bg-card rounded-[10px] border border-border/80 shadow-sm p-5 space-y-4">
@@ -464,6 +457,7 @@ export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, o
                 })}
               </div>
             </div>
+            <ExamTipCard />
           </div>
 
         </div>
@@ -479,7 +473,7 @@ export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, o
               variant="outline"
               onClick={prevQuestion}
               disabled={currentQuestionIndex === 0}
-              className="h-10 sm:h-11 px-3 sm:px-5 rounded-[6px] font-bold text-xs uppercase tracking-wider gap-1.5 border-border"
+              className="h-10 sm:h-11 px-3 sm:px-5 rounded-[6px] font-bold text-xs uppercase tracking-wider gap-1.5 border-border lg:border-primary/20 lg:text-primary lg:hover:bg-primary/5"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Anterior</span>
@@ -517,7 +511,7 @@ export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, o
               className={`h-11 px-4 rounded-[6px] font-bold text-xs uppercase tracking-wider gap-2 hidden lg:flex transition-all ${
                 isCurrentMarked
                   ? 'text-amber-600 dark:text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted lg:text-primary lg:hover:bg-primary/5'
               }`}
             >
               <Flag className={`w-4 h-4 transition-transform ${isCurrentMarked ? 'fill-amber-500 text-amber-500 scale-110' : ''}`} />

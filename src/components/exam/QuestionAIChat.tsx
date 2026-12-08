@@ -138,19 +138,19 @@ export function QuestionAIChat({
             whileHover={{ scale: 1.02, translateY: -2 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setIsOpen(true)}
-            className="flex items-center justify-between w-full min-w-[280px] px-5 py-3 rounded-[8px] bg-gradient-to-r from-primary/5 via-primary/10 to-accent/10 border border-primary/20 hover:border-accent/40 shadow-sm hover:shadow-md transition-all group overflow-hidden relative"
+            className="flex items-center justify-between w-full min-w-[280px] px-5 py-3 rounded-[8px] bg-primary hover:bg-primary/90 border border-primary shadow-sm hover:shadow-md transition-all group overflow-hidden relative text-primary-foreground"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-            <div className="flex items-center gap-3 text-primary group-hover:text-accent transition-colors relative z-10">
-              <div className="bg-white p-1.5 rounded-full shadow-sm group-hover:rotate-12 transition-all">
-                <Sparkles className="w-4 h-4 text-accent animate-pulse" />
+            <div className="flex items-center gap-3 text-primary-foreground transition-colors relative z-10">
+              <div className="bg-white/15 p-1.5 rounded-full shadow-sm group-hover:rotate-12 transition-all">
+                <Sparkles className="w-4 h-4 text-primary-foreground animate-pulse" />
               </div>
               <span className="text-sm font-bold tracking-tight">Pergunte ao Mike</span>
             </div>
             {!isAdmin && (
               <Badge
                 variant="secondary"
-                className="ml-3 bg-white/80 hover:bg-white text-accent border-accent/20 px-3 py-1 font-bold text-[10px] uppercase tracking-wider relative z-10"
+                className="ml-3 bg-white text-primary border-white/40 px-3 py-1 font-bold text-[10px] uppercase tracking-wider relative z-10"
               >
                 {remainingForQuestion} {remainingForQuestion === 1 ? 'msg restando' : 'msgs restando'}
               </Badge>
@@ -168,10 +168,10 @@ export function QuestionAIChat({
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={() => setIsOpen(true)}
-          className="lg:hidden fixed bottom-20 right-4 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#0f172a] border-2 border-amber-400/40 shadow-2xl flex items-center justify-center hover:border-amber-400 transition-all group"
+          className="lg:hidden fixed bottom-20 right-4 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary border-2 border-primary/40 shadow-2xl flex items-center justify-center hover:bg-primary/90 transition-all group"
           title="Perguntar ao Mike (IA)"
         >
-          <Sparkles className="w-6 h-6 text-amber-400 group-hover:rotate-12 transition-transform animate-pulse" />
+          <Sparkles className="w-6 h-6 text-primary-foreground group-hover:rotate-12 transition-transform animate-pulse" />
         </motion.button>
       )}
 

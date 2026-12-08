@@ -14,6 +14,7 @@ import { BLOCKS } from './ExamModeSelector';
 import { ExamLoadingScreen } from './ExamLoadingScreen';
 import { ShuffledQuestion, prepareBancaQuestions } from '@/lib/examShuffle';
 import { toast } from 'sonner';
+import { ExamProgressCard, ExamTipCard } from './ExamSidebarCards';
 
 interface BlockResult {
   blockNumber: number;
@@ -296,7 +297,7 @@ function BancaExamInner({
                           onClick={() => submitAnswer(currentQuestion.id, index)}
                           className={`w-full text-left rounded-[8px] border-2 transition-all duration-200 group ${
                             isSelected
-                              ? 'border-accent bg-accent/5 shadow-sm'
+                              ? 'border-accent bg-accent/5 shadow-sm lg:border-primary lg:bg-primary/5'
                               : 'border-border/70 bg-card hover:border-primary/40 hover:bg-muted/40'
                           }`}
                           whileHover={{ scale: 1.002 }}
@@ -306,7 +307,7 @@ function BancaExamInner({
                             {/* Caixa com Letra */}
                             <span className={`w-7 h-7 sm:w-9 sm:h-9 rounded-[6px] flex items-center justify-center font-black text-xs sm:text-sm shrink-0 transition-colors ${
                               isSelected
-                                ? 'bg-accent text-accent-foreground shadow-sm'
+                                ? 'bg-accent text-accent-foreground shadow-sm lg:bg-primary lg:text-primary-foreground'
                                 : 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary'
                             }`}>
                               {isSelected ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /> : letter}
@@ -368,23 +369,11 @@ function BancaExamInner({
 
           {/* COLUNA DIREITA: SIDEBAR (4 cols - Visível em telas lg+) */}
           <div className="hidden lg:block lg:col-span-4 space-y-5">
-            {/* Card Tempo Restante */}
-            <div className="bg-[#0f172a] dark:bg-card text-white rounded-[10px] p-5 shadow-md border border-slate-800 dark:border-border">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full border-2 border-amber-400/40 bg-amber-400/10 flex items-center justify-center shrink-0">
-                  <Clock className="w-5 h-5 text-amber-400" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">TEMPO RESTANTE</p>
-                  <p className="text-2xl font-black font-mono text-amber-400 leading-tight">
-                    {formatTime(timeRemaining)}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-800 dark:border-border/50">
-                <p className="text-xs text-slate-400 font-medium">Foque e mantenha o ritmo!</p>
-              </div>
-            </div>
+            <ExamProgressCard
+              label="PROGRESSO DO BLOCO"
+              answered={answeredCount}
+              total={blockQuestions.length}
+            />
 
             {/* Card Navegador de Questões */}
             <div className="bg-card rounded-[10px] border border-border/80 shadow-sm p-5 space-y-4">
@@ -431,6 +420,7 @@ function BancaExamInner({
                 })}
               </div>
             </div>
+            <ExamTipCard />
           </div>
 
         </div>
@@ -446,7 +436,7 @@ function BancaExamInner({
               variant="outline"
               onClick={() => setCurrentQuestionIndex((prev: number) => Math.max(0, prev - 1))}
               disabled={currentQuestionIndex === 0}
-              className="h-10 sm:h-11 px-3 sm:px-5 rounded-[6px] font-bold text-xs uppercase tracking-wider gap-1.5 border-border"
+              className="h-10 sm:h-11 px-3 sm:px-5 rounded-[6px] font-bold text-xs uppercase tracking-wider gap-1.5 border-border lg:border-primary/20 lg:text-primary lg:hover:bg-primary/5"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Anterior</span>
