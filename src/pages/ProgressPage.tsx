@@ -248,16 +248,7 @@ export default function ProgressPage() {
       <main className="flex-1 pt-20 sm:pt-24 pb-12">
         <div className="container mx-auto px-3 sm:px-6 max-w-6xl">
           <ErrorBoundary fallbackTitle="Painel de Progresso">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-black tracking-tight flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-primary shrink-0" />
-                  Painel de Progresso
-                </h1>
-                <p className="hidden sm:block text-xs text-muted-foreground mt-0.5">
-                  Métricas oficiais de evolução baseadas nos padrões exigidos pela ANAC.
-                </p>
-              </div>
+            <div className="mb-4 flex justify-end">
               <Button
                 onClick={() => setIsDiagnosticOpen(true)}
                 className="gap-2 font-bold text-xs sm:text-sm h-9 sm:h-10 px-3 sm:px-5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg shrink-0 shadow-sm"
