@@ -363,7 +363,7 @@ export default function ProgressPage() {
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 items-start gap-3 sm:gap-4 lg:grid-cols-12">
-                  <section className="order-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:order-none lg:col-span-7 lg:col-start-1">
+                  <section className="order-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1">
                     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                       <div className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-destructive">
                         <AlertTriangle className="w-3.5 h-3.5" />
@@ -416,7 +416,7 @@ export default function ProgressPage() {
                     </div>
                   </section>
 
-                  <section className="order-3 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none lg:col-span-5 lg:col-start-8">
+                  <section className="order-3 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1">
                     <div className="mb-1 flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Média Geral de Acertos</span>
                       <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-bold ${
@@ -487,7 +487,7 @@ export default function ProgressPage() {
                     </div>
                   </section>
 
-                  <section className="order-4 flex min-w-0 items-center justify-between gap-4 overflow-hidden rounded-xl border border-blue-900 bg-gradient-to-r from-[#0b1c42] to-[#123b78] p-4 text-white shadow-sm sm:p-5 lg:order-none lg:col-span-5 lg:col-start-8">
+                  <section className="order-4 flex min-w-0 items-center justify-between gap-4 overflow-hidden rounded-xl border border-blue-900 bg-gradient-to-r from-[#0b1c42] to-[#123b78] p-4 text-white shadow-sm sm:p-5 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-2">
                     <div>
                       <span className="block text-[10px] font-bold uppercase tracking-wide text-amber-300">Prontidão da Banca</span>
                       <p className="mt-0.5 text-base font-black">{stats.anacReadiness}% Concluído</p>
@@ -508,7 +508,7 @@ export default function ProgressPage() {
                     </div>
                   </section>
 
-                  <section className="order-5 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none lg:col-span-7 lg:col-start-1">
+                  <section className="order-5 min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-2">
                     <div className="mb-3 flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
                       <h2 className="text-sm font-bold sm:text-base">Histórico de Simulados</h2>
                       <div className="flex min-w-0 items-center gap-2">
@@ -599,7 +599,7 @@ export default function ProgressPage() {
                     )}
                   </section>
 
-                  <div className="order-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs shadow-sm sm:justify-start sm:gap-6 lg:order-none lg:col-span-5 lg:col-start-8">
+                  <div className="order-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs shadow-sm sm:justify-start sm:gap-6 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-3">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
                       <span className="text-muted-foreground">Corretas:</span>
