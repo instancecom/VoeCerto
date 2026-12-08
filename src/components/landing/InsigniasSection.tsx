@@ -49,7 +49,7 @@ const INSIGNIAS: InsigniaItem[] = [
   {
     id: 'selo-linkedin',
     name: 'SELO LINKEDIN',
-    image: '/images/aprovado-anac-official-transparent.png',
+    image: '/images/landing/insignia_linkedin.png',
     pillColor: 'bg-[#0A66C2] text-white',
     descriptionWeb: 'Selo digital verificável da sua aprovação para publicar no LinkedIn.',
     descriptionMobile: 'Selo oficial verificável para o LinkedIn.',

@@ -111,7 +111,7 @@ export function Footer() {
             <div className="flex items-center gap-3">
               {/* YouTube */}
               <a
-                href="https://youtube.com/@voecerto"
+                href="https://www.youtube.com/@voecerto_simulados"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Canal do YouTube do Voe Certo"
@@ -122,7 +122,7 @@ export function Footer() {
 
               {/* TikTok */}
               <a
-                href="https://tiktok.com/@voecerto"
+                href="https://www.tiktok.com/@voecerto_simulados"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Perfil do TikTok do Voe Certo"
@@ -135,7 +135,7 @@ export function Footer() {
 
               {/* Instagram */}
               <a
-                href="https://instagram.com/voecerto"
+                href="https://www.instagram.com/voecerto_simulados/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Perfil do Instagram do Voe Certo"
