@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart3, Loader2, Flame, Zap, Hash, Trophy, Sparkles, Search,
-  ShieldCheck, AlertTriangle
+  ShieldCheck, AlertTriangle, CheckCircle2, XCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -361,7 +361,7 @@ export default function ProgressPage() {
                   </div>
                 </div>
 
-                <div className="mt-3 grid grid-cols-1 items-start gap-3 sm:gap-4 lg:grid-cols-12">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
                   <div className="contents lg:col-span-7 lg:col-start-1 lg:flex lg:flex-col lg:gap-3">
                     <section className="order-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:order-none">
                     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
@@ -591,17 +591,21 @@ export default function ProgressPage() {
                     </div>
                     </section>
 
-                    <div className="order-6 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs shadow-sm sm:justify-start sm:gap-6 lg:order-none">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
-                      <span className="text-muted-foreground">Corretas:</span>
-                      <span className="font-bold">{stats.totalCorrect}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" />
-                      <span className="text-muted-foreground">Incorretas:</span>
-                      <span className="font-bold">{Math.max(0, stats.totalQuestions - stats.totalCorrect)}</span>
-                      </div>
+                    <div className="order-6 grid min-h-[160px] grid-cols-2 gap-3 lg:order-none lg:min-h-0 lg:flex-1">
+                      <article className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-emerald-500/25 bg-card p-3 text-center shadow-sm sm:p-4">
+                        <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="h-5 w-5" />
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Total de Acertos</span>
+                        <span className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">{stats.totalCorrect}</span>
+                      </article>
+                      <article className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-destructive/25 bg-card p-3 text-center shadow-sm sm:p-4">
+                        <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                          <XCircle className="h-5 w-5" />
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Total de Erros</span>
+                        <span className="mt-1 text-2xl font-black text-destructive">{Math.max(0, stats.totalQuestions - stats.totalCorrect)}</span>
+                      </article>
                     </div>
                   </div>
                 </div>
