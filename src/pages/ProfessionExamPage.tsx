@@ -10,7 +10,7 @@ import { DbQuestion, useSubmitResult } from '@/hooks/useExams';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePlan } from '@/hooks/usePlan';
 import { PlanGate } from '@/components/PlanGate';
-import { Loader2, Lock } from 'lucide-react';
+import { LoaderCircle, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -196,7 +196,7 @@ export default function ProfessionExamPage() {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <LoaderCircle className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -238,7 +238,7 @@ export default function ProfessionExamPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
+          <LoaderCircle className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
           <p className="text-muted-foreground">Carregando questões...</p>
         </div>
       </div>

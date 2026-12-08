@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Clock, ChevronRight, ChevronLeft, AlertTriangle,
@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dialog';
 import { DbQuestion } from '@/hooks/useExams';
 import { BLOCKS } from './ExamModeSelector';
-import { ExamLoadingScreen } from './ExamLoadingScreen';
 import { ShuffledQuestion, prepareBancaQuestions } from '@/lib/examShuffle';
 import { toast } from 'sonner';
 import { ExamProgressCard, ExamTipCard } from './ExamSidebarCards';
@@ -43,7 +42,7 @@ const QUESTIONS_PER_BLOCK = 20;
 const PASS_THRESHOLD = 0.7;
 
 export function BancaANACExam({ questions, onFinish, onExit }: BancaANACExamProps) {
-  const [shuffledQuestions, setShuffledQuestions] = useState<ShuffledQuestion[] | null>(null);
+  const shuffledQuestions = useMemo(() => prepareBancaQuestions(questions), [questions]);
   const [currentBlock, setCurrentBlock] = useState(1);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -52,15 +51,6 @@ export function BancaANACExam({ questions, onFinish, onExit }: BancaANACExamProp
   const [showTimeWarning, setShowTimeWarning] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [totalTimeSpent, setTotalTimeSpent] = useState(0);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShuffledQuestions(prepareBancaQuestions(questions));
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [questions]);
-
-  if (!shuffledQuestions) return <ExamLoadingScreen />;
 
   return (
     <BancaExamInner

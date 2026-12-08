@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, Flag, CheckCircle2, XCircle,
@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/dialog';
 import { DbQuestion } from '@/hooks/useExams';
 import { BLOCKS } from './ExamModeSelector';
-import { ExamLoadingScreen } from './ExamLoadingScreen';
 import { ShuffledQuestion, prepareExamQuestions } from '@/lib/examShuffle';
 
 interface BlockResult {
@@ -39,7 +38,10 @@ interface LivreExamProps {
 }
 
 export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, onExit }: LivreExamProps) {
-  const [shuffledQuestions, setShuffledQuestions] = useState<ShuffledQuestion[] | null>(null);
+  const shuffledQuestions = useMemo(
+    () => prepareExamQuestions(questions, selectedBlock, questionLimit),
+    [questions, selectedBlock, questionLimit],
+  );
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [showAnswer, setShowAnswer] = useState(false);
@@ -58,15 +60,6 @@ export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, o
       });
     }
   }, [currentQuestionIndex]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShuffledQuestions(prepareExamQuestions(questions, selectedBlock, questionLimit));
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [questions, selectedBlock, questionLimit]);
-
-  if (!shuffledQuestions) return <ExamLoadingScreen />;
 
   const currentQuestion = shuffledQuestions[currentQuestionIndex];
   const selectedAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
