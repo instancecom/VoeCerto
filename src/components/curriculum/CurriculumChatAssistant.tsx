@@ -1,11 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles, Loader2, ArrowUp, ChevronLeft, Plus,
-  CheckCircle2, Circle, ArrowRight, FileText, Check
+  Sparkles, Loader2, Send, ChevronLeft, Plus, Menu, X, Info,
+  CheckCircle2, Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePlan } from '@/hooks/usePlan';
@@ -32,7 +31,7 @@ interface Stage {
 
 const STAGES: Stage[] = [
   { id: 'dados', label: 'Dados & Contato', description: 'Nome, idade, cidade e contato' },
-  { id: 'cargo', label: 'Cargo & Canal', description: 'Área pretendida e plataforma de envio' },
+  { id: 'cargo', label: 'Cargo & área', description: 'Área pretendida e plataforma de envio' },
   { id: 'formacao', label: 'Formação & ANAC', description: 'Escolaridade, cursos e licenças' },
   { id: 'experiencia', label: 'Experiência', description: 'Histórico na aviação ou atendimento' },
   { id: 'idiomas', label: 'Idiomas & Diferenciais', description: 'Inglês, certificados e pontos fortes' },
@@ -72,6 +71,7 @@ export function CurriculumChatAssistant({
   const [completedStages, setCompletedStages] = useState<string[]>([]);
   const [quickOptions, setQuickOptions] = useState<string[]>(initialQuickOptions);
   const [isReadyToGenerate, setIsReadyToGenerate] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -105,6 +105,7 @@ export function CurriculumChatAssistant({
 
   // Reiniciar a conversa
   const handleRestart = () => {
+    setIsMobileMenuOpen(false);
     setMessages([
       {
         sender: 'ai',
@@ -117,6 +118,11 @@ export function CurriculumChatAssistant({
     setCompletedStages([]);
     setQuickOptions(initialQuickOptions);
     setIsReadyToGenerate(false);
+  };
+
+  const handleBackToGallery = () => {
+    onBackToGallery?.();
+    setIsMobileMenuOpen(false);
   };
 
   // Enviar mensagem do usuário para a IA
@@ -269,186 +275,192 @@ export function CurriculumChatAssistant({
     .join('') || 'VC';
 
   const userMessagesCount = messages.filter((m) => m.sender === 'user').length;
-  const currentStageIndex = STAGES.findIndex((s) => s.id === currentStage);
-  const activeStage = STAGES[currentStageIndex !== -1 ? currentStageIndex : 0];
+  const progressStep = Math.min(completedStages.length + 1, STAGES.length);
+  const progressPercent = (progressStep / STAGES.length) * 100;
+
+  const sidebarNavigation = (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        {onBackToGallery && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleBackToGallery}
+            className="h-9 w-full justify-start gap-2 rounded-lg px-2 text-xs font-medium text-foreground hover:bg-slate-200/70 dark:hover:bg-slate-800"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Galeria de Currículos
+          </Button>
+        )}
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleRestart}
+          className="h-9 w-full justify-start gap-2 rounded-lg border-slate-200 bg-white px-2 text-xs font-medium text-foreground shadow-none hover:bg-slate-100 dark:border-border dark:bg-card dark:hover:bg-muted"
+        >
+          <Plus className="h-4 w-4 text-[#2563EB]" />
+          Novo currículo
+        </Button>
+      </div>
+
+      <div className="pt-1">
+        <div className="mb-2 flex items-center justify-between px-1">
+          <p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Progresso do currículo
+          </p>
+          <span className="text-[10px] font-medium text-muted-foreground">
+            {progressStep} de {STAGES.length}
+          </span>
+        </div>
+        <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div
+            className="h-full rounded-full bg-[#2563EB] transition-[width] duration-300"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+
+        <div className="space-y-1">
+          {STAGES.map((stage, index) => {
+            const isCurrent = stage.id === currentStage;
+            const isDone = completedStages.includes(stage.id);
+
+            return (
+              <div
+                key={stage.id}
+                aria-current={isCurrent ? 'step' : undefined}
+                className={`flex items-center gap-2.5 rounded-lg px-2 py-2 text-[11px] transition-colors ${
+                  isCurrent
+                    ? 'bg-[#2563EB]/10 font-semibold text-[#2563EB]'
+                    : isDone
+                    ? 'text-foreground'
+                    : 'text-muted-foreground'
+                }`}
+              >
+                <span
+                  className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border text-[9px] font-semibold ${
+                    isCurrent
+                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                      : isDone
+                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                      : 'border-slate-300 text-slate-500 dark:border-slate-700 dark:text-slate-400'
+                  }`}
+                >
+                  {isDone ? <Check className="h-3 w-3" /> : index + 1}
+                </span>
+                <span className="truncate">{stage.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {(isReadyToGenerate || userMessagesCount >= 3) && (
+        <Button
+          onClick={handleGenerateCurriculum}
+          disabled={isGenerating}
+          className="h-9 w-full gap-1.5 rounded-lg bg-[#2563EB] text-xs font-semibold text-white shadow-none hover:bg-[#1D4ED8]"
+        >
+          {isGenerating ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5" />
+          )}
+          {isGenerating ? 'Gerando...' : 'Gerar currículo'}
+        </Button>
+      )}
+    </div>
+  );
+
+  const profileFooter = (
+    <div className="flex items-center gap-2.5 border-t border-slate-200 px-1 pt-3 dark:border-border">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-semibold text-white">
+        {initials}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-semibold text-foreground">{displayName}</p>
+        <p className="text-[10px] text-muted-foreground">Plano {planLabel || 'Gratuito'}</p>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="flex w-full h-[100dvh] bg-background overflow-hidden fixed inset-0 z-50 overscroll-none">
-
-      {/* ── SIDEBAR LATERAL (DESKTOP) ── */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-border/80 bg-muted/20 justify-between shrink-0 p-3.5 h-full">
-        <div className="space-y-4">
-          {/* Top Actions */}
-          <div className="space-y-1.5">
-            {onBackToGallery && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onBackToGallery}
-                className="w-full justify-start gap-2 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted rounded-[5px] h-9"
-              >
-                <ChevronLeft className="w-4 h-4 text-primary" />
-                Galeria de Currículos
-              </Button>
-            )}
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRestart}
-              className="w-full justify-start gap-2 text-xs font-bold bg-card border-border/80 hover:bg-muted text-foreground rounded-[5px] h-9 shadow-sm"
-            >
-              <Plus className="w-4 h-4 text-primary" />
-              Novo Currículo com Mike
-            </Button>
-          </div>
-
-          {/* Etapas / Checklist Dinâmico */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between px-2 mb-2">
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                Progresso da Entrevista
-              </p>
-              <span className="text-[10px] font-mono text-muted-foreground">
-                {Math.min(userMessagesCount, 5)}/5+
-              </span>
-            </div>
-            <div className="space-y-1">
-              {STAGES.map((s, idx) => {
-                const isCurrent = s.id === currentStage;
-                const isDone = completedStages.includes(s.id);
-
-                return (
-                  <div
-                    key={s.id}
-                    className={`flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-xs transition-colors ${
-                      isCurrent
-                        ? 'bg-primary/10 text-primary font-bold'
-                        : isDone
-                        ? 'text-foreground/80'
-                        : 'text-muted-foreground/60'
-                    }`}
-                  >
-                    {isDone ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    ) : isCurrent ? (
-                      <div className="w-3.5 h-3.5 rounded-full border-2 border-primary flex items-center justify-center shrink-0">
-                        <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                      </div>
-                    ) : (
-                      <Circle className="w-3.5 h-3.5 text-muted-foreground/30 shrink-0" />
-                    )}
-                    <div className="truncate">
-                      <p className="leading-tight truncate">{s.label}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Botão de Geração Direta quando houver dados */}
-          {(isReadyToGenerate || userMessagesCount >= 3) && (
-            <div className="pt-2">
-              <Button
-                onClick={handleGenerateCurriculum}
-                disabled={isGenerating}
-                className="w-full h-10 rounded-[6px] bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-xs uppercase tracking-wider shadow-md gap-1.5"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Gerando...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Gerar Currículo</span>
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
-        </div>
-
-        {/* Perfil no rodapé da Sidebar */}
-        <div className="pt-3 border-t border-border/80 flex items-center gap-2.5 px-1">
-          <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-foreground truncate">{displayName}</p>
-            <p className="text-[10px] text-muted-foreground font-medium capitalize">
-              Plano {planLabel || 'Gratuito'}
-            </p>
-          </div>
-        </div>
+    <div className="fixed inset-0 z-50 flex h-[100dvh] w-full overflow-hidden overscroll-none bg-background">
+      <aside className="hidden h-full w-48 shrink-0 flex-col justify-between border-r border-slate-200 bg-[#F7F7F8] p-3.5 md:flex dark:border-border dark:bg-slate-950">
+        {sidebarNavigation}
+        {profileFooter}
       </aside>
 
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[60] bg-black/30 md:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <motion.aside
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ duration: 0.2 }}
+              onClick={(event) => event.stopPropagation()}
+              className="flex h-full w-[85vw] max-w-[300px] flex-col bg-[#F7F7F8] p-4 shadow-xl dark:bg-slate-950"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-semibold text-foreground">Currículo</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Fechar menu"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="h-8 w-8"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col justify-between">
+                {sidebarNavigation}
+                {profileFooter}
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ── ÁREA PRINCIPAL DO CHAT ── */}
-      <div className="flex-1 flex flex-col h-full bg-background relative overflow-hidden">
-
-        {/* Header Superior */}
-        <header className="h-14 border-b border-border/80 px-3.5 sm:px-5 pt-[env(safe-area-inset-top,0px)] flex items-center justify-between shrink-0 bg-card/80 backdrop-blur-sm z-10">
-          <div className="flex items-center gap-2.5">
-            {onBackToGallery && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onBackToGallery}
-                className="md:hidden h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
-            )}
-
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-[4px] overflow-hidden border border-border bg-slate-900 shrink-0">
-                <img
-                  src="/images/avatars/mike_character_curiculum.png"
-                  alt="Mike"
-                  className="w-full h-full object-cover block"
-                />
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-sm text-foreground">Mike IA</span>
-                  <Badge variant="outline" className="text-[9px] border-amber-500/30 text-amber-600 dark:text-amber-400 bg-amber-500/10 rounded-[4px] px-1 py-0 font-bold uppercase">
-                    Mentor de Aviação
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground font-semibold hidden sm:inline">
-              {activeStage.label}
-            </span>
-            {(isReadyToGenerate || userMessagesCount >= 3) && (
-              <Button
-                size="sm"
-                onClick={handleGenerateCurriculum}
-                disabled={isGenerating}
-                className="h-8 px-3 rounded-[6px] bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-xs uppercase tracking-wider gap-1 shadow-sm"
-              >
-                {isGenerating ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3 h-3" />
-                )}
-                <span>Gerar Currículo</span>
-              </Button>
-            )}
-          </div>
+      <div className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background">
+        <header className="relative flex h-[calc(2.75rem+env(safe-area-inset-top,0px))] shrink-0 items-center justify-between border-b border-slate-200 bg-background px-2.5 pt-[env(safe-area-inset-top,0px)] md:hidden dark:border-border">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Abrir menu"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="h-8 w-8"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          <span className="absolute left-1/2 -translate-x-1/2 text-xs font-semibold text-foreground">
+            Galeria de Currículos
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Reiniciar currículo"
+            onClick={handleRestart}
+            className="h-8 w-8"
+          >
+            <Plus className="h-5 w-5" />
+          </Button>
         </header>
 
         {/* ── ÁREA CENTRAL DE MENSAGENS (ESTILO CHATGPT) ── */}
         <div
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto scroll-smooth p-4 sm:p-6"
+          className="flex-1 overflow-y-auto scroll-smooth scrollbar-none px-4 pb-5 pt-8 sm:px-6 md:pt-14"
         >
-          <div className="max-w-2xl mx-auto space-y-5 sm:space-y-6">
+          <div className="mx-auto w-full max-w-[560px] space-y-8 sm:space-y-10">
             <AnimatePresence initial={false}>
               {messages.map((msg, i) => (
                 <motion.div
@@ -459,24 +471,18 @@ export function CurriculumChatAssistant({
                   className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   {msg.sender === 'user' ? (
-                    /* Mensagem do Usuário (balão alinhado à direita) */
-                    <div className="max-w-[85%] sm:max-w-[78%] px-4 py-2.5 rounded-[12px] rounded-tr-sm bg-primary text-primary-foreground text-xs sm:text-sm leading-relaxed shadow-sm">
+                    <div className="max-w-[85%] rounded-2xl bg-slate-100 px-4 py-3 text-xs leading-relaxed text-slate-900 sm:max-w-[78%] sm:text-sm dark:bg-slate-800 dark:text-slate-100">
                       <div className="whitespace-pre-wrap">{msg.text}</div>
-                      <span className="text-[9px] font-mono text-primary-foreground/70 text-right block mt-1">
+                      <span className="mt-1 block text-right text-[9px] text-slate-500 dark:text-slate-400">
                         {msg.timestamp}
                       </span>
                     </div>
                   ) : (
-                    /* Mensagem do Mike (Texto fluido limpo na tela, sem caixa pesada) */
-                    <div className="w-full max-w-[95%] sm:max-w-[90%] text-foreground text-xs sm:text-sm leading-relaxed py-1">
-                      <div className="flex items-center gap-1.5 mb-1.5 text-primary font-bold text-[11px] uppercase tracking-wider">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                        <span>Mike</span>
-                        <span className="text-[10px] text-muted-foreground font-normal normal-case ml-auto">
-                          {msg.timestamp}
-                        </span>
+                    <div className="w-full text-[13px] leading-7 text-foreground sm:text-sm">
+                      <div className="mb-3 text-right text-[10px] leading-none text-muted-foreground">
+                        {msg.timestamp}
                       </div>
-                      <div className="whitespace-pre-wrap leading-relaxed text-foreground/95">
+                      <div className="whitespace-pre-wrap leading-relaxed text-foreground">
                         {renderFormattedText(msg.text)}
                       </div>
                     </div>
@@ -490,9 +496,9 @@ export function CurriculumChatAssistant({
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 py-2 text-xs text-muted-foreground font-medium"
+                className="flex items-center gap-2 py-2 text-xs font-medium text-muted-foreground"
               >
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
                 <span>Mike está pensando e respondendo...</span>
               </motion.div>
             )}
@@ -502,10 +508,10 @@ export function CurriculumChatAssistant({
               <motion.div
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="p-4 rounded-[8px] bg-accent/10 border border-accent/30 text-center space-y-2"
+                className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left dark:border-border dark:bg-card"
               >
-                <div className="flex items-center justify-center gap-2 text-accent font-bold text-sm">
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
                   <span>Mike está estruturando seu currículo profissional...</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
@@ -519,7 +525,7 @@ export function CurriculumChatAssistant({
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 rounded-[8px] bg-emerald-500/10 border border-emerald-500/30 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+                className="flex flex-col justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-left shadow-sm sm:flex-row sm:items-center dark:border-emerald-900/60 dark:bg-emerald-950/30"
               >
                 <div className="space-y-0.5">
                   <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
@@ -532,7 +538,7 @@ export function CurriculumChatAssistant({
                 </div>
                 <Button
                   onClick={handleGenerateCurriculum}
-                  className="h-9 px-4 rounded-[6px] bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-xs uppercase tracking-wider shrink-0 gap-1.5 shadow-md"
+                  className="h-9 shrink-0 gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Gerar Currículo Agora</span>
@@ -543,8 +549,8 @@ export function CurriculumChatAssistant({
         </div>
 
         {/* ── BARRA INFERIOR DE ENTRADA (CÁPSULA MODERNA) ── */}
-        <div className="p-3 sm:p-4 pb-[max(env(safe-area-inset-bottom,0px)+0.5rem,1rem)] border-t border-border/80 bg-card shrink-0 z-20">
-          <div className="max-w-2xl mx-auto space-y-2.5">
+        <div className="z-20 shrink-0 bg-background px-3 pt-2 pb-[max(env(safe-area-inset-bottom,0px)+0.5rem,1rem)] sm:px-5 sm:pt-3">
+          <div className="mx-auto max-w-[680px] space-y-2.5">
 
             {/* Sugestões Rápidas de Resposta Dinâmicas */}
             {!isLoadingMike && !isGenerating && quickOptions.length > 0 && (
@@ -554,7 +560,7 @@ export function CurriculumChatAssistant({
                     key={idx}
                     type="button"
                     onClick={() => handleSendMessage(opt)}
-                    className="bg-muted/70 hover:bg-muted text-foreground border border-border/70 hover:border-primary/40 transition-colors py-1 px-2.5 rounded-[5px] text-[11px] sm:text-xs font-semibold text-left shadow-xs active:scale-98"
+                    className="rounded-full border border-slate-200 bg-background px-3 py-1.5 text-left text-[11px] font-medium text-foreground transition-colors hover:border-[#2563EB]/40 hover:bg-blue-50 hover:text-[#2563EB] dark:border-border dark:hover:bg-slate-900"
                   >
                     {opt}
                   </button>
@@ -563,7 +569,7 @@ export function CurriculumChatAssistant({
             )}
 
             {/* Cápsula de Entrada */}
-            <div className="relative flex items-center bg-muted/40 border border-border rounded-full sm:rounded-[8px] p-1.5 focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-sm">
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-background p-1.5 shadow-sm transition-all focus-within:border-[#2563EB]/50 focus-within:ring-2 focus-within:ring-[#2563EB]/10 dark:border-border dark:bg-card">
               <input
                 ref={inputRef}
                 type="text"
@@ -577,30 +583,30 @@ export function CurriculumChatAssistant({
                     handleSendMessage();
                   }
                 }}
-                className="w-full bg-transparent border-0 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-[16px] sm:text-sm h-10 px-3.5 flex-1 font-medium placeholder:text-muted-foreground/60 shadow-none disabled:opacity-50"
+                className="h-10 w-full flex-1 border-0 bg-transparent px-3 text-[16px] font-normal text-foreground shadow-none outline-none ring-0 placeholder:text-muted-foreground/70 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 disabled:opacity-50 sm:text-sm"
                 style={{ fontSize: '16px', outline: 'none', border: 'none', boxShadow: 'none' }}
               />
 
-              <div className="flex items-center gap-1.5 pr-1">
-                <Button
-                  type="button"
-                  onClick={() => handleSendMessage()}
-                  disabled={isLoadingMike || isGenerating || !inputText.trim()}
-                  size="icon"
-                  className="w-8 h-8 rounded-full sm:rounded-[6px] bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-30 shadow-sm shrink-0"
-                  title="Enviar mensagem"
-                >
-                  {isLoadingMike ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <ArrowUp className="w-4 h-4" />
-                  )}
-                </Button>
-              </div>
+              <Button
+                type="button"
+                onClick={() => handleSendMessage()}
+                disabled={isLoadingMike || isGenerating || !inputText.trim()}
+                size="icon"
+                className="h-8 w-8 shrink-0 rounded-lg bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8] disabled:bg-[#2563EB] disabled:opacity-100"
+                title="Enviar mensagem"
+                aria-label="Enviar mensagem"
+              >
+                {isLoadingMike ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+              </Button>
             </div>
 
-            <p className="text-[10px] text-center text-muted-foreground/70 font-medium">
-              Converse livremente com o Mike. Ele adaptará todas as informações para as normas da ANAC e companhias aéreas.
+            <p className="flex items-start gap-1.5 text-left text-[10px] font-medium leading-relaxed text-muted-foreground/80">
+              <Info className="mt-0.5 h-3 w-3 shrink-0" />
+              <span>As respostas são geradas com IA e podem conter imprecisões. Sempre revise as informações.</span>
             </p>
           </div>
         </div>
