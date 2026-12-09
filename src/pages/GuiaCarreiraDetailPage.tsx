@@ -85,6 +85,7 @@ export default function GuiaCarreiraDetailPage() {
   const stepPercent = selectedStep?.action_items?.length
     ? Math.round((completedItemCount / selectedStep.action_items.length) * 100)
     : selectedProgress?.completed ? 100 : 0;
+  const stepMetricCount = 1 + Number(Boolean(selectedStep?.estimated_time)) + Number(Boolean(selectedStep?.estimated_cost));
 
   const handleToggleChecklistItem = async (step: CareerGuideStep, itemIndex: number) => {
     if (!user) {
@@ -148,7 +149,7 @@ export default function GuiaCarreiraDetailPage() {
     }
   };
 
-  const renderDescription = (text: string) => {
+  const renderDescription = (text: string, compact = false) => {
     if (!text) return null;
     
     const parseLinks = (line: string) => {
@@ -182,19 +183,19 @@ export default function GuiaCarreiraDetailPage() {
 
     const lines = text.split('\n');
     return (
-      <div className="space-y-3 mt-3">
+      <div className={compact ? 'mt-1 space-y-1' : 'mt-3 space-y-3'}>
         {lines.map((line, idx) => {
           const trimmed = line.trim();
-          if (!trimmed) return <div key={idx} className="h-1.5" />;
+          if (!trimmed)           return <div key={idx} className={compact ? 'h-0.5' : 'h-1.5'} />;
           
           if (trimmed.startsWith('-') || trimmed.startsWith('*') || trimmed.startsWith('•')) {
             const content = trimmed.substring(1).trim();
             return (
-              <div key={idx} className="flex items-start gap-2.5 my-2 pl-1">
+              <div key={idx} className={`flex items-start gap-2.5 ${compact ? 'my-1' : 'my-2'} pl-1`}>
                 <span className="w-5 h-5 mt-0.5 rounded-full bg-accent/20 flex items-center justify-center text-accent shrink-0">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </span>
-                <span className="text-muted-foreground text-sm font-medium leading-relaxed">
+                <span className={`text-muted-foreground ${compact ? 'text-xs' : 'text-sm'} font-medium leading-relaxed`}>
                   {parseLinks(content)}
                 </span>
               </div>
@@ -202,7 +203,7 @@ export default function GuiaCarreiraDetailPage() {
           }
           
           return (
-            <p key={idx} className="text-muted-foreground text-sm leading-relaxed">
+            <p key={idx} className={`text-muted-foreground ${compact ? 'text-xs' : 'text-sm'} leading-relaxed`}>
               {parseLinks(line)}
             </p>
           );
@@ -565,11 +566,11 @@ export default function GuiaCarreiraDetailPage() {
       {/* MODAL DETALHADO AO CLICAR NO PIN DO MAPA                           */}
       {/* =================================================================== */}
       <Dialog open={!!selectedStepModal} onOpenChange={(open) => !open && setSelectedStepModal(null)}>
-        <DialogContent className="flex h-[calc(100dvh-1rem)] max-h-[900px] w-[calc(100vw-1rem)] max-w-[980px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl md:h-auto md:max-h-[90vh]">
+        <DialogContent className="flex h-[calc(100dvh-1rem)] max-h-[900px] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl md:h-auto md:max-h-[90vh]">
           {selectedStepModal && (
             <>
               <div className="shrink-0 bg-gradient-to-r from-blue-50 via-white to-sky-100 text-slate-900">
-                <div className="relative overflow-hidden px-5 pb-3 pt-5 sm:px-7 sm:pt-6">
+                <div className="relative overflow-hidden px-5 pb-2 pt-4 sm:px-7 sm:pb-2.5 sm:pt-4">
                   <img
                     src="/images/landing/hero-bg.jpg"
                     alt=""
@@ -581,15 +582,15 @@ export default function GuiaCarreiraDetailPage() {
                     <Badge variant="outline" className="mb-1 border-blue-200 bg-white/70 text-blue-700">
                       Guia de carreira
                     </Badge>
-                    <DialogTitle className="text-lg font-extrabold leading-tight text-slate-900 sm:text-2xl">
+                    <DialogTitle className="text-lg font-extrabold leading-tight text-slate-900 sm:text-xl">
                       {guide?.title || 'Visão geral da jornada'}
                     </DialogTitle>
                     {guide?.description && (
-                      <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">{guide.description}</p>
+                      <p className="mt-1 line-clamp-2 max-w-[620px] text-xs leading-relaxed text-slate-600 sm:text-[13px]">{guide.description}</p>
                     )}
                   </div>
                 </div>
-                <nav aria-label="Etapas do guia" className="relative flex gap-1 overflow-x-auto border-t border-blue-100 px-4 py-2 sm:px-7">
+                <nav aria-label="Etapas do guia" className="relative flex gap-1 overflow-x-auto border-t border-blue-100 px-4 py-1.5 sm:px-7 sm:py-2">
                   {guide?.steps?.map((step, index) => {
                     const isDone = completedStepIds.has(step.id);
                     const isSelected = index === selectedStepModal.index;
@@ -615,8 +616,11 @@ export default function GuiaCarreiraDetailPage() {
                 </nav>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-4 sm:px-6 sm:py-5">
-                <div className="mb-3 grid grid-cols-3 gap-2">
+              <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto bg-white px-3 py-3 sm:px-5 sm:py-4 md:grid-cols-[minmax(0,1fr)_192px]">
+                <div
+                  className="order-1 grid gap-2 md:col-start-1 md:row-start-1"
+                  style={{ gridTemplateColumns: `repeat(${stepMetricCount}, minmax(0, 1fr))` }}
+                >
                   {selectedStep.estimated_time && (
                     <div className="flex min-w-0 items-center gap-2 rounded-lg bg-blue-50 px-2.5 py-2.5 sm:px-3">
                       <Clock3 className="h-5 w-5 shrink-0 text-blue-600" />
@@ -647,10 +651,9 @@ export default function GuiaCarreiraDetailPage() {
                   </div>
                 </div>
 
-                <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_192px]">
-                  <aside className="order-1 rounded-xl border border-blue-100 bg-slate-50 p-3 md:order-2">
+                  <aside className="order-2 flex flex-col rounded-xl border border-blue-100 bg-slate-50 p-3 md:col-start-2 md:row-span-2 md:row-start-1">
                     <div className="flex items-center gap-3 md:flex-col md:gap-1">
-                      <div className="relative h-[88px] w-[88px] shrink-0">
+                      <div className="relative h-[104px] w-[104px] shrink-0">
                         <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100" aria-label={`${stepPercent}% da etapa concluída`}>
                           <circle cx="50" cy="50" r="42" fill="none" stroke="#dbe5f5" strokeWidth="8" />
                           <circle
@@ -717,16 +720,31 @@ export default function GuiaCarreiraDetailPage() {
                         </p>
                       </div>
                     )}
+                    <Button
+                      type="button"
+                      className="mt-4 hidden h-10 w-full gap-2 bg-amber-400 text-xs font-bold text-slate-900 hover:bg-amber-500 md:mt-auto md:flex"
+                      onClick={() => {
+                        if (selectedStepModal.index < totalSteps - 1) {
+                          const nextIndex = selectedStepModal.index + 1;
+                          setSelectedStepModal({ step: guide!.steps![nextIndex], index: nextIndex });
+                        } else {
+                          setSelectedStepModal(null);
+                        }
+                      }}
+                    >
+                      {selectedStepModal.index < totalSteps - 1 ? 'Continuar' : 'Concluir guia'}
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
                   </aside>
 
-                  <div className="order-2 min-w-0 space-y-2 md:order-1">
+                  <div className="order-3 min-w-0 space-y-2 md:col-start-1 md:row-start-2">
                     {(selectedStep.what_is || selectedStep.description) && (
                       <section className="rounded-xl border border-blue-100 p-3">
                         <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FileText className="h-5 w-5" /></span>
                           O que é
                         </h3>
-                        <div className="pl-10">{renderDescription(selectedStep.what_is || selectedStep.description)}</div>
+                        <div className="pl-10">{renderDescription(selectedStep.what_is || selectedStep.description, true)}</div>
                       </section>
                     )}
                     {selectedStep.why_it_matters && (
@@ -735,7 +753,7 @@ export default function GuiaCarreiraDetailPage() {
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><Target className="h-5 w-5" /></span>
                           Por que importa
                         </h3>
-                        <div className="pl-10">{renderDescription(selectedStep.why_it_matters)}</div>
+                        <div className="pl-10">{renderDescription(selectedStep.why_it_matters, true)}</div>
                       </section>
                     )}
                     {selectedStep.action_items?.length > 0 && (
@@ -787,7 +805,7 @@ export default function GuiaCarreiraDetailPage() {
                         <Lightbulb className="h-7 w-7 shrink-0 text-blue-600" />
                         <div className="min-w-0">
                           <h3 className="text-xs font-bold text-blue-900">Dica do Mike</h3>
-                          <div className="text-[11px] leading-relaxed text-slate-700">{renderDescription(selectedStep.mike_tip)}</div>
+                          <div className="text-[11px] leading-relaxed text-slate-700">{renderDescription(selectedStep.mike_tip, true)}</div>
                         </div>
                       </section>
                     )}
@@ -820,10 +838,9 @@ export default function GuiaCarreiraDetailPage() {
                       </section>
                     )}
                   </div>
-                </div>
               </div>
 
-              <div className="shrink-0 border-t border-blue-100 bg-white px-4 py-3 sm:px-6">
+              <div className="shrink-0 border-t border-blue-100 bg-white px-4 py-3 sm:px-6 md:hidden">
                 <Button
                   type="button"
                   className="h-10 w-full gap-2 bg-amber-400 text-slate-900 hover:bg-amber-500"
