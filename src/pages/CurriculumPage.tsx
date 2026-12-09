@@ -1612,7 +1612,7 @@ export default function CurriculumPage() {
                     src="/images/landing/photo-piloto.png"
                     alt=""
                     aria-hidden="true"
-                    className="absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[center_35%] opacity-90"
+                    className="absolute inset-0 h-full w-full object-cover object-[center_35%] opacity-90"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-sky-50/95 via-blue-50/80 to-blue-50/15 dark:from-slate-900/90 dark:via-slate-900/55 dark:to-blue-950/20" />
                   <div className="relative z-10 flex min-h-[150px] items-start justify-between gap-3 p-4 sm:min-h-[190px] sm:items-center sm:px-7 sm:py-6">
