@@ -574,9 +574,9 @@ export default function GuiaCarreiraDetailPage() {
                     src="/images/landing/hero-bg.jpg"
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[center_35%]"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_35%]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-blue-50 via-blue-50/95 to-blue-50/15" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-blue-50/85 via-blue-50/55 to-blue-50/25" />
                   <div className="relative">
                     <Badge variant="outline" className="mb-1 border-blue-200 bg-white/70 text-blue-700">
                       Guia de carreira
