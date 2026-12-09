@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Play, ChevronDown, X } from 'lucide-react';
+import { ChevronRight, Play, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 export const HeroSection = () => {
@@ -11,7 +11,7 @@ export const HeroSection = () => {
   return (
     <section
       id="inicio"
-      className="relative bg-white dark:bg-[#071328] pt-20 md:pt-24 pb-8 sm:pb-10 lg:pt-0 lg:pb-0 overflow-visible"
+      className="relative bg-white dark:bg-[#071328] overflow-visible"
     >
       {/* Desktop hero */}
       <div className="hidden lg:block w-full">
@@ -85,92 +85,68 @@ export const HeroSection = () => {
         </div>
       </div>
 
-      {/* ══════════════════════════════════════════════════════════════
-          2. VERSÃO MOBILE (EXIBIDA APENAS EM lg:hidden)
-          Card mais esticado verticalmente conforme referência,
-          com copy (título e subtítulo) ampliada e botões destacados.
-         ══════════════════════════════════════════════════════════════ */}
-      <div className="block lg:hidden px-2.5 sm:px-4">
-        <div className="relative mx-auto w-full max-w-md">
-          
-          {/* Card Mobile - Esticado verticalmente */}
-          <div className="rounded-[26px] sm:rounded-[32px] overflow-hidden relative shadow-xl h-[76vh] min-h-[580px] sm:min-h-[640px] max-h-[700px] flex flex-col justify-between pt-10 pb-14 px-5 sm:px-7">
-            {/* Imagem de Fundo (Banner Mobile) */}
-            <img
-              src="/images/landing/hero-bg.jpg"
-              alt="Voe Certo - Preparação para Carreiras na Aviação"
-              className="absolute inset-0 w-full h-full object-cover object-[72%_center] select-none"
-              loading="eager"
-              decoding="async"
-            />
+      {/* Mobile hero keeps the desktop composition while adapting its scale and spacing. */}
+      <div className="block lg:hidden w-full">
+        <div className="relative flex h-[calc(100svh-3.5rem)] min-h-[540px] max-h-[760px] w-full items-center overflow-hidden">
+          <img
+            src="/images/landing/hero-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full select-none object-cover object-[72%_center]"
+            loading="eager"
+            decoding="async"
+          />
 
-            {/* Gradiente para contraste */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/15 to-black/55 pointer-events-none" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-blue-950/80 via-blue-900/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-blue-950/35 via-transparent to-transparent" />
 
-            {/* Espaçador Superior para o avião aparecer com destaque */}
-            <div className="h-6 sm:h-12" />
-
-            {/* Bloco Central de Textos e CTAs (Copy ampliada) */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-              className="relative z-10 text-center max-w-sm mx-auto w-full my-auto"
-            >
-              <h1 className="mb-3.5 text-[36px] font-light leading-[1.05] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-[42px]">
+          <motion.div
+            initial={{ opacity: 0, x: -25 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
+            className="relative z-10 w-full px-6 text-center sm:px-8 md:px-12"
+          >
+            <div className="mx-auto max-w-[560px]">
+              <h1 className="mb-4 text-[clamp(38px,11vw,58px)] font-light leading-[0.98] tracking-[-0.035em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
                 Seu próximo <br />
                 destino é a <br />
-                <span className="block text-[1.08em] font-serif font-bold tracking-tight text-[#79c5ff]">
+                <span className="block text-[1.08em] font-serif font-bold tracking-[-0.045em] text-[#79c5ff]">
                   aviação.
                 </span>
               </h1>
-
-              <p className="mx-auto mb-6 max-w-[280px] text-sm font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:max-w-xs sm:text-base">
+              <p className="mx-auto mb-6 max-w-[360px] text-base font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)] sm:mb-7 sm:text-lg">
                 Prepare-se, evolua e decole na carreira que você sonha.
               </p>
-
-              {/* Botões Centralizados */}
-              <div className="flex items-center justify-center gap-3">
-                {/* Botão Começar agora */}
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
                 <Link
                   to={user ? '/simulados' : '/auth?mode=signup'}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0868f9] px-7 py-3 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#0057df] active:scale-95 sm:text-base"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#0868f9] px-5 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#0057df] hover:shadow-xl active:scale-[0.98] sm:px-6"
                 >
                   <span>Começar agora</span>
-                  <ChevronRight className="h-4 w-4 text-white" />
+                  <ChevronRight className="h-4 w-4 text-white transition-transform group-hover:translate-x-1" />
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => setIsVideoModalOpen(true)}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-white/20 text-white shadow-lg backdrop-blur-md transition-opacity hover:opacity-80"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/20 text-white shadow-lg backdrop-blur-md transition-opacity hover:opacity-80"
                   aria-label="Assistir apresentação"
                 >
                   <Play className="ml-0.5 h-4 w-4 fill-white text-white" />
                 </button>
               </div>
-            </motion.div>
+            </div>
+          </motion.div>
 
-            {/* Espaçador Inferior para o piloto no mirante */}
-            <div className="h-6" />
-          </div>
-
-          {/* Pílula Mobile: 50% no banner e 50% na seção abaixo */}
-          <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-30">
+          <div className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2">
             <a
               href="#proximo-passo"
-              className="w-7 h-10 rounded-full border-2 border-white dark:border-slate-800 bg-white dark:bg-slate-900 shadow-md flex items-center justify-center text-[#0066ff] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+              className="text-[11px] font-medium uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white"
               aria-label="Rolar para próxima seção"
             >
-              <motion.div
-                animate={{ y: [0, 3, 0] }}
-                transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
-              >
-                <ChevronDown className="w-3.5 h-3.5 text-[#0066ff] stroke-[2.5]" />
-              </motion.div>
+              Role para descobrir ↓
             </a>
           </div>
-
         </div>
       </div>
 
