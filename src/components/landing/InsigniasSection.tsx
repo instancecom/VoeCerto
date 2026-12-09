@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface InsigniaItem {
   id: string;
@@ -59,15 +59,6 @@ const INSIGNIAS: InsigniaItem[] = [
 export function InsigniasSection() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const handleScroll = (direction: 'left' | 'right') => {
-    if (!scrollContainerRef.current) return;
-    const scrollAmount = 300;
-    scrollContainerRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
   return (
     <section
       id="insignias"
@@ -91,34 +82,14 @@ export function InsigniasSection() {
               Bronze, Prata, Ouro, Platina — cada simulado te aproxima do próximo nível. E do seu objetivo de verdade: a aprovação.
             </p>
 
-            <div className="mt-8 flex items-center gap-3">
+            <div className="mt-8">
               <Link
                 to="/conquistas"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#0066ff] hover:bg-[#0055d4] text-white font-medium text-sm rounded-[5px] shadow-sm hover:shadow transition-all group"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#0066ff] hover:bg-[#0055d4] text-white font-medium text-sm rounded-full shadow-sm hover:shadow transition-all group"
               >
                 <span>Ver todas as insígnias</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
-
-              {/* Botões sutis de navegação do carrossel */}
-              <div className="flex items-center gap-2 ml-1">
-                <button
-                  type="button"
-                  onClick={() => handleScroll('left')}
-                  className="w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 transition-colors shadow-xs"
-                  aria-label="Rolar insígnias para esquerda"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleScroll('right')}
-                  className="w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 transition-colors shadow-xs"
-                  aria-label="Rolar insígnias para direita"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
             </div>
           </div>
 
@@ -239,7 +210,7 @@ export function InsigniasSection() {
           <div className="mt-7 flex justify-center px-4">
             <Link
               to="/conquistas"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#0066ff] hover:bg-[#0055d4] active:scale-[0.98] text-white font-medium text-sm rounded-[5px] shadow-sm transition-all"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#0066ff] hover:bg-[#0055d4] active:scale-[0.98] text-white font-medium text-sm rounded-full shadow-sm transition-all"
             >
               <span>Ver todas as insígnias</span>
               <ArrowRight className="w-4 h-4" />

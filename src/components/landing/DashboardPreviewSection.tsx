@@ -22,27 +22,11 @@ export function DashboardPreviewSection() {
             se você está pronto.
           </h2>
 
-          {/* Subtítulo com traço sutil de voo */}
-          <div className="relative inline-block max-w-xl mx-auto">
+          <div className="inline-block max-w-xl mx-auto">
             <p className="text-xs sm:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
               Um painel que mostra, sem enrolação, <br className="hidden sm:inline" />
               onde você manda bem e onde ainda vai cair na prova.
             </p>
-
-            {/* Linha curva suave decorativa na direita */}
-            <svg
-              className="hidden sm:block absolute -right-8 top-4 w-12 h-6 text-sky-400/80 pointer-events-none"
-              viewBox="0 0 50 25"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M 2,18 C 20,22 38,12 48,2"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
           </div>
         </motion.div>
 

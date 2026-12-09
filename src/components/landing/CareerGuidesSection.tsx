@@ -79,20 +79,6 @@ export function CareerGuidesSection() {
       {/* Luz ambiente de fundo */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-blue-500/5 dark:bg-blue-400/5 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Trilha azul pontilhada com avião no canto superior direito */}
-      <div className="hidden lg:flex items-center absolute top-10 right-10 xl:right-24 pointer-events-none opacity-85">
-        <svg width="130" height="60" viewBox="0 0 130 60" fill="none">
-          <path 
-            d="M 5,50 C 45,50 70,12 115,16" 
-            stroke="#0066ff" 
-            strokeWidth="2" 
-            strokeDasharray="4 4" 
-            fill="none" 
-          />
-        </svg>
-        <Plane className="w-5 h-5 text-[#0066ff] fill-[#0066ff] rotate-45 -ml-2 -mt-7" />
-      </div>
-
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* ── CABEÇALHO DA SEÇÃO ── */}
