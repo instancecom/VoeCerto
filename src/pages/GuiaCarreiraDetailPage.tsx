@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '@/components/Header';
@@ -58,6 +58,21 @@ export default function GuiaCarreiraDetailPage() {
 
   // Modal para conversão/login se o usuário não autenticado tentar fazer check
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const isStepModalOpen = Boolean(selectedStepModal);
+
+  useEffect(() => {
+    if (!isStepModalOpen) return;
+
+    const bodyOverflow = document.body.style.overflow;
+    const documentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = documentOverflow;
+    };
+  }, [isStepModalOpen]);
 
   const handleToggleStep = (stepId: string, currentCompleted: boolean) => {
     if (!user) {
@@ -566,7 +581,7 @@ export default function GuiaCarreiraDetailPage() {
       {/* MODAL DETALHADO AO CLICAR NO PIN DO MAPA                           */}
       {/* =================================================================== */}
       <Dialog open={!!selectedStepModal} onOpenChange={(open) => !open && setSelectedStepModal(null)}>
-        <DialogContent className="flex h-[calc(100dvh-1rem)] max-h-[900px] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl md:h-auto md:max-h-[90vh]">
+        <DialogContent className="flex h-[calc(100dvh-1rem)] max-h-[900px] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl md:h-[85vh] md:max-h-[90vh]">
           {selectedStepModal && (
             <>
               <div className="shrink-0 bg-gradient-to-r from-blue-50 via-white to-sky-100 text-slate-900">
@@ -616,7 +631,7 @@ export default function GuiaCarreiraDetailPage() {
                 </nav>
               </div>
 
-              <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto bg-white px-3 py-3 sm:px-5 sm:py-4 md:grid-cols-[minmax(0,1fr)_192px]">
+              <div className="overscroll-contain grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto bg-white px-3 py-3 sm:px-5 sm:py-4 md:grid-cols-[minmax(0,1fr)_192px]">
                 <div
                   className="order-1 grid gap-2 md:col-start-1 md:row-start-1"
                   style={{ gridTemplateColumns: `repeat(${stepMetricCount}, minmax(0, 1fr))` }}
