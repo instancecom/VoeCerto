@@ -159,11 +159,11 @@ export function ExamModesSection() {
           ))}
         </div>
 
-        {/* ── BOTÃO COMEÇAR AGORA (CENTRALIZADO COM strictly rounded-[5px]) ── */}
+        {/* Botão Começar grátis */}
         <div className="flex justify-center">
           <Button
             asChild
-            className="h-11 sm:h-12 px-8 sm:px-10 bg-[#0066ff] hover:bg-blue-600 text-white font-bold text-sm sm:text-base rounded-[5px] shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
+            className="h-11 sm:h-12 px-8 sm:px-10 bg-[#0066ff] hover:bg-blue-600 text-white font-bold text-sm sm:text-base rounded-full shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
           >
             <Link to={user ? '/simulados' : '/auth?mode=signup'}>
               Começar grátis

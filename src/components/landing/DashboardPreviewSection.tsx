@@ -46,7 +46,7 @@ export function DashboardPreviewSection() {
           </div>
         </motion.div>
 
-        {/* ── MOCKUP DO DASHBOARD (tela_dashboard.png) ── */}
+        {/* ── IMAGEM DO DASHBOARD ── */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -57,9 +57,9 @@ export function DashboardPreviewSection() {
           {/* Moldura elegante com topo arredondado */}
           <div className="rounded-t-[20px] sm:rounded-t-[32px] md:rounded-t-[40px] bg-white dark:bg-[#071938] border-t border-x border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-blue-900/10 p-2 sm:p-4 md:p-5 pb-0 overflow-hidden ring-1 ring-black/5">
             <img
-              src="/images/landing/tela_dashboard.png"
-              alt="Painel de Progresso e Desempenho - Voe Certo"
-              className="w-full h-auto object-cover object-top rounded-t-[14px] sm:rounded-t-[22px] md:rounded-t-[28px] select-none pointer-events-none"
+              src="/images/landing/dashboard-preview.webp"
+              alt="Dashboard de desempenho da plataforma Voe Certo"
+              className="w-full h-auto object-contain object-top rounded-t-[14px] sm:rounded-t-[22px] md:rounded-t-[28px] select-none pointer-events-none"
               loading="lazy"
             />
           </div>
