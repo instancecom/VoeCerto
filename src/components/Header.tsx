@@ -139,8 +139,8 @@ export function Header() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
         isTransparent
-          ? 'bg-white/90 backdrop-blur-md border-b border-slate-100/60'
-          : 'bg-white/95 backdrop-blur-md border-b border-border/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
+          ? 'bg-white/90 text-[#08234a] backdrop-blur-md border-b border-slate-100/60 lg:bg-transparent lg:text-white lg:backdrop-blur-0 lg:border-transparent lg:shadow-none'
+          : 'bg-white/95 text-foreground backdrop-blur-md border-b border-border/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6">
@@ -168,8 +168,8 @@ export function Header() {
                 />
               ) : (
                 <>
-                  <Plane className="w-8 h-8 md:w-9 md:h-9 text-[#08234a] dark:text-accent" />
-                  <span className="text-xl md:text-2xl font-bold tracking-tight text-[#08234a] dark:text-white">
+                  <Plane className={`w-8 h-8 md:w-9 md:h-9 ${isTransparent ? 'lg:text-white' : 'text-[#08234a] dark:text-accent'}`} />
+                  <span className={`text-xl md:text-2xl font-bold tracking-tight ${isTransparent ? 'text-[#08234a] lg:text-white' : 'text-[#08234a] dark:text-white'}`}>
                     {branding.site_name}
                   </span>
                 </>
@@ -184,7 +184,11 @@ export function Header() {
                 <Link
                   key={item.label}
                   to={item.to}
-                  className="text-sm font-semibold transition-colors px-3 py-1.5 rounded-[5px] text-black hover:text-[#0066ff] dark:text-white dark:hover:text-[#38bdf8]"
+                  className={`border-b border-transparent px-3 py-1.5 text-sm font-semibold transition-colors ${
+                    isTransparent
+                      ? 'text-black hover:border-[#0066ff] hover:text-[#0066ff] lg:text-white lg:hover:border-sky-200 lg:hover:text-sky-200'
+                      : 'text-black hover:border-[#0066ff] hover:text-[#0066ff] dark:text-white dark:hover:text-[#38bdf8]'
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -344,7 +348,7 @@ export function Header() {
                     variant="outline"
                     size="sm"
                     asChild
-                    className={`rounded-[5px] font-bold text-sm px-5 h-9 shadow-xs transition-all ${
+                    className={`rounded-full font-bold text-sm px-5 h-9 shadow-xs transition-all ${
                       isTransparent
                         ? 'bg-white hover:bg-white/95 text-[#08234a] border-slate-200/90'
                         : 'bg-white hover:bg-slate-50 text-foreground border-border'
@@ -352,7 +356,7 @@ export function Header() {
                   >
                     <Link to="/auth?mode=login">Entrar</Link>
                   </Button>
-                  <Button size="sm" asChild className="rounded-[5px] shadow-sm font-semibold hover-yellow">
+                  <Button size="sm" asChild className="rounded-full shadow-sm font-semibold hover-yellow">
                     <Link to="/auth?mode=signup">
                       {isHome ? 'Começar grátis' : 'Criar conta grátis'}
                     </Link>
@@ -503,10 +507,10 @@ export function Header() {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
-                  <Button variant="outline" size="sm" asChild onClick={() => setIsMenuOpen(false)} className="rounded-[5px]">
+                  <Button variant="outline" size="sm" asChild onClick={() => setIsMenuOpen(false)} className="rounded-full">
                     <Link to="/auth?mode=login">Entrar</Link>
                   </Button>
-                  <Button size="sm" asChild onClick={() => setIsMenuOpen(false)} className="rounded-[5px] hover-yellow font-bold">
+                  <Button size="sm" asChild onClick={() => setIsMenuOpen(false)} className="rounded-full hover-yellow font-bold">
                     <Link to="/auth?mode=signup">
                       {isHome ? 'Começar grátis' : 'Criar conta grátis'}
                     </Link>

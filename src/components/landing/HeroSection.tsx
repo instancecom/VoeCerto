@@ -11,90 +11,77 @@ export const HeroSection = () => {
   return (
     <section
       id="inicio"
-      className="relative bg-white dark:bg-[#071328] pt-20 md:pt-24 pb-8 sm:pb-10 overflow-visible"
+      className="relative bg-white dark:bg-[#071328] pt-20 md:pt-24 pb-8 sm:pb-10 lg:pt-0 lg:pb-0 overflow-visible"
     >
-      {/* ══════════════════════════════════════════════════════════════
-          1. VERSÃO DESKTOP (EXIBIDA APENAS EM lg:block)
-          Banner ultra-esticado (w-[96%] max-w-[1740px]) e fino (h-[440px]-h-[470px]).
-          Pílula de rolagem posicionada exatamente METADE sobre o banner
-          e METADE sobre a seção de baixo sem sofrer corte de overflow!
-         ══════════════════════════════════════════════════════════════ */}
-      <div className="hidden lg:block w-full px-2 sm:px-3 md:px-4 lg:px-6 xl:px-8">
-        <div className="relative mx-auto w-full max-w-[1880px]">
-          
-          {/* Card do Banner com cantos arredondados e overflow-hidden para a imagem */}
-          <div className="w-full rounded-[28px] xl:rounded-[36px] overflow-hidden relative shadow-2xl h-[530px] xl:h-[570px] 2xl:h-[600px] flex items-center">
-            {/* Imagem de Fundo (Banner da Aviação) */}
+      {/* Desktop hero */}
+      <div className="hidden lg:block w-full">
+        <div className="relative w-full">
+          <div className="w-full overflow-hidden relative h-[76vh] min-h-[620px] max-h-[720px] flex items-center">
             <img
               src="/images/landing/hero-bg.jpg"
-              alt="Voe Certo - Preparação para Carreiras na Aviação"
-              className="absolute inset-0 w-full h-full object-cover object-[center_36%] select-none"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover object-[center_42%] select-none"
               loading="eager"
               decoding="async"
             />
 
-            {/* Gradiente sutil para garantir legibilidade dos textos brancos */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-950/80 via-blue-900/45 to-transparent pointer-events-none" />
 
-            {/* Conteúdo à Esquerda */}
             <motion.div
               initial={{ opacity: 0, x: -25 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.65, ease: 'easeOut' }}
-              className="relative z-10 px-10 xl:px-16 py-8 max-w-2xl xl:max-w-3xl text-left"
+              className="absolute inset-y-0 left-[7%] z-10 flex w-[86%] max-w-[560px] items-center text-left"
             >
-              {/* Título Principal Ampliado */}
-              <h1 className="text-5xl lg:text-6xl xl:text-7xl 2xl:text-[76px] font-black text-white leading-[1.02] tracking-tight mb-4 drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
-                Prova não perdoa, <br />
-                preparo sim — <br />
-                <span className="text-[#38bdf8]">aviação.</span>
-              </h1>
+              <div>
+                <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.16em] text-blue-100">
+                  Voe Certo · Sua carreira começa aqui
+                </p>
+                <h1 className="mb-4 text-[clamp(54px,6.1vw,82px)] font-light leading-[0.98] tracking-[-0.035em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.5)]">
+                  Seu próximo <br />
+                  destino é a <br />
+                  <span className="block text-[1.08em] font-serif font-bold tracking-[-0.045em] text-[#79c5ff]">
+                    aviação.
+                  </span>
+                </h1>
+                <p className="mb-7 max-w-[410px] text-lg font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]">
+                  Prepare-se, evolua e decole na carreira que você sonha.
+                </p>
+                <div className="flex items-center gap-4">
+                  <Link
+                    to={user ? '/simulados' : '/auth?mode=signup'}
+                    className="group inline-flex items-center gap-2 rounded-full bg-[#0868f9] px-[26px] py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#0057df] hover:shadow-xl active:scale-[0.98]"
+                  >
+                    <span>Começar agora</span>
+                    <ChevronRight className="h-4 w-4 text-white transition-transform group-hover:translate-x-1" />
+                  </Link>
 
-              {/* Subtítulo Ampliado */}
-              <p className="text-base lg:text-lg xl:text-xl text-white/95 font-medium leading-relaxed max-w-lg mb-8 drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]">
-                Simulados idênticos à prova oficial da ANAC, corrigidos por IA questão a questão. De graça, hoje.
-              </p>
-
-              {/* Botões de Ação */}
-              <div className="flex items-center gap-4">
-                {/* Botão Principal: Começar agora */}
-                <Link
-                  to={user ? '/simulados' : '/auth?mode=signup'}
-                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-white hover:bg-slate-50 text-[#08234a] font-bold text-sm lg:text-base rounded-full shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all group"
-                >
-                  <span>Começar grátis</span>
-                  <ChevronRight className="w-4 h-4 text-[#08234a] transition-transform group-hover:translate-x-1" />
-                </Link>
-
-                {/* Botão Play / Apresentação */}
-                <button
-                  type="button"
-                  onClick={() => setIsVideoModalOpen(true)}
-                  className="w-12 h-12 rounded-full border border-white/70 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all group cursor-pointer"
-                  aria-label="Assistir apresentação"
-                >
-                  <Play className="w-4 h-4 fill-white text-white ml-0.5" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsVideoModalOpen(true)}
+                    className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80"
+                    aria-label="Assistir apresentação"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/20 shadow-lg backdrop-blur-md">
+                      <Play className="ml-0.5 h-4 w-4 fill-white text-white" />
+                    </span>
+                    <span className="text-sm font-medium">Assistir vídeo</span>
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>
 
-          {/* Pílula: Exatamente 50% sobre o banner e 50% na seção de baixo */}
-          <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 z-30">
+          <div className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2">
             <a
               href="#proximo-passo"
-              className="w-8 h-12 rounded-full border-2 border-white dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg flex items-center justify-center text-[#0066ff] hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+              className="text-[11px] font-medium uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white"
               aria-label="Rolar para próxima seção"
             >
-              <motion.div
-                animate={{ y: [0, 4, 0] }}
-                transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
-              >
-                <ChevronDown className="w-4 h-4 text-[#0066ff] stroke-[2.5]" />
-              </motion.div>
+              Role para descobrir ↓
             </a>
           </div>
-
         </div>
       </div>
 
@@ -130,16 +117,16 @@ export const HeroSection = () => {
               transition={{ duration: 0.55 }}
               className="relative z-10 text-center max-w-sm mx-auto w-full my-auto"
             >
-              {/* Título Principal Centralizado e Maior */}
-              <h1 className="text-[36px] sm:text-[42px] font-black text-white leading-[1.05] tracking-tight mb-3.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-                Prova não perdoa, <br />
-                preparo sim — <br />
-                <span className="text-[#38bdf8]">aviação.</span>
+              <h1 className="mb-3.5 text-[36px] font-light leading-[1.05] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-[42px]">
+                Seu próximo <br />
+                destino é a <br />
+                <span className="block text-[1.08em] font-serif font-bold tracking-tight text-[#79c5ff]">
+                  aviação.
+                </span>
               </h1>
 
-              {/* Subtítulo Centralizado e Maior */}
-              <p className="text-sm sm:text-base text-white/95 font-medium leading-relaxed max-w-[280px] sm:max-w-xs mx-auto mb-6 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
-                Simulados idênticos à prova oficial da ANAC,<br className="sm:hidden" /> corrigidos por IA questão a questão. De graça, hoje.
+              <p className="mx-auto mb-6 max-w-[280px] text-sm font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:max-w-xs sm:text-base">
+                Prepare-se, evolua e decole na carreira que você sonha.
               </p>
 
               {/* Botões Centralizados */}
@@ -147,20 +134,19 @@ export const HeroSection = () => {
                 {/* Botão Começar agora */}
                 <Link
                   to={user ? '/simulados' : '/auth?mode=signup'}
-                  className="inline-flex items-center gap-2 px-7 py-3 bg-white hover:bg-slate-50 text-[#08234a] font-bold text-sm sm:text-base rounded-full shadow-lg active:scale-95 transition-all"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0868f9] px-7 py-3 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#0057df] active:scale-95 sm:text-base"
                 >
-                  <span>Começar grátis</span>
-                  <ChevronRight className="w-4 h-4 text-[#08234a]" />
+                  <span>Começar agora</span>
+                  <ChevronRight className="h-4 w-4 text-white" />
                 </Link>
 
-                {/* Botão Play */}
                 <button
                   type="button"
                   onClick={() => setIsVideoModalOpen(true)}
-                  className="w-12 h-12 rounded-full border border-white/70 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white flex items-center justify-center shadow-lg active:scale-95 transition-all cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-white/20 text-white shadow-lg backdrop-blur-md transition-opacity hover:opacity-80"
                   aria-label="Assistir apresentação"
                 >
-                  <Play className="w-4 h-4 fill-white text-white ml-0.5" />
+                  <Play className="ml-0.5 h-4 w-4 fill-white text-white" />
                 </button>
               </div>
             </motion.div>
