@@ -581,7 +581,14 @@ export default function GuiaCarreiraDetailPage() {
       {/* MODAL DETALHADO AO CLICAR NO PIN DO MAPA                           */}
       {/* =================================================================== */}
       <Dialog open={!!selectedStepModal} onOpenChange={(open) => !open && setSelectedStepModal(null)}>
-        <DialogContent className="flex h-[calc(100dvh-1rem)] max-h-[900px] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl md:h-[85vh] md:max-h-[90vh]">
+        <DialogContent
+          tabIndex={-1}
+          onOpenAutoFocus={event => {
+            event.preventDefault();
+            if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+          }}
+          className="flex h-[calc(100dvh-1rem)] max-h-[900px] w-[calc(100vw-1rem)] max-w-[900px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-card p-0 shadow-2xl focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 md:h-[85vh] md:max-h-[90vh]"
+        >
           {selectedStepModal && (
             <>
               <div className="shrink-0 bg-gradient-to-r from-blue-50 via-white to-sky-100 text-slate-900">
@@ -615,7 +622,7 @@ export default function GuiaCarreiraDetailPage() {
                         type="button"
                         onClick={() => setSelectedStepModal({ step, index })}
                         aria-current={isSelected ? 'step' : undefined}
-                        className={`flex min-w-[72px] flex-1 flex-col items-center gap-1 border-b-2 px-1 pb-1.5 text-center transition-colors sm:min-w-[88px] ${
+                        className={`flex min-w-[72px] flex-1 flex-col items-center gap-1 border-b-2 px-1 pb-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-0 sm:min-w-[88px] ${
                           isSelected ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-blue-700'
                         }`}
                       >
@@ -631,7 +638,7 @@ export default function GuiaCarreiraDetailPage() {
                 </nav>
               </div>
 
-              <div className="overscroll-contain grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto bg-white px-3 py-3 sm:px-5 sm:py-4 md:grid-cols-[minmax(0,1fr)_192px]">
+              <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto overscroll-contain bg-white px-3 py-3 sm:px-5 sm:py-4 md:grid-cols-[minmax(0,1fr)_192px] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden">
                 <div
                   className="order-1 grid gap-2 md:col-start-1 md:row-start-1"
                   style={{ gridTemplateColumns: `repeat(${stepMetricCount}, minmax(0, 1fr))` }}
@@ -752,7 +759,7 @@ export default function GuiaCarreiraDetailPage() {
                     </Button>
                   </aside>
 
-                  <div className="order-3 min-w-0 space-y-2 md:col-start-1 md:row-start-2">
+                  <div className="order-3 min-w-0 space-y-2 md:col-start-1 md:row-start-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:pr-1">
                     {(selectedStep.what_is || selectedStep.description) && (
                       <section className="rounded-xl border border-blue-100 p-3">
                         <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
