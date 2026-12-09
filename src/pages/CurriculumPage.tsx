@@ -1613,7 +1613,7 @@ export default function CurriculumPage() {
                     src={airplaneSunset}
                     alt=""
                     aria-hidden="true"
-                    className="absolute inset-0 h-full w-full object-contain object-right opacity-90"
+                    className="absolute inset-0 h-full w-full object-cover object-right opacity-90"
                   />
                   <div className="absolute inset-y-0 right-0 w-[62%] bg-[#2563EB]/35 mix-blend-color" />
                   <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-blue-50/25 to-transparent dark:from-slate-900/80 dark:via-slate-900/35 dark:to-blue-950/10" />
