@@ -352,11 +352,11 @@ export function Header() {
                   >
                     <Link to="/auth?mode=login">Entrar</Link>
                   </Button>
-                  {!isHome && (
-                    <Button size="sm" asChild className="rounded-[5px] shadow-sm font-semibold hover-yellow">
-                      <Link to="/auth?mode=signup">Criar conta grátis</Link>
-                    </Button>
-                  )}
+                  <Button size="sm" asChild className="rounded-[5px] shadow-sm font-semibold hover-yellow">
+                    <Link to="/auth?mode=signup">
+                      {isHome ? 'Começar grátis' : 'Criar conta grátis'}
+                    </Link>
+                  </Button>
                 </>
               )}
             </div>
@@ -507,7 +507,9 @@ export function Header() {
                     <Link to="/auth?mode=login">Entrar</Link>
                   </Button>
                   <Button size="sm" asChild onClick={() => setIsMenuOpen(false)} className="rounded-[5px] hover-yellow font-bold">
-                    <Link to="/auth?mode=signup">Criar conta grátis</Link>
+                    <Link to="/auth?mode=signup">
+                      {isHome ? 'Começar grátis' : 'Criar conta grátis'}
+                    </Link>
                   </Button>
                 </div>
               )}
