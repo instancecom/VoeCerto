@@ -258,6 +258,25 @@ export function useGuideStepProgress(guideId: string | undefined) {
   });
 }
 
+export function useLastStartedCareerGuide(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['last-started-career-guide', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('guide_step_progress')
+        .select('created_at, career_guide_steps!inner(guide_id)')
+        .eq('user_id', userId!)
+        .order('created_at', { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+      return data?.career_guide_steps?.guide_id ?? null;
+    },
+  });
+}
+
 export function useUpdateGuideStepChecklist() {
   const qc = useQueryClient();
   return useMutation({
