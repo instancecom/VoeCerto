@@ -1,7 +1,6 @@
-import { useRef, useState, type UIEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowRight, Plane, UserCheck, Wrench } from 'lucide-react';
+import { ArrowRight, Plane, UserCheck, Wrench } from 'lucide-react';
 
 interface CareerGuideCard {
   id: string;
@@ -40,37 +39,6 @@ const CAREER_GUIDES: CareerGuideCard[] = [
 ];
 
 export function CareerGuidesSection() {
-  const [mobileIndex, setMobileIndex] = useState(0);
-  const mobileCardsRef = useRef<Array<HTMLDivElement | null>>([]);
-
-  const scrollToMobileGuide = (index: number) => {
-    setMobileIndex(index);
-    mobileCardsRef.current[index]?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'center',
-    });
-  };
-
-  const moveMobile = (direction: -1 | 1) => {
-    const nextIndex = (mobileIndex + direction + CAREER_GUIDES.length) % CAREER_GUIDES.length;
-    scrollToMobileGuide(nextIndex);
-  };
-
-  const handleMobileScroll = (event: UIEvent<HTMLDivElement>) => {
-    const trackCenter = event.currentTarget.getBoundingClientRect().left + event.currentTarget.clientWidth / 2;
-    const nearestIndex = mobileCardsRef.current.reduce((nearest, card, index, cards) => {
-      if (!card) return nearest;
-      const nearestCard = cards[nearest];
-      if (!nearestCard) return index;
-      const cardCenter = card.getBoundingClientRect().left + card.offsetWidth / 2;
-      const nearestCenter = nearestCard.getBoundingClientRect().left + nearestCard.offsetWidth / 2;
-      return Math.abs(cardCenter - trackCenter) < Math.abs(nearestCenter - trackCenter) ? index : nearest;
-    }, 0);
-
-    setMobileIndex((current) => current === nearestIndex ? current : nearestIndex);
-  };
-
   return (
     <section 
       id="guias-carreira"
@@ -101,11 +69,10 @@ export function CareerGuidesSection() {
 
         {/* ══════════════════════════════════════════════════════════════
             1. VERSÃO MOBILE (EXIBIDA APENAS EM md:hidden)
-            Cards verticais em carrossel horizontal com navegação mantida
+            Cards verticais em carrossel horizontal por gesto
            ══════════════════════════════════════════════════════════════ */}
         <div className="block md:hidden">
           <div
-            onScroll={handleMobileScroll}
             className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 py-3 -mx-4 scrollbar-none"
           >
             {CAREER_GUIDES.map((guide, idx) => {
@@ -113,31 +80,30 @@ export function CareerGuidesSection() {
               return (
                 <motion.div
                   key={guide.id}
-                  ref={(element) => { mobileCardsRef.current[idx] = element; }}
                   initial={{ opacity: 0, y: 15 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.3, delay: idx * 0.05 }}
-                  className="w-[165px] sm:w-[180px] shrink-0 snap-center"
+                  className="w-[min(82vw,260px)] shrink-0 snap-center"
                 >
                   <Link
                     to={guide.link}
                     className="block overflow-hidden rounded-[18px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1b33] shadow-[0_2px_14px_rgba(8,35,74,0.05)]"
                   >
-                    <div className="h-[245px] sm:h-[270px] overflow-hidden bg-[#07152b]">
+                    <div className="h-[220px] min-[400px]:h-[245px] sm:h-[270px] overflow-hidden bg-[#07152b]">
                       <img
                         src={guide.photo}
                         alt={guide.title}
                         className="h-full w-full object-cover object-top"
                       />
                     </div>
-                    <div className="flex min-h-[104px] items-start gap-2.5 p-3.5 text-left">
-                      <IconComponent className="mt-0.5 h-4 w-4 shrink-0 text-[#0066ff]" />
+                    <div className="flex min-h-[108px] items-start gap-2.5 p-3.5 text-left">
+                      <IconComponent className="mt-0.5 h-5 w-5 shrink-0 text-[#0066ff]" />
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-sm font-bold leading-snug text-[#071328] dark:text-white">
+                        <h3 className="break-words text-[clamp(0.85rem,3.8vw,0.95rem)] font-bold leading-snug text-[#071328] dark:text-white">
                           {guide.title}
                         </h3>
-                        <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                           {guide.subtitle}
                         </p>
                       </div>
@@ -147,38 +113,6 @@ export function CareerGuidesSection() {
                 </motion.div>
               );
             })}
-          </div>
-
-          <div className="mt-3 flex items-center justify-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => moveMobile(-1)}
-              aria-label="Guia anterior"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-sm transition-colors hover:text-[#0066ff] dark:border-slate-700 dark:bg-card dark:text-slate-200"
-            >
-              <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
-            </button>
-            {CAREER_GUIDES.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => scrollToMobileGuide(idx)}
-                aria-label={`Ir para guia ${idx + 1}`}
-                className={`transition-all duration-300 rounded-full ${
-                  mobileIndex === idx
-                    ? 'w-6 h-2 bg-[#0066ff]'
-                    : 'w-2 h-2 bg-blue-200 dark:bg-slate-700 hover:bg-blue-300'
-                }`}
-              />
-            ))}
-            <button
-              type="button"
-              onClick={() => moveMobile(1)}
-              aria-label="Próximo guia"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-white text-slate-700 shadow-sm transition-colors hover:text-[#0066ff] dark:border-slate-700 dark:bg-card dark:text-slate-200"
-            >
-              <ChevronRight className="h-4 w-4 stroke-[2.5]" />
-            </button>
           </div>
         </div>
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Send, Crown, Gem, Plane, Check, ArrowRight, ShieldCheck, Lock, Headphones, Loader2 } from 'lucide-react';
+import { Send, Crown, Gem, Check, ArrowRight, ShieldCheck, Lock, Headphones, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -113,11 +113,6 @@ export function PricingCards({ plans }: PricingCardsProps) {
           transition={{ duration: 0.5 }}
           className="text-center max-w-3xl mx-auto mb-8 sm:mb-14"
         >
-          {/* Coroa dourada no topo */}
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <Plane className="w-7 h-7 text-[#0066ff]" />
-          </div>
-
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#071328] dark:text-white tracking-tight leading-tight mb-3 sm:mb-4">
             <span className="text-[#071328] dark:text-white block">Dois planos.</span>
             <span className="text-[#1D4ED8] dark:text-[#38bdf8] block">Sem letra miúda.</span>

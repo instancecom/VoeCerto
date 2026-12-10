@@ -25,11 +25,7 @@ export function NextStepSection() {
                 src="/images/landing/next-step-flight.png"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-[10px] h-auto select-none dark:brightness-150 max-[700px]:bottom-[8px] max-[680px]:static max-[680px]:mx-auto max-[680px]:mt-2 max-[680px]:block"
-                style={{
-                  width: 'clamp(190px, calc(28vw - 6px), 315px)',
-                  right: 'calc(0px - clamp(190px, calc(28vw - 6px), 315px) - 2px)',
-                }}
+                className="pointer-events-none absolute bottom-[10px] right-[calc(0px_-_clamp(190px,28vw,315px)_-_2px)] h-auto w-[clamp(190px,28vw,315px)] select-none dark:brightness-150 max-[700px]:bottom-[4px] max-[700px]:right-[calc(0px_-_clamp(36px,12vw,52px)_-_8px)] max-[700px]:w-[clamp(36px,12vw,52px)]"
               />
             </span>
           </h2>
