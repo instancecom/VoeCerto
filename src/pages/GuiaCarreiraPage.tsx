@@ -7,7 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCareerGuides, useLastStartedCareerGuide } from '@/hooks/useCareerGuides';
+import {
+  useCareerGuides,
+  useCareerGuideWithSteps,
+  useGuideStepProgress,
+  useLastStartedCareerGuide,
+} from '@/hooks/useCareerGuides';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePlan } from '@/hooks/usePlan';
 import airplaneSunsetImage from '@/assets/airplane-sunset.jpg';
@@ -22,7 +27,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   ArrowRight, Plane, Loader2, Lock, BookOpen, Crown, Wrench, ChevronLeft, ChevronRight,
-  Filter, Check, Target, ChevronDown, CheckCircle2, MapPin,
+  Filter, Check, Target, ChevronDown, CheckCircle2, Clock3, MapPin,
 } from 'lucide-react';
 
 
@@ -236,16 +241,45 @@ export default function GuiaCarreiraPage() {
   const navigate = useNavigate();
 
   const [selectedCategory, setSelectedCategory] = useState<'todos' | 'comissaria' | 'piloto' | 'mecanico' | 'geral'>('todos');
+  const [selectedFeaturedId, setSelectedFeaturedId] = useState<string | null>(null);
+  const [heroPaused, setHeroPaused] = useState(false);
 
   const activeGuides = guides?.filter(guide => guide.is_active) ?? [];
   const lastStartedGuide = activeGuides.find(guide => guide.id === lastStartedGuideId);
-  const featuredGuide = lastStartedGuide ?? activeGuides[0];
+  const featuredGuide =
+    activeGuides.find(guide => guide.id === selectedFeaturedId) ??
+    lastStartedGuide ??
+    activeGuides[0];
+  const { data: featuredGuideDetails } = useCareerGuideWithSteps(featuredGuide?.id);
+  const { data: featuredProgress } = useGuideStepProgress(featuredGuide?.id);
   const featuredCategory = featuredGuide ? getGuideCategory(featuredGuide) : 'geral';
   const featuredCategoryGuides = activeGuides.filter(guide => getGuideCategory(guide) === featuredCategory);
   const featuredImageIndex = featuredGuide
     ? featuredCategoryGuides.findIndex(guide => guide.id === featuredGuide.id)
     : 0;
   const featuredImage = getGuideArtwork(featuredCategory, featuredImageIndex);
+
+  const featuredSteps = featuredGuideDetails?.steps ?? [];
+  const completedStepIds = new Set(
+    (featuredProgress ?? []).filter(item => item.completed).map(item => item.step_id),
+  );
+  const completedSteps = featuredSteps.filter(step => completedStepIds.has(step.id)).length;
+  const progressPercent = featuredSteps.length
+    ? Math.round((completedSteps / featuredSteps.length) * 100)
+    : 0;
+  const nextFeaturedStep = featuredSteps.find(step => !completedStepIds.has(step.id));
+
+  useEffect(() => {
+    if (heroPaused || activeGuides.length < 2) return;
+
+    const interval = window.setInterval(() => {
+      const currentIndex = activeGuides.findIndex(guide => guide.id === featuredGuide?.id);
+      const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % activeGuides.length : 0;
+      setSelectedFeaturedId(activeGuides[nextIndex]?.id ?? null);
+    }, 7000);
+
+    return () => window.clearInterval(interval);
+  }, [guides, featuredGuide?.id, heroPaused]);
 
   // Free users can see guide structure but linked content is locked
   const hasAccess = true; // Everyone can see the guides list
@@ -255,66 +289,151 @@ export default function GuiaCarreiraPage() {
       <Header />
 
       <main className="pt-16 md:pt-20">
-        <section className="relative min-h-[420px] overflow-hidden bg-primary text-primary-foreground md:min-h-[480px]">
-          <img
-            src={featuredImage}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-y-0 right-0 h-full w-full object-cover object-top md:w-[72%]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/20 md:via-primary/90 md:to-primary/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/15 to-primary/20" />
-          <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{
-            backgroundImage: 'linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)',
-            backgroundSize: '40px 40px',
-          }} />
+        <section
+          className="relative min-h-[520px] overflow-hidden bg-[#08182f] text-white md:min-h-[480px]"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+        >
+          <div className="absolute inset-0">
+            <img
+              key={featuredImage}
+              src={featuredImage}
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-[70%_20%] opacity-70 md:object-[78%_25%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#08182f] via-[#08182f]/90 to-[#08182f]/10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#08182f]/80 via-transparent to-transparent" />
+          </div>
 
-          <div className="container relative z-10 mx-auto flex min-h-[420px] items-center px-4 py-14 md:min-h-[480px] md:px-8 md:py-20">
-            <motion.div
-              initial={{ opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              className="max-w-3xl"
-            >
-              <div className="mb-5 inline-flex items-center gap-2 rounded-[5px] border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary-foreground/90">
-                  {lastStartedGuide ? 'Continue de onde parou' : 'Guia de carreira em destaque'}
-                </span>
-              </div>
+          <div className="container relative z-10 mx-auto flex min-h-[520px] items-center px-4 py-10 md:min-h-[480px] md:px-8 md:py-12">
+            <div className="grid w-full items-center gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(280px,.65fr)] lg:grid-cols-[minmax(0,1fr)_360px]">
+              <motion.div
+                key={featuredGuide?.id ?? 'empty'}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="max-w-2xl"
+              >
+                {lastStartedGuide && lastStartedGuide.id === featuredGuide?.id && (
+                  <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-wide text-white/80 backdrop-blur-sm">
+                    <MapPin className="h-3 w-3 text-amber-400" />
+                    Continue de onde parou
+                  </span>
+                )}
 
-              <h1 className="mb-4 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight text-primary-foreground line-clamp-3 md:text-5xl lg:text-6xl">
-                {featuredGuide?.title || 'Sua rota de carreira na aviação'}
-              </h1>
+                <h1 className="mb-4 max-w-xl text-[clamp(2.25rem,6vw,4.25rem)] font-black leading-[0.98] tracking-[-0.035em] text-white">
+                  {featuredGuide?.title || 'Sua rota de carreira na aviação'}
+                </h1>
 
-              <p className="mb-7 max-w-xl text-sm font-medium leading-relaxed text-primary-foreground/80 md:text-base">
-                {featuredGuide?.description || 'Roteiros estruturados para ajudar você a dar o próximo passo na aviação.'}
-              </p>
+                <p className="mb-7 max-w-lg text-sm font-medium leading-6 text-white/75 md:text-base">
+                  {featuredGuide?.description || 'Roteiros estruturados para ajudar você a dar o próximo passo na aviação.'}
+                </p>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  size="lg"
-                  variant="hero"
-                  className="h-11 gap-2 rounded-[5px] px-6 text-sm font-bold shadow-lg shadow-black/20"
-                  onClick={() => featuredGuide
-                    ? navigate(`/guia-carreira/${featuredGuide.id}`)
-                    : document.getElementById('guias-section')?.scrollIntoView({ behavior: 'smooth' })}
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    size="lg"
+                    variant="hero"
+                    className="h-12 gap-2 rounded-full px-6 text-sm font-extrabold shadow-xl shadow-black/20"
+                    onClick={() => featuredGuide
+                      ? navigate(`/guia-carreira/${featuredGuide.id}`)
+                      : document.getElementById('guias-section')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    <BookOpen className="h-4 w-4" />
+                    {lastStartedGuide && lastStartedGuide.id === featuredGuide?.id ? 'Continuar guia' : 'Abrir guia'}
+                    {featuredGuide && <ArrowRight className="h-4 w-4" />}
+                  </Button>
+                  <button
+                    type="button"
+                    className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-bold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                    onClick={() => document.getElementById('guias-section')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    Ver todos
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {activeGuides.length > 1 && (
+                  <div className="mt-8 flex items-center gap-2">
+                    {activeGuides.slice(0, 5).map((guide) => (
+                      <button
+                        key={guide.id}
+                        type="button"
+                        aria-label={`Mostrar ${guide.title}`}
+                        onClick={() => setSelectedFeaturedId(guide.id)}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          guide.id === featuredGuide?.id
+                            ? 'w-8 bg-amber-400'
+                            : 'w-3 bg-white/35 hover:bg-white/70'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+
+              {featuredGuide && (
+                <motion.div
+                  key={`status-${featuredGuide.id}`}
+                  initial={{ opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.45, delay: 0.08 }}
+                  className="hidden rounded-xl border border-white/15 bg-[#071328]/80 p-5 shadow-2xl backdrop-blur-lg md:block"
                 >
-                  <BookOpen className="h-4 w-4" />
-                  {lastStartedGuide ? 'Continuar guia' : featuredGuide ? 'Conhecer este guia' : 'Ver guias de carreira'}
-                  {featuredGuide && <ArrowRight className="h-4 w-4" />}
-                </Button>
-                <Button
-                  size="lg"
-                  variant="ghost"
-                  className="h-11 gap-2 rounded-[5px] border border-white/20 px-5 text-sm font-bold text-primary-foreground/90 hover:bg-white/10 hover:text-primary-foreground"
-                  onClick={() => document.getElementById('guias-section')?.scrollIntoView({ behavior: 'smooth' })}
-                >
-                  Explorar todos os guias
-                  <ChevronDown className="h-4 w-4" />
-                </Button>
-              </div>
-            </motion.div>
+                  <div className="mb-5 flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
+                      Seu progresso
+                    </span>
+                    <span className="rounded-full bg-amber-400 px-2.5 py-1 text-xs font-black text-[#071328]">
+                      {progressPercent}%
+                    </span>
+                  </div>
+
+                  <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${progressPercent}%` }}
+                      transition={{ duration: 0.6 }}
+                      className="h-full rounded-full bg-amber-400"
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-amber-400">
+                        <CheckCircle2 className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-white/50">Etapas concluídas</p>
+                        <p className="mt-0.5 text-sm font-bold text-white">
+                          {completedSteps} de {featuredSteps.length || 0}
+                        </p>
+                      </div>
+                    </div>
+
+                    {nextFeaturedStep && (
+                      <div className="flex items-start gap-3 border-t border-white/10 pt-4">
+                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sky-300">
+                          <Target className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs text-white/50">Próxima etapa</p>
+                          <p className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-white">
+                            {nextFeaturedStep.title}
+                          </p>
+                          {nextFeaturedStep.estimated_time && (
+                            <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-white/50">
+                              <Clock3 className="h-3 w-3" />
+                              {nextFeaturedStep.estimated_time}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </div>
           </div>
         </section>
 
