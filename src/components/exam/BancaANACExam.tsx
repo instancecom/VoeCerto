@@ -14,6 +14,7 @@ import { BLOCKS } from './ExamModeSelector';
 import { ShuffledQuestion, prepareBancaQuestions } from '@/lib/examShuffle';
 import { toast } from 'sonner';
 import { ExamProgressCard, ExamTipCard } from './ExamSidebarCards';
+import { ExamProtection } from './ExamProtection';
 
 interface BlockResult {
   blockNumber: number;
@@ -270,49 +271,51 @@ function BancaExamInner({
                     </span>
                   </div>
 
-                  {/* Enunciado */}
-                  <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-foreground leading-relaxed">
-                    {currentQuestion.text}
-                  </h2>
+                  {/* Enunciado e Alternativas protegidos contra cópia */}
+                  <ExamProtection>
+                    <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-foreground leading-relaxed">
+                      {currentQuestion.text}
+                    </h2>
 
-                  {/* Alternativas */}
-                  <div className="space-y-2.5 sm:space-y-3 pt-1">
-                    {currentQuestion.shuffledOptions.map((option: string, index: number) => {
-                      const isSelected = selectedAnswer === index;
-                      const letter = optionLetters[index];
+                    {/* Alternativas */}
+                    <div className="space-y-2.5 sm:space-y-3 pt-1">
+                      {currentQuestion.shuffledOptions.map((option: string, index: number) => {
+                        const isSelected = selectedAnswer === index;
+                        const letter = optionLetters[index];
 
-                      return (
-                        <motion.button
-                          key={index}
-                          onClick={() => submitAnswer(currentQuestion.id, index)}
-                          className={`w-full text-left rounded-[8px] border-2 transition-all duration-200 group ${
-                            isSelected
-                              ? 'border-[#2563EB] bg-[#2563EB]/5 shadow-sm'
-                              : 'border-border/70 bg-card hover:border-[#2563EB] hover:bg-[#2563EB]/5'
-                          }`}
-                          whileHover={{ scale: 1.002 }}
-                          whileTap={{ scale: 0.998 }}
-                        >
-                          <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
-                            {/* Caixa com Letra */}
-                            <span className={`w-7 h-7 sm:w-9 sm:h-9 rounded-[6px] flex items-center justify-center font-black text-xs sm:text-sm shrink-0 transition-colors ${
+                        return (
+                          <motion.button
+                            key={index}
+                            onClick={() => submitAnswer(currentQuestion.id, index)}
+                            className={`w-full text-left rounded-[8px] border-2 transition-all duration-200 group ${
                               isSelected
-                                ? 'bg-[#2563EB] text-white shadow-sm'
-                                : 'bg-muted text-muted-foreground group-hover:bg-[#2563EB]/10 group-hover:text-[#2563EB]'
-                            }`}>
-                              {isSelected ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /> : letter}
-                            </span>
-                            {/* Texto da Alternativa */}
-                            <span className={`text-xs sm:text-sm md:text-base leading-snug font-medium transition-colors ${
-                              isSelected ? 'text-foreground font-semibold' : 'text-muted-foreground group-hover:text-foreground'
-                            }`}>
-                              {option}
-                            </span>
-                          </div>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
+                                ? 'border-[#2563EB] bg-[#2563EB]/5 shadow-sm'
+                                : 'border-border/70 bg-card hover:border-[#2563EB] hover:bg-[#2563EB]/5'
+                            }`}
+                            whileHover={{ scale: 1.002 }}
+                            whileTap={{ scale: 0.998 }}
+                          >
+                            <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
+                              {/* Caixa com Letra */}
+                              <span className={`w-7 h-7 sm:w-9 sm:h-9 rounded-[6px] flex items-center justify-center font-black text-xs sm:text-sm shrink-0 transition-colors ${
+                                isSelected
+                                  ? 'bg-[#2563EB] text-white shadow-sm'
+                                  : 'bg-muted text-muted-foreground group-hover:bg-[#2563EB]/10 group-hover:text-[#2563EB]'
+                              }`}>
+                                {isSelected ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" /> : letter}
+                              </span>
+                              {/* Texto da Alternativa */}
+                              <span className={`text-xs sm:text-sm md:text-base leading-snug font-medium transition-colors ${
+                                isSelected ? 'text-foreground font-semibold' : 'text-muted-foreground group-hover:text-foreground'
+                              }`}>
+                                {option}
+                              </span>
+                            </div>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  </ExamProtection>
                 </div>
 
                 {/* Card Navegador inline para Mobile (lg:hidden) */}

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { QuestionAIChat } from './QuestionAIChat';
 import { ExamProgressCard, ExamTipCard } from './ExamSidebarCards';
+import { ExamProtection } from './ExamProtection';
 import { Button } from '@/components/ui/button';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -239,67 +240,69 @@ export function LivreExam({ questions, selectedBlock, questionLimit, onFinish, o
                     </span>
                   </div>
 
-                  {/* Enunciado */}
-                  <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-foreground leading-relaxed">
-                    {currentQuestion.text}
-                  </h2>
+                  {/* Enunciado e Alternativas protegidos contra cópia */}
+                  <ExamProtection>
+                    <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-foreground leading-relaxed">
+                      {currentQuestion.text}
+                    </h2>
 
-                  {/* Alternativas */}
-                  <div className="space-y-2.5 sm:space-y-3 pt-1">
-                    {currentQuestion.shuffledOptions.map((option: string, index: number) => {
-                      const isSelected = selectedAnswer === index;
-                      const isCorrectOption = index === currentQuestion.shuffledCorrectAnswer;
-                      const letter = optionLetters[index];
+                    {/* Alternativas */}
+                    <div className="space-y-2.5 sm:space-y-3 pt-1">
+                      {currentQuestion.shuffledOptions.map((option: string, index: number) => {
+                        const isSelected = selectedAnswer === index;
+                        const isCorrectOption = index === currentQuestion.shuffledCorrectAnswer;
+                        const letter = optionLetters[index];
 
-                      let containerClass = 'border-border/70 bg-card hover:border-[#2563EB] hover:bg-[#2563EB]/5';
-                      let letterClass = 'bg-muted text-muted-foreground group-hover:bg-[#2563EB]/10 group-hover:text-[#2563EB]';
-                      let textClass = 'text-muted-foreground group-hover:text-foreground';
+                        let containerClass = 'border-border/70 bg-card hover:border-[#2563EB] hover:bg-[#2563EB]/5';
+                        let letterClass = 'bg-muted text-muted-foreground group-hover:bg-[#2563EB]/10 group-hover:text-[#2563EB]';
+                        let textClass = 'text-muted-foreground group-hover:text-foreground';
 
-                      if (showAnswer) {
-                        if (isCorrectOption) {
-                          containerClass = 'border-success bg-success/5';
-                          letterClass = 'bg-success text-success-foreground';
-                          textClass = 'text-success font-semibold';
-                        } else if (isSelected && !isCorrectOption) {
-                          containerClass = 'border-destructive bg-destructive/5';
-                          letterClass = 'bg-destructive text-destructive-foreground';
-                          textClass = 'text-destructive';
-                        } else {
-                          containerClass = 'border-border/40 bg-muted/20 opacity-50';
-                          letterClass = 'bg-muted text-muted-foreground';
-                          textClass = 'text-muted-foreground';
+                        if (showAnswer) {
+                          if (isCorrectOption) {
+                            containerClass = 'border-success bg-success/5';
+                            letterClass = 'bg-success text-success-foreground';
+                            textClass = 'text-success font-semibold';
+                          } else if (isSelected && !isCorrectOption) {
+                            containerClass = 'border-destructive bg-destructive/5';
+                            letterClass = 'bg-destructive text-destructive-foreground';
+                            textClass = 'text-destructive';
+                          } else {
+                            containerClass = 'border-border/40 bg-muted/20 opacity-50';
+                            letterClass = 'bg-muted text-muted-foreground';
+                            textClass = 'text-muted-foreground';
+                          }
+                        } else if (isSelected) {
+                          containerClass = 'border-[#2563EB] bg-[#2563EB]/5 shadow-sm';
+                          letterClass = 'bg-[#2563EB] text-white';
+                          textClass = 'text-foreground font-semibold';
                         }
-                      } else if (isSelected) {
-                        containerClass = 'border-[#2563EB] bg-[#2563EB]/5 shadow-sm';
-                        letterClass = 'bg-[#2563EB] text-white';
-                        textClass = 'text-foreground font-semibold';
-                      }
 
-                      return (
-                        <motion.button
-                          key={index}
-                          onClick={() => submitAnswer(currentQuestion.id, index)}
-                          disabled={showAnswer}
-                          className={`w-full text-left rounded-[8px] border-2 transition-all duration-200 group ${containerClass}`}
-                          whileHover={!showAnswer ? { scale: 1.002 } : {}}
-                          whileTap={!showAnswer ? { scale: 0.998 } : {}}
-                        >
-                          <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
-                            <span className={`w-7 h-7 sm:w-9 sm:h-9 rounded-[6px] flex items-center justify-center font-black text-xs sm:text-sm shrink-0 transition-colors ${letterClass}`}>
-                              {showAnswer && isCorrectOption ? (
-                                <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
-                              ) : showAnswer && isSelected && !isCorrectOption ? (
-                                <XCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-                              ) : letter}
-                            </span>
-                            <span className={`text-xs sm:text-sm md:text-base leading-snug font-medium transition-colors ${textClass}`}>
-                              {option}
-                            </span>
-                          </div>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
+                        return (
+                          <motion.button
+                            key={index}
+                            onClick={() => submitAnswer(currentQuestion.id, index)}
+                            disabled={showAnswer}
+                            className={`w-full text-left rounded-[8px] border-2 transition-all duration-200 group ${containerClass}`}
+                            whileHover={!showAnswer ? { scale: 1.002 } : {}}
+                            whileTap={!showAnswer ? { scale: 0.998 } : {}}
+                          >
+                            <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
+                              <span className={`w-7 h-7 sm:w-9 sm:h-9 rounded-[6px] flex items-center justify-center font-black text-xs sm:text-sm shrink-0 transition-colors ${letterClass}`}>
+                                {showAnswer && isCorrectOption ? (
+                                  <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                                ) : showAnswer && isSelected && !isCorrectOption ? (
+                                  <XCircle className="w-4 h-4 sm:w-5 sm:h-5" />
+                                ) : letter}
+                              </span>
+                              <span className={`text-xs sm:text-sm md:text-base leading-snug font-medium transition-colors ${textClass}`}>
+                                {option}
+                              </span>
+                            </div>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  </ExamProtection>
                 </div>
 
                 {/* Feedback Pós-Resposta & IA */}

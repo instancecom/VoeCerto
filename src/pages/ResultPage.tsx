@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, Clock, BarChart3, ArrowRight, RotateCcw, Home, C
 import { Button } from '@/components/ui/button';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { ExamProtection } from '@/components/exam/ExamProtection';
 import { useState } from 'react';
 import { useExamResult } from '@/hooks/useExams';
 
@@ -223,7 +224,9 @@ export default function ResultPage() {
                             <ChevronDown className="w-4 h-4 text-muted-foreground" />
                           )}
                         </div>
-                        <p className="text-foreground font-medium mt-1">{question.text}</p>
+                        <ExamProtection>
+                          <p className="text-foreground font-medium mt-1">{question.text}</p>
+                        </ExamProtection>
                       </div>
                     </div>
 
@@ -240,21 +243,20 @@ export default function ResultPage() {
                             const optionLetter = String.fromCharCode(65 + optIndex);
 
                             return (
-                              <div
-                                key={optIndex}
-                                className={`p-3 rounded-lg text-sm ${
+                              <ExamProtection key={optIndex}>
+                                <div className={`p-3 rounded-lg text-sm ${
                                   isCorrect
                                     ? 'bg-success/20 text-success border border-success/30'
                                     : isSelected && !isCorrect
                                     ? 'bg-destructive/20 text-destructive border border-destructive/30'
                                     : 'bg-muted text-muted-foreground'
-                                }`}
-                              >
-                                <span className="font-semibold mr-2">{optionLetter})</span>
-                                {option}
-                                {isCorrect && <span className="ml-2 text-xs">(Correta)</span>}
-                                {isSelected && !isCorrect && <span className="ml-2 text-xs">(Sua resposta)</span>}
-                              </div>
+                                }`}>
+                                  <span className="font-semibold mr-2">{optionLetter})</span>
+                                  {option}
+                                  {isCorrect && <span className="ml-2 text-xs">(Correta)</span>}
+                                  {isSelected && !isCorrect && <span className="ml-2 text-xs">(Sua resposta)</span>}
+                                </div>
+                              </ExamProtection>
                             );
                           })}
                         </div>

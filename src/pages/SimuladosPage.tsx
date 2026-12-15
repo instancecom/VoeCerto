@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Plane, BookOpen, Crown, ArrowRight, Timer, Zap, Layers, ShieldCheck, Lock, BadgeCheck, Users, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plane, BookOpen, Crown, ArrowRight, Timer, Zap, Layers, ShieldCheck, Lock, BadgeCheck, Users, Sparkles, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -35,6 +35,18 @@ interface ProfessionWithBlocks {
   question_count: number;
   blocks: BlockInfo[];
 }
+
+const getProfessionArtwork = (profession: ProfessionWithBlocks, index: number) => {
+  const identity = `${profession.slug} ${profession.name}`.toLowerCase();
+
+  if (identity.includes('comiss')) return '/images/landing/photo-comissario.png';
+  if (identity.includes('pilot')) return '/images/landing/photo-piloto.png';
+  if (identity.includes('mecânic') || identity.includes('mecanic') || identity.includes('manuten')) {
+    return '/images/landing/photo-mecanico.png';
+  }
+
+  return index % 2 === 0 ? airplaneSunsetImage : studyDeskImage;
+};
 
 export default function SimuladosPage() {
   const navigate = useNavigate();
@@ -164,166 +176,261 @@ export default function SimuladosPage() {
     setBlockDialogOpen(true);
   };
 
+  const availableProfessions = professions ?? [];
+  const totalQuestions = availableProfessions.reduce((total, profession) => total + profession.question_count, 0);
+
   return (
     <PageTransition>
       <div className="min-h-screen bg-background">
         <Header />
 
-        <section className="pt-20 sm:pt-24 pb-16 bg-muted/20">
-          <div className="container mx-auto px-4">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-              <h1 className="text-3xl md:text-5xl font-black text-foreground mb-4 tracking-tight">Centro de Simulados</h1>
-              <p className="text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
-                Nossos simulados são desenvolvidos com base nos padrões reais da ANAC, 
-                visando a máxima preparação técnica para sua aprovação.
-              </p>
-            </motion.div>
+        <section className="relative min-h-[470px] overflow-hidden bg-[#08182f] text-white md:min-h-[440px]">
+          <div className="absolute inset-0">
+            <img
+              src={airplaneSunsetImage}
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-[center_45%] opacity-70"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#08182f] via-[#08182f]/85 to-[#08182f]/15" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#08182f]/65 via-transparent to-transparent" />
+          </div>
+
+          <div className="container relative z-10 mx-auto flex min-h-[470px] items-center px-4 py-10 md:min-h-[440px] md:px-8">
+            <div className="grid w-full items-center gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(260px,.65fr)] lg:grid-cols-[minmax(0,1fr)_340px]">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="max-w-2xl"
+              >
+                <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-wide text-white/85 backdrop-blur-sm">
+                  <BadgeCheck className="h-3.5 w-3.5 text-amber-400" />
+                  Preparação alinhada ao padrão ANAC
+                </span>
+                <h1 className="mb-4 max-w-xl text-[clamp(2.25rem,6vw,4rem)] font-black leading-[0.98] tracking-[-0.035em] text-white">
+                  Simulados por área, no padrão ANAC
+                </h1>
+                <p className="mb-7 max-w-lg text-sm font-medium leading-6 text-white/75 md:text-base">
+                  Escolha sua carreira e pratique no Modo Banca, Livre ou por Bloco, no seu ritmo.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    size="lg"
+                    variant="hero"
+                    className="h-12 gap-2 rounded-full px-6 text-sm font-extrabold shadow-xl shadow-black/20"
+                    onClick={() => document.getElementById('areas')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    Explorar simulados <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <button
+                    type="button"
+                    className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-bold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                    onClick={() => document.getElementById('areas')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    Ver áreas disponíveis <ChevronDown className="h-4 w-4" />
+                  </button>
+                </div>
+              </motion.div>
+
+              <motion.aside
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.45, delay: 0.08 }}
+                className="hidden rounded-xl border border-white/15 bg-[#071328]/80 p-5 shadow-2xl backdrop-blur-lg md:block"
+              >
+                <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">
+                  Seu centro de treinamento
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-3xl font-black tracking-tight text-white">{availableProfessions.length}</p>
+                    <p className="mt-1 text-xs text-white/55">áreas disponíveis</p>
+                  </div>
+                  <div>
+                    <p className="text-3xl font-black tracking-tight text-white">{totalQuestions.toLocaleString('pt-BR')}</p>
+                    <p className="mt-1 text-xs text-white/55">questões ativas</p>
+                  </div>
+                </div>
+                <div className="mt-5 border-t border-white/10 pt-4">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white/85">
+                    <Timer className="h-4 w-4 text-amber-400" />
+                    3 modos de treinamento
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-white/55">
+                    Simule a prova completa, pratique livremente ou foque em um bloco específico.
+                  </p>
+                </div>
+              </motion.aside>
+            </div>
           </div>
         </section>
 
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-10">
-               <h2 className="text-xl font-bold text-foreground uppercase tracking-tight">Áreas de Conhecimento</h2>
-               <div className="h-px flex-1 bg-border/50 mx-6 hidden md:block" />
-               <BadgeCheck className="text-success w-5 h-5 hidden md:block mr-2" />
-               <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground hidden md:block">Metodologia Padrão ANAC</span>
+        <section id="areas" className="overflow-hidden py-12 md:py-16">
+          <div className="container mx-auto px-4 md:px-8">
+            <div className="mb-8 flex items-end justify-between gap-5">
+              <div>
+                <h2 className="text-2xl font-black tracking-tight text-foreground md:text-3xl">Escolha sua área</h2>
+                <p className="mt-2 text-sm font-medium text-muted-foreground">
+                  Selecione uma profissão para ver os modos de simulado disponíveis.
+                </p>
+              </div>
+              <div className="hidden shrink-0 items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground md:flex">
+                <BadgeCheck className="h-4 w-4 text-success" />
+                Metodologia padrão ANAC
+              </div>
             </div>
-            
+
+            {/* Profession carousel */}
             {isLoading ? (
-              /* Skeleton — carrossel */
-              <div className="flex gap-5 overflow-x-auto pb-4 scrollbar-none">
+              <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none">
                 {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="flex-none w-[270px] md:w-[310px] p-5 md:p-6 rounded-[5px] border border-border bg-card h-[330px] space-y-4">
-                    <div className="flex justify-between">
-                      <Skeleton className="w-12 h-12 rounded-[5px]" />
-                      <Skeleton className="w-20 h-6 rounded-[5px]" />
-                    </div>
-                    <Skeleton className="w-3/4 h-6" />
-                    <Skeleton className="w-full h-16" />
-                    <Skeleton className="w-full h-10" />
-                    <Skeleton className="w-full h-10" />
-                  </div>
+                  <Skeleton key={i} className="h-[390px] w-[270px] shrink-0 rounded-xl bg-slate-200 dark:bg-slate-800 md:w-[290px]" />
                 ))}
               </div>
             ) : professions?.length === 0 ? (
-              <div className="text-center py-20 bg-muted/5 rounded-[5px] border border-dashed">
-                <BookOpen className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
-                <p className="text-muted-foreground font-medium italic">Nenhum simulado disponível para esta categoria no momento.</p>
+              <div className="rounded-xl border border-dashed border-border py-16 text-center">
+                <BookOpen className="mx-auto mb-4 h-10 w-10 text-muted-foreground/50" />
+                <p className="font-medium text-muted-foreground">Nenhum simulado disponível no momento.</p>
               </div>
             ) : (
               <div className="relative group/slider">
 
-                {/* Left Scroll button — apenas se houver itens anteriores */}
                 {showLeftArrow && (
-                  <button 
+                  <button
                     onClick={() => scroll('left')}
-                    className="hidden md:flex absolute -left-3 top-[40%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-background/90 backdrop-blur-md border border-border/85 shadow-lg items-center justify-center text-muted-foreground hover:text-primary hover:bg-background transition-all hover:scale-110 opacity-0 group-hover/slider:opacity-100"
-                    aria-label="Scroll left"
+                    className="absolute -left-4 top-1/2 z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#071328]/90 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:bg-[#071328] group-hover/slider:md:flex"
+                    aria-label="Rolar simulados para a esquerda"
                   >
-                    <ChevronLeft className="w-5 h-5" />
+                    <ChevronLeft className="h-5 w-5" />
                   </button>
                 )}
 
-                {/* Right Scroll button — apenas se houver mais itens extras que não cabem na tela */}
                 {showRightArrow && (
-                  <button 
+                  <button
                     onClick={() => scroll('right')}
-                    className="hidden md:flex absolute -right-3 top-[40%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-background/90 backdrop-blur-md border border-border/85 shadow-lg items-center justify-center text-muted-foreground hover:text-primary hover:bg-background transition-all hover:scale-110 opacity-0 group-hover/slider:opacity-100"
-                    aria-label="Scroll right"
+                    className="absolute -right-4 top-1/2 z-30 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#071328]/90 text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:bg-[#071328] group-hover/slider:md:flex"
+                    aria-label="Rolar simulados para a direita"
                   >
-                    <ChevronRight className="w-5 h-5" />
+                    <ChevronRight className="h-5 w-5" />
                   </button>
                 )}
 
-                {/* Carrossel */}
-                <div 
+                <div
                   ref={scrollContainerRef}
-                  className="flex gap-5 overflow-x-auto pb-4 scrollbar-none scroll-smooth -mx-4 px-4"
+                  className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-5 scrollbar-none"
                 >
-                  {professions?.map((profession, index) => (
+                  {availableProfessions.map((profession, index) => (
                     <motion.div
                       key={profession.id}
                       initial={{ opacity: 0, x: 20 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.06 }}
-                      className="flex-none w-[270px] md:w-[310px]"
+                      transition={{ delay: Math.min(index * 0.05, 0.25) }}
+                      className="w-[270px] flex-none snap-start sm:w-[290px] md:w-[300px]"
                     >
-                      <div className="p-5 md:p-6 rounded-[5px] bg-card border border-border hover:border-primary/30 hover:shadow-xl transition-all h-full flex flex-col group/card relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 opacity-[0.05] group-hover/card:opacity-[0.10] transition-opacity">
-                           <Plane className="w-32 h-32 rotate-12" />
-                        </div>
+                      <article className="group/card relative flex h-[430px] flex-col overflow-hidden rounded-xl border border-white/10 bg-[#08182f] text-white shadow-lg shadow-slate-950/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                        <img
+                          src={getProfessionArtwork(profession, index)}
+                          alt=""
+                          aria-hidden="true"
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#08182f] via-[#08182f]/85 to-[#08182f]/15" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#08182f]/35 to-transparent" />
 
-                        <div className="flex items-start justify-between mb-6">
-                          <div className="w-14 h-14 rounded-[5px] bg-primary/5 flex items-center justify-center text-3xl overflow-hidden border border-border/50">
-                            {profession.image_url ? (
-                              <img 
-                                src={getDrivePreviewUrl(profession.image_url)} 
-                                alt={profession.name} 
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  // Fallback gracioso: mostrar o emoji/ícone da profissão
-                                  const target = e.target as HTMLImageElement;
-                                  target.style.display = 'none';
-                                  const parent = target.parentElement;
-                                  if (parent) {
-                                    parent.innerHTML = `<span style="font-size:1.75rem">${profession.icon || '✈️'}</span>`;
-                                  }
-                                }}
-                              />
-                            ) : (
-                              profession.icon || '✈️'
-                            )}
+                        <div className="relative z-10 flex h-full flex-col p-4 sm:p-5">
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#071328]/55 px-2.5 py-1.5 text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                              {profession.image_url ? (
+                                <>
+                                  <img
+                                    src={getDrivePreviewUrl(profession.image_url)}
+                                    alt=""
+                                    className="h-5 w-5 object-contain"
+                                    onError={(event) => {
+                                      event.currentTarget.classList.add('hidden');
+                                      event.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                    }}
+                                  />
+                                  <span aria-hidden="true" className="hidden text-base leading-none">{profession.icon || '✈️'}</span>
+                                </>
+                              ) : (
+                                <span aria-hidden="true" className="text-base leading-none">{profession.icon || '✈️'}</span>
+                              )}
+                              Simulado
+                            </span>
+                            <Badge variant="outline" className="shrink-0 rounded-full border-white/25 bg-white/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white">
+                              {profession.block_count} {profession.block_count === 1 ? 'bloco' : 'blocos'}
+                            </Badge>
                           </div>
-                          <Badge variant="outline" className="rounded-[5px] border-primary/20 bg-primary/5 font-bold uppercase text-[9px] tracking-widest shrink-0">{profession.block_count} blocos</Badge>
-                        </div>
 
-                        <h3 className="text-lg font-bold text-foreground mb-2 group-hover/card:text-primary transition-colors">{profession.name}</h3>
-                        <p className="text-sm text-muted-foreground mb-5 flex-1 font-medium line-clamp-2">{profession.description || 'Simulados profissionais de alta performance.'}</p>
-                        
-                        <div className="flex items-center gap-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-5">
-                           <span className="flex items-center gap-1.5"><Layers className="w-3 h-3" />{profession.question_count} Qs</span>
-                           <span className="w-1 h-1 rounded-full bg-border" />
-                           <span className="flex items-center gap-1.5"><Timer className="w-3 h-3" />{profession.total_time || 120} min</span>
-                        </div>
+                          <div className="mt-auto">
+                            <h3 className="mb-2 line-clamp-2 text-lg font-extrabold leading-snug text-white">
+                              {profession.name}
+                            </h3>
+                            <p className="mb-4 line-clamp-2 min-h-10 text-xs leading-relaxed text-white/75">
+                              {profession.description || 'Treine os conhecimentos desta área com questões no padrão ANAC.'}
+                            </p>
 
-                        <div className="space-y-2">
+                            <div className="mb-4 flex items-center gap-4 text-[10px] font-semibold text-white/70">
+                              <span className="inline-flex items-center gap-1.5">
+                                <Layers className="h-3.5 w-3.5 text-amber-400" />
+                                {profession.question_count.toLocaleString('pt-BR')} questões
+                              </span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <Timer className="h-3.5 w-3.5 text-amber-400" />
+                                {profession.total_time || 120} min
+                              </span>
+                            </div>
+
+                            <div className="space-y-1.5 border-t border-white/20 pt-3">
                           {profession.active_modes?.includes('banca_anac') && (
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className={`w-full h-11 justify-start rounded-[5px] border-border/50 transition-all ${!canAccessModoBanca ? 'bg-muted/30 opacity-80' : 'hover-yellow'}`} 
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className={`group/mode h-9 w-full justify-start rounded-lg border-white/20 bg-white/10 px-3 text-left text-xs font-semibold text-white transition-colors hover:bg-white/20 hover:text-white ${!canAccessModoBanca ? 'opacity-75' : ''}`}
                               onClick={() => handleStartSimulado(profession.id, 'banca_anac')}
                             >
-                              <Timer className={`w-4 h-4 mr-3 ${!canAccessModoBanca ? 'text-muted-foreground' : 'text-[#F7CE87]'}`} />
-                              <span className={!canAccessModoBanca ? 'text-muted-foreground' : ''}>Modo Banca</span>
-                              {!canAccessModoBanca ? <Lock className="w-3 h-3 ml-auto text-muted-foreground/50" /> : <ArrowRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />}
+                              <Timer className={`mr-2 h-4 w-4 ${canAccessModoBanca ? 'text-amber-400' : 'text-white/50'}`} />
+                              Modo Banca
+                              {!canAccessModoBanca
+                                ? <Lock className="ml-auto h-3.5 w-3.5 text-white/55" />
+                                : <ArrowRight className="ml-auto h-4 w-4 opacity-0 transition-opacity group-hover/mode:opacity-100" />}
                             </Button>
                           )}
                           {profession.active_modes?.includes('livre') && (
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="w-full h-11 justify-start rounded-[5px] hover-yellow border-border/50" 
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="group/mode h-9 w-full justify-start rounded-lg border-white/20 bg-white/10 px-3 text-left text-xs font-semibold text-white transition-colors hover:bg-white/20 hover:text-white"
                               onClick={() => handleStartSimulado(profession.id, 'livre')}
                             >
-                              <Zap className="w-4 h-4 mr-3 text-accent" />Modo Livre<ArrowRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                              <Zap className="mr-2 h-4 w-4 text-amber-400" />
+                              Modo Livre
+                              <ArrowRight className="ml-auto h-4 w-4 opacity-0 transition-opacity group-hover/mode:opacity-100" />
                             </Button>
                           )}
                           {profession.block_count > 0 && (
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className={`w-full h-11 justify-start rounded-[5px] border-border/50 transition-all ${!canAccessModoBloco ? 'bg-muted/30 opacity-80' : 'hover-yellow'}`} 
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className={`group/mode h-9 w-full justify-start rounded-lg border-white/20 bg-white/10 px-3 text-left text-xs font-semibold text-white transition-colors hover:bg-white/20 hover:text-white ${!canAccessModoBloco ? 'opacity-75' : ''}`}
                               onClick={() => handleOpenBlockSelection(profession)}
                             >
-                              <Layers className={`w-4 h-4 mr-3 ${!canAccessModoBloco ? 'text-muted-foreground' : 'text-warning'}`} />
-                              <span className={!canAccessModoBloco ? 'text-muted-foreground' : ''}>Modo Bloco</span>
-                              {!canAccessModoBloco ? <Lock className="w-3 h-3 ml-auto text-muted-foreground/50" /> : <ArrowRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />}
+                              <Layers className={`mr-2 h-4 w-4 ${canAccessModoBloco ? 'text-amber-400' : 'text-white/50'}`} />
+                              Modo Bloco
+                              {!canAccessModoBloco
+                                ? <Lock className="ml-auto h-3.5 w-3.5 text-white/55" />
+                                : <ArrowRight className="ml-auto h-4 w-4 opacity-0 transition-opacity group-hover/mode:opacity-100" />}
                             </Button>
                           )}
+                              {!profession.active_modes?.length && profession.block_count === 0 && (
+                                <p className="text-xs text-white/65">Nenhum modo disponível para esta área.</p>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      </article>
                     </motion.div>
                   ))}
                 </div>
@@ -333,22 +440,39 @@ export default function SimuladosPage() {
         </section>
 
         {currentPlan !== 'completo' && (
-          <section className="py-20">
-            <div className="container mx-auto px-4 text-center">
-               <div className="p-12 rounded-[5px] bg-primary text-primary-foreground relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-[5px] blur-3xl -mr-32 -mt-32" />
-                  <div className="relative z-10 max-w-3xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
-                    <div className="text-left">
-                      <div className="flex items-center gap-3 mb-4">
-                        <Crown className="w-8 h-8 text-accent fill-accent/20" />
-                        <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-accent">Voe Certo Premium</span>
-                      </div>
-                      <h3 className="text-3xl md:text-4xl font-black mb-4">Acesso total à elite dos simulados</h3>
-                      <p className="text-primary-foreground/70 font-medium">Relatórios de performance avançados, Chat IA ilimitado e muito mais.</p>
+          <section className="py-12 md:py-16">
+            <div className="container mx-auto px-4 md:px-8">
+              <div className="relative overflow-hidden rounded-2xl bg-[#08182f] p-6 text-white md:p-10">
+                <img
+                  src={airplaneSunsetImage}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full object-cover opacity-20"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#08182f] via-[#08182f]/95 to-[#08182f]/55" />
+                <div className="relative z-10 flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
+                  <div className="max-w-2xl">
+                    <div className="mb-3 flex items-center gap-2">
+                      <Crown className="h-5 w-5 fill-amber-400/20 text-amber-400" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Voe Certo Premium</span>
                     </div>
-                    <Button variant="hero" size="xl" asChild className="rounded-[5px] h-14 px-10 font-bold whitespace-nowrap"><Link to="/premium">Ver Planos de Acesso</Link></Button>
+                    <h3 className="mb-2 text-2xl font-black tracking-tight md:text-3xl">
+                      Mais recursos para sua preparação
+                    </h3>
+                    <p className="text-sm font-medium leading-relaxed text-white/70">
+                      Acesse relatórios avançados, Modo Banca ilimitado e ferramentas de IA para estudar com foco.
+                    </p>
                   </div>
-               </div>
+                  <Button
+                    variant="hero"
+                    size="lg"
+                    asChild
+                    className="h-11 shrink-0 rounded-full px-6 text-sm font-bold"
+                  >
+                    <Link to="/premium">Conhecer planos <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                  </Button>
+                </div>
+              </div>
             </div>
           </section>
         )}
