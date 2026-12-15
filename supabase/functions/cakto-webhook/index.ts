@@ -42,6 +42,7 @@ serve(async (req) => {
     const customerEmail = (data.customer?.email || payload.customer?.email || data.email || "").toLowerCase().trim();
     const userId = data.src || data.sck || payload.src || null;
     const offerName = (data.offer?.name || data.product?.name || payload.offer_name || "").toLowerCase();
+    const caktoSubscriptionId = data.subscription?.id || data.subscription_id || payload.subscription_id || null;
 
     console.log(`Webhook Evento: ${event} | UserID: ${userId} | Email: ${customerEmail} | Oferta: ${offerName}`);
 
@@ -116,6 +117,7 @@ serve(async (req) => {
           plan_type: targetPlan,
           is_premium: true,
           plan_expires_at: expiresAt,
+          cakto_subscription_id: caktoSubscriptionId,
           updated_at: new Date().toISOString()
         })
         .eq("user_id", targetUserId);

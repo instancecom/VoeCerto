@@ -94,6 +94,8 @@ export default function ProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [isCanceling, setIsCanceling] = useState(false);
+  const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
 
   // Modal de preview da insígnia
   const [selectedBadge, setSelectedBadge] = useState<Insignia | null>(null);
@@ -118,6 +120,19 @@ export default function ProfilePage() {
   useEffect(() => {
     setRecebeMarketing(profile?.recebe_marketing ?? true);
   }, [profile?.recebe_marketing]);
+
+  // ── Dias restantes da assinatura ──
+  useEffect(() => {
+    if (profile?.plan_expires_at) {
+      const expiresAt = new Date(profile.plan_expires_at);
+      const now = new Date();
+      const diffMs = expiresAt.getTime() - now.getTime();
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      setDaysRemaining(diffDays > 0 ? diffDays : 0);
+    } else {
+      setDaysRemaining(null);
+    }
+  }, [profile?.plan_expires_at]);
 
   // ── Insígnias Conquistadas ──
   const { data: userInsignias = [], isLoading: loadingInsignias } = useUserInsignias();
@@ -222,9 +237,32 @@ export default function ProfilePage() {
     }
   };
 
-  // ── Cancelar Assinatura ──
-  const handleManageOrCancelSubscription = () => {
+  // ── Cancelar Assinatura via Cakto API ──
+  const handleManageOrCancelSubscription = async () => {
+    if (!profile?.cakto_subscription_id) {
+      toast.error("Nenhuma assinatura ativa encontrada para cancelar.");
+      return;
+    }
     setShowCancelDialog(true);
+  };
+
+  const handleCancelSubscription = async () => {
+    setIsCanceling(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("cancel-subscription", {
+        body: {},
+      });
+
+      if (error) throw new Error(error.message || "Erro ao cancelar assinatura");
+
+      toast.success("Assinatura cancelada com sucesso!");
+      setShowCancelDialog(false);
+      await refreshProfile();
+    } catch {
+      toast.error("Não foi possível cancelar a assinatura. Tente novamente.");
+    } finally {
+      setIsCanceling(false);
+    }
   };
 
   const getInitials = () => {
@@ -833,33 +871,32 @@ export default function ProfilePage() {
               Cancelar assinatura
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed">
-              Para cancelar sua assinatura, entre em contato com nosso suporte. Nossa equipe processará o cancelamento em até 24 horas.
+              Ao cancelar, seu acesso ao plano Completo será encerrado imediatamente.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <div className="py-2">
-            <a
-              href="mailto:contato@voecerto.com.br?subject=Cancelamento%20de%20Assinatura"
-              className="block w-full text-center text-sm font-bold text-foreground bg-muted border border-border rounded-[5px] py-2.5 hover:bg-muted/70 transition-colors"
-            >
-              contato@voecerto.com.br
-            </a>
-            <p className="text-[11px] text-muted-foreground text-center mt-2">
-              Seu acesso permanece ativo até o fim do período pago.
-            </p>
-          </div>
+          {daysRemaining !== null && daysRemaining !== undefined && (
+            <div className="py-2 text-center">
+              <p className="text-sm font-medium text-foreground mb-1">
+                Dias restantes de acesso:
+              </p>
+              <p className="text-lg font-bold text-destructive">{daysRemaining} dia(s)</p>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Seu acesso permanece ativo até o fim do período pago.
+              </p>
+            </div>
+          )}
 
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-[5px] text-xs font-semibold h-9">
               Voltar
             </AlertDialogCancel>
             <AlertDialogAction
-              asChild
-              className="rounded-[5px] text-xs font-bold h-9 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleCancelSubscription}
+              disabled={isCanceling}
+              className="rounded-[5px] text-xs font-bold h-9 bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
             >
-              <a href="mailto:contato@voecerto.com.br?subject=Cancelamento%20de%20Assinatura">
-                Enviar e-mail
-              </a>
+              {isCanceling ? "Cancelando..." : "Cancelar assinatura"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
