@@ -71,21 +71,25 @@ export default function Index() {
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'SoftwareApplication',
+            '@type': 'EducationalOrganization',
             name: 'Voe Certo',
-            description: 'Plataforma de preparação e acompanhamento de carreira para aviação civil — simulados ANAC, mentoria de IA e selo LinkedIn.',
-            operatingSystem: 'Web, Android, iOS',
-            applicationCategory: 'EducationalApplication',
-            aggregateRating: {
-              '@type': 'AggregateRating',
-              ratingValue: '4.9',
-              ratingCount: '1250',
+            url: 'https://www.voecerto.com.br',
+            logo: 'https://www.voecerto.com.br/favicon-64.png',
+            description: 'Plataforma de preparação para provas de certificação aeronáutica ANAC — simulados, mentoria de IA e guias de carreira.',
+            address: {
+              '@type': 'PostalAddress',
+              addressCountry: 'BR'
             },
-            offers: {
-              '@type': 'Offer',
-              price: '19.90',
-              priceCurrency: 'BRL',
+            contactPoint: {
+              '@type': 'ContactPoint',
+              contactType: 'customer service',
+              email: 'contato@voecerto.com.br'
             },
+            sameAs: [
+              'https://www.youtube.com/@voecerto_simulados',
+              'https://www.instagram.com/voecerto_simulados/',
+              'https://www.tiktok.com/@voecerto_simulados'
+            ],
           })}
         </script>
 
