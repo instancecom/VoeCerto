@@ -75,7 +75,7 @@ interface UserPreferences {
 }
 
 export default function ProfilePage() {
-  const { user, profile, signOut, refreshProfile } = useAuth();
+  const { user, profile, signOut, refreshProfile, isAdmin } = useAuth();
   const { currentPlan, planLabel } = usePlan();
   const navigate = useNavigate();
   const { data: examResults = [], isLoading: loadingResults } = useUserResults();
@@ -239,7 +239,7 @@ export default function ProfilePage() {
 
   // ── Cancelar Assinatura via Cakto API ──
   const handleManageOrCancelSubscription = async () => {
-    if (!profile?.cakto_subscription_id) {
+    if (!profile?.cakto_subscription_id && !isAdmin) {
       toast.error("Nenhuma assinatura ativa encontrada para cancelar.");
       return;
     }
@@ -247,6 +247,11 @@ export default function ProfilePage() {
   };
 
   const handleCancelSubscription = async () => {
+    if (isAdmin) {
+      toast.error("Administradores não possuem assinatura para cancelar.");
+      setShowCancelDialog(false);
+      return;
+    }
     setIsCanceling(true);
     try {
       const { data, error } = await supabase.functions.invoke("cancel-subscription", {
