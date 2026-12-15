@@ -15,6 +15,8 @@ import { toast } from 'sonner';
 import { PageTransition } from '@/components/PageTransition';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getDrivePreviewUrl } from '@/lib/media-utils';
+import airplaneSunsetImage from '@/assets/airplane-sunset.jpg';
+import studyDeskImage from '@/assets/study-desk.jpg';
 
 interface BlockInfo {
   id: string;
