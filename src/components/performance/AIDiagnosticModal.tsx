@@ -376,15 +376,15 @@ export function AIDiagnosticModal({
                     <h3 className="text-xs font-bold text-foreground">Seu desempenho até agora</h3>
                     <span className="text-[9px] text-muted-foreground">{totalCompletedExams} simulados</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {performanceCards.map(({ label, value, caption, Icon, color, background, border }) => (
-                      <div key={label} className={`min-w-0 rounded-lg border ${border} ${background} p-2`}>
-                        <div className="flex items-center gap-1">
-                          <Icon className={`h-3.5 w-3.5 shrink-0 ${color}`} />
-                          <span className="truncate text-[9px] font-semibold text-muted-foreground">{label}</span>
+                      <div key={label} className={`min-w-0 rounded-lg border ${border} ${background} p-2.5 sm:p-3`}>
+                        <div className="flex items-center gap-1.5">
+                          <Icon className={`h-4 w-4 shrink-0 ${color}`} />
+                          <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground leading-tight">{label}</span>
                         </div>
-                        <p className={`mt-1 text-base font-black leading-none ${color}`}>{value}</p>
-                        <p className="mt-1 truncate text-[8px] leading-tight text-muted-foreground">{caption}</p>
+                        <p className={`mt-1.5 text-sm font-black leading-none ${color}`}>{value}</p>
+                        <p className="mt-1 text-[9px] sm:text-xs leading-tight text-muted-foreground">{caption}</p>
                       </div>
                     ))}
                   </div>
