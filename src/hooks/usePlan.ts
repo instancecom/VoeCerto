@@ -72,10 +72,14 @@ export function usePlan() {
   const canAccessGuideContent = true;                     // Todos veem o guia (checklist)
 
   // ── Currículo com IA ─────────────────────────────────────────────────────────
-  const canAccessCurriculum = hasAccess('completo');      // Currículo com IA: Completo
-  const canSaveCurriculum = hasAccess('completo');        // Salvar na galeria: Completo
+  // Gratuito: 1 currículo (modelo básico, exportação normal).
+  // Completo: currículos ilimitados, modelos premium e revisões com IA.
+  const canAccessCurriculum = true;
+  const canSaveCurriculum = true;
+  // Revisões/melhorias de texto com IA são exclusivas do Completo.
+  const canUseCurriculumAIRevisions = hasAccess('completo');
   // Limite de currículos salvos na galeria
-  const curriculumSaveLimit = currentPlan === 'completo' ? Infinity : 0;
+  const curriculumSaveLimit = currentPlan === 'completo' ? Infinity : 1;
 
   // ── Microcursos (futuro) ─────────────────────────────────────────────────────
   const canAccessMicrocursos = false; // Desativado — reservado para futuro da plataforma
@@ -113,6 +117,7 @@ export function usePlan() {
     // Currículo
     canAccessCurriculum,
     canSaveCurriculum,
+    canUseCurriculumAIRevisions,
     curriculumSaveLimit,
     // Microcursos
     canAccessMicrocursos,

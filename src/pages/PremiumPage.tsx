@@ -33,7 +33,7 @@ const PLANS = [
       'Progresso completo e histórico',
       'Conquistas até o nível Platina',
       'Selo "Aprovado ANAC" (LinkedIn)',
-      'Currículo com IA ilimitado (modelo ATS/Digital)',
+      'Currículos com IA ilimitados, modelos premium e revisões com IA',
     ],
     color: 'bg-card border-primary',
     buttonVariant: 'default' as const,
