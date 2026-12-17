@@ -37,7 +37,12 @@ export default function AuthPage() {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [resendCountdown, setResendCountdown] = useState(0);
+  const [resendTimer, setResendTimer] = useState<ReturnType<typeof setInterval> | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
@@ -105,6 +110,37 @@ export default function AuthPage() {
 
         if (error) throw error;
 
+        // Enviar email de boas-vindas apenas no primeiro login após confirmação
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          const userId = user?.id;
+
+          if (userId) {
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('welcome_email_sent')
+              .eq('user_id', userId)
+              .maybeSingle();
+
+            if (profile?.welcome_email_sent !== true) {
+              await supabase.functions.invoke('send-email', {
+                body: {
+                  action: 'welcome',
+                  email,
+                  name: fullName || 'Tripulante',
+                },
+              });
+
+              await supabase
+                .from('profiles')
+                .update({ welcome_email_sent: true })
+                .eq('user_id', userId);
+            }
+          }
+        } catch (welcomeErr) {
+          console.warn('Falha não-bloqueante ao enviar email de boas-vindas:', welcomeErr);
+        }
+
         toast({
           title: 'Bem-vindo de volta!',
           description: isCheckoutRedirect
@@ -113,6 +149,16 @@ export default function AuthPage() {
         });
         navigate(redirectTarget);
       } else {
+        if (password !== confirmPassword) {
+          toast({
+            variant: 'destructive',
+            title: 'Senhas não coincidem',
+            description: 'A senha e a confirmação de senha devem ser iguais.',
+          });
+          setIsLoading(false);
+          return;
+        }
+
         const redirectUrl = `${window.location.origin}${redirectTarget}`;
         
         const { data, error } = await supabase.auth.signUp({
@@ -129,13 +175,21 @@ export default function AuthPage() {
         if (error) throw error;
 
         if (!data.session) {
-          toast({
-            title: 'Verifique seu email',
-            description: isCheckoutRedirect
-              ? 'Enviamos um link de confirmação para o seu email. Confirme para ir direto ao checkout.'
-              : 'Enviamos um link de confirmação para o seu email. Confirme para acessar sua conta.',
-          });
-          setIsLogin(true);
+          setShowEmailModal(true);
+          setResendCountdown(60);
+          if (resendTimer) clearInterval(resendTimer);
+          setResendTimer(
+            setInterval(() => {
+              setResendCountdown((prev) => {
+                if (prev <= 1) {
+                  clearInterval(resendTimer!);
+                  setResendTimer(null);
+                  return 0;
+                }
+                return prev - 1;
+              });
+            }, 1000)
+          );
         } else {
           toast({
             title: 'Conta criada!',
@@ -166,6 +220,53 @@ export default function AuthPage() {
         variant: 'destructive',
         title: 'Erro',
         description: errorMessage,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendEmail = async () => {
+    if (!email.trim()) return;
+
+    setIsLoading(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}${redirectTarget}`,
+        },
+      });
+
+      if (error) throw error;
+
+      setResendCountdown(60);
+      if (resendTimer) clearInterval(resendTimer);
+      setResendTimer(
+        setInterval(() => {
+          setResendCountdown((prev) => {
+            if (prev <= 1) {
+              clearInterval(resendTimer!);
+              setResendTimer(null);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000)
+      );
+
+      toast({
+        title: 'Email reenviado',
+        description: 'Verifique sua caixa de entrada e spam.',
+      });
+    } catch (error: unknown) {
+      console.error('Resend error:', error);
+      const { message } = getAuthErrorDetails(error);
+      toast({
+        variant: 'destructive',
+        title: 'Erro ao reenviar',
+        description: message || 'Tente novamente em alguns instantes.',
       });
     } finally {
       setIsLoading(false);
@@ -285,7 +386,37 @@ export default function AuthPage() {
                   )}
                 </button>
               </div>
-              {isLogin && (
+            )}
+            {!isLogin && (
+              <div className="space-y-1.5">
+                <Label htmlFor="confirmPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Confirmar Senha</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="Confirme sua senha"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="pl-9 pr-10 h-10 sm:h-11 rounded-[6px] border-border/60 font-medium text-sm"
+                    required
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors p-1"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+            {isLogin && (
                 <div className="flex justify-end pt-1">
                   <button
                     type="button"
@@ -303,7 +434,8 @@ export default function AuthPage() {
               type="submit"
               variant="hero"
               size="lg"
-              className="w-full h-11 sm:h-12 rounded-[6px] font-bold text-sm hover-yellow shadow-md mt-2"
+              className="w-full h-11 sm:h-12 rounded-[6px] font-bold text-sm shadow-md mt-2"
+              style={{ backgroundColor: '#2563EB', borderColor: '#2563EB' }}
               disabled={isLoading}
             >
               {isLoading ? (
@@ -311,10 +443,42 @@ export default function AuthPage() {
               ) : isLogin ? (
                 'Fazer Login'
               ) : (
-                'Criar Conta Profissional'
+                'Criar minha conta'
               )}
             </Button>
           </form>
+
+          {/* Email Confirmation Modal */}
+          {showEmailModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setShowEmailModal(false)}>
+              <div className="bg-card border border-border rounded-[8px] p-6 sm:p-8 w-full max-w-md shadow-xl" onClick={(e) => e.stopPropagation()}>
+                <div className="flex justify-between items-start mb-4">
+                  <h3 className="text-lg font-bold text-foreground">Verifique seu email</h3>
+                  <button
+                    onClick={() => setShowEmailModal(false)}
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="text-muted-foreground mb-6">
+                  Enviamos um link de confirmação para o seu email. Confirme para acessar sua conta.
+                </p>
+                <button
+                  onClick={handleResendEmail}
+                  disabled={resendCountdown > 0 || isLoading}
+                  className="w-full py-3 px-4 rounded-[6px] font-bold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  style={{
+                    backgroundColor: resendCountdown > 0 ? '#E5E7EB' : '#2563EB',
+                    color: resendCountdown > 0 ? '#9CA3AF' : '#FFFFFF',
+                    borderColor: resendCountdown > 0 ? '#E5E7EB' : '#2563EB',
+                  }}
+                >
+                  {resendCountdown > 0 ? `Reenviar email (${resendCountdown}s)` : 'Reenviar email'}
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="mt-6 pt-5 border-t border-border/60 text-center">
             <p className="text-xs sm:text-sm text-muted-foreground font-medium">
@@ -328,10 +492,6 @@ export default function AuthPage() {
             </p>
           </div>
 
-          <div className="mt-4 flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
-             <ShieldCheck className="w-3.5 h-3.5" />
-             Proteção SSL 256 bits
-          </div>
         </motion.div>
       </div>
 
