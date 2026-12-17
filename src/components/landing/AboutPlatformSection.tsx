@@ -11,15 +11,15 @@ export const AboutPlatformSection = () => {
     {
       badge: 'Treino Prático',
       title: 'Simulados reais, sem enrolação',
-      desc: 'Mais de 2.000 questões atualizadas no padrão exato da banca da ANAC. Você treina com cronômetro real e aprende a desarmar as pegadinhas antes do dia oficial.',
+      desc: 'Questões baseadas nos padrões reais da ANAC. Você treina com cronômetro e aprende a desarmar as pegadinhas antes do dia da prova.',
       icon: ClipboardCheck,
       tagColor: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-      sticker: '✈️ Prova Real',
+      sticker: '✈️ Formato da prova',
     },
     {
-      badge: 'Tira-Dúvidas 24/7',
+      badge: 'Mike IA · Completo',
       title: 'Mike: seu copiloto de estudos',
-      desc: 'Travou em regulamentos ou meteorologia? O Mike analisa seu erro e explica em bom português por que cada alternativa está certa ou errada, sem juridiquês.',
+      desc: 'No plano Completo, o Mike IA analisa seu erro no simulado e explica em bom português por que cada alternativa está certa ou errada (até 10 msgs/questão e 80/dia).',
       icon: Sparkles,
       tagColor: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
       sticker: '💡 Direto ao Ponto',
@@ -27,7 +27,7 @@ export const AboutPlatformSection = () => {
     {
       badge: 'Carreira & Contratação',
       title: 'Do exame até a vaga na companhia',
-      desc: 'Passou na banca? O Mike monta seu currículo sob medida para a triagem da Azul, LATAM e GOL, e você publica seu Selo de Aprovação direto no LinkedIn.',
+      desc: 'Currículo modelo ATS: 1 no Gratuito, ilimitados com revisões com IA no Completo. E, ao passar na ANAC, o selo único de honra ao mérito, compartilhável e verificável no LinkedIn (plano pago).',
       icon: Award,
       tagColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
       sticker: '🎖️ Contratado',

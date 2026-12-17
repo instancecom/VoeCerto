@@ -8,12 +8,12 @@ export const MentorCards = () => {
     {
       area: 'Tira-Dúvidas & Simulados',
       badge: 'Especialista em Bancas',
-      desc: 'Disponível 24/7 para dissecar qualquer questão do simulado. Mike explica a lógica técnica, cita os Regulamentos Brasileiros da Aviação Civil (RBAC) e ensina macetes de memorização — com uma pitada de bom humor pra não deixar o estudo pesar.',
+      desc: 'No plano Completo, o Mike IA explica as questões do simulado (até 10 msgs/questão e 80/dia), com fundamentação nos Regulamentos Brasileiros da Aviação Civil (RBAC) e um jeito descomplicado de ensinar.',
       featureTitle: 'O que ele faz por você:',
       features: [
         'Explicação detalhada alternativa por alternativa',
-        'Citação e fundamentação técnica de normas ANAC',
-        'Tira-dúvidas interativo e imediato no simulado',
+        'Fundamentação técnica com base nos RBAC',
+        'Mike IA no simulado (até 10 msgs/questão e 80/dia)',
       ],
       tagColor: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
       icon: MessageSquare,
@@ -21,12 +21,12 @@ export const MentorCards = () => {
     {
       area: 'Diagnóstico de Desempenho',
       badge: 'Diagnóstico Inteligente',
-      desc: 'Mike analisa seu histórico de acertos e erros em profundidade. Ele calcula sua probabilidade de aprovação e aponta com precisão cirúrgica em quais matérias você deve focar — porque estudar muito não é o mesmo que estudar certo.',
+      desc: 'No Completo, o Diagnóstico de Desempenho com Mike analisa seu histórico e aponta em quais matérias focar, após 3 simulados concluídos e 7 dias de cadastro — porque estudar muito não é o mesmo que estudar certo.',
       featureTitle: 'O que ele faz por você:',
       features: [
         'Diagnóstico personalizado de pontos fracos',
         'Recomendações estratégicas de estudo diário',
-        'Previsão estatística de prontidão para a banca',
+        'Diagnóstico após 3 simulados concluídos e 7 dias de cadastro',
       ],
       tagColor: 'bg-accent/10 text-accent border-accent/20',
       icon: BarChart3,
@@ -34,12 +34,12 @@ export const MentorCards = () => {
     {
       area: 'Currículo & Carreira Aero',
       badge: 'Inserção no Mercado',
-      desc: 'Mike conhece o mercado de perto e formata seu currículo no padrão exigido pelas grandes companhias aéreas. Ele orienta como destacar suas horas de voo, certificações e preparar você para processos seletivos com confiança.',
+      desc: 'Currículo modelo ATS: 1 no Gratuito e ilimitados com revisões com IA no Completo, destacando suas horas de voo e formações para processos seletivos.',
       featureTitle: 'O que ele faz por você:',
       features: [
-        'Formatação profissional no padrão de companhias',
-        'Destaque estratégico para horas e certificados',
-        'Dicas práticas para entrevistas e dinâmicas',
+        'Modelo ATS (1 no Gratuito; ilimitado no Completo)',
+        'Destaque para horas de voo e formações',
+        'Revisões com IA no plano Completo',
       ],
       tagColor: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
       icon: FileText,
@@ -84,7 +84,7 @@ export const MentorCards = () => {
             <h3 className="text-2xl font-black text-foreground mb-1">Mike</h3>
             <p className="text-xs font-semibold text-accent/90 uppercase tracking-wide mb-3">Assistente Completo • Voe Certo</p>
             <p className="text-sm text-muted-foreground leading-relaxed font-normal">
-              "Sou o Mike — tiro suas dúvidas nas questões, analiso seu desempenho e monto o seu currículo. Tudo isso com um jeito descomplicado de explicar e uma energia boa pra não deixar o estudo pesar. Bora decolar? ✈️"
+              "Sou o Mike IA — no Completo, tiro dúvidas nas questões do simulado (até 10 por questão e 80 por dia), analiso seu desempenho e ajudo no seu currículo. Bora decolar? ✈️"
             </p>
             <div className="flex gap-2 mt-4 flex-wrap justify-center">
               <Badge className="rounded-[5px] bg-blue-500/10 text-blue-400 border-blue-500/20 text-[10px] font-bold uppercase">Tira-Dúvidas</Badge>

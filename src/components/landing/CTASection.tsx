@@ -35,7 +35,7 @@ export const CTASection = () => {
           </h2>
 
           <p className="text-lg sm:text-xl text-primary-foreground/80 mb-10 font-normal leading-relaxed">
-            Simulados oficiais, Mike corrigindo tudo e um painel que mostra exatamente onde focar. Comece de graça, agora.
+            Simulados no formato da prova da ANAC, Mike IA no plano Completo e um painel que mostra onde focar. Comece de graça, agora.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -62,7 +62,7 @@ export const CTASection = () => {
           </div>
 
           <p className="text-xs text-primary-foreground/60 mt-6 flex items-center justify-center gap-1.5 font-medium">
-            <ShieldCheck className="w-4 h-4 text-accent" /> Acesso imediato · Sem fidelidade · Cancele quando quiser
+            <ShieldCheck className="w-4 h-4 text-accent" /> Comece grátis · Sem fidelidade · Cancele quando quiser
           </p>
         </motion.div>
       </div>

@@ -10,11 +10,11 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     q: 'O que é o Voe Certo?',
-    a: 'Uma plataforma de preparação pra aviação civil: simulados no formato oficial da ANAC, diagnóstico de desempenho com IA, mentoria com o Mike e gerador de currículo aeronáutico. Tudo num só lugar.',
+    a: 'Uma plataforma de preparação pra aviação civil: simulados com questões baseadas nos padrões reais da ANAC e guias de carreira já no Gratuito. No Completo, entram Mike IA no simulado, Diagnóstico de Desempenho com Mike, progresso completo e histórico e currículos modelo ATS ilimitados com revisões com IA.',
   },
   {
     q: 'Como funciona o plano de assinatura?',
-    a: 'Você começa de graça. Quando quiser acelerar, assina o Completo por R$29,90/mês e libera tudo na hora — sem burocracia, no seu ritmo, de onde estiver.',
+    a: 'Você começa no Gratuito (R$ 0, com funções limitadas e sem cartão de crédito). Quando quiser acelerar, assina o Completo por R$ 29,90/mês, com muito mais recursos — e os limites de cada ferramenta estão citados nos cards dos planos, sem letra miúda.',
   },
   {
     q: 'Quais são os métodos de pagamento?',
@@ -29,12 +29,16 @@ const FAQS: FAQItem[] = [
     a: 'Sim. Questões e materiais são revisados com base nos editais públicos e nos RBAC atualizados da ANAC.',
   },
   {
-    q: 'O que é o Selo de Aprovação ANAC para o LinkedIn?',
-    a: 'Quando você passa na banca oficial da ANAC, desbloqueia a insígnia Diamante — um selo digital verificável pro seu LinkedIn. Prova, pras companhias aéreas, que sua aprovação é real.',
+    q: 'O que é o Selo de honra ao mérito para o LinkedIn?',
+    a: 'É um selo único, compartilhável e verificável no LinkedIn, de honra ao mérito por ter passado na ANAC, disponível só no plano pago. As insígnias de desempenho vão até Platina — e, no Gratuito, até Bronze.',
   },
   {
-    q: 'Como o Mike (Inteligência Artificial) me ajuda?',
-    a: 'Mike explica cada questão alternativa por alternativa, aponta seus erros recorrentes e monta seu currículo pronto pra processos seletivos. 24 horas por dia.',
+    q: 'Os microcursos já estão disponíveis?',
+    a: 'Ainda não. Os microcursos estão em produção e serão anunciados quando estiverem prontos — assinar o Completo hoje não desbloqueia microcursos.',
+  },
+  {
+    q: 'Como o Mike IA me ajuda?',
+    a: 'No plano Completo, o Mike IA explica as questões do simulado (até 10 msgs/questão e 80/dia) e faz o Diagnóstico de Desempenho após 3 simulados concluídos e 7 dias de cadastro. No currículo, o Gratuito inclui 1 currículo modelo ATS; o Completo, currículos ilimitados com revisões com IA.',
   },
 ];
 

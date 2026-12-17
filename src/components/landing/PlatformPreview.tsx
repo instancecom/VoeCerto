@@ -115,7 +115,7 @@ export const PlatformPreview = () => {
                 </div>
               </div>
 
-              {/* Middle & Right Column: Interactive Simulado & IA Feedback */}
+              {/* Middle & Right Column: Interactive Simulado & Mike IA Feedback */}
               <div className="lg:col-span-2 space-y-4">
                 {/* Active Question Simulation */}
                 <div className="bg-background border border-border rounded-[5px] p-6">
@@ -145,7 +145,7 @@ export const PlatformPreview = () => {
                     </div>
                   </div>
 
-                  {/* Mike's IA Live Explanation */}
+                  {/* Explicação do Mike IA */}
                   <div className="bg-card border border-accent/20 rounded-[5px] p-4 text-xs">
                     <div className="flex items-center gap-2 mb-2">
                       <img
@@ -154,11 +154,11 @@ export const PlatformPreview = () => {
                         className="w-6 h-6 rounded-[5px] object-cover border border-accent"
                         onError={(e) => { e.currentTarget.src = '/placeholder.svg'; }}
                       />
-                      <span className="font-bold text-accent">Mike (IA):</span>
+                      <span className="font-bold text-accent">Mike IA:</span>
                       <span className="text-[10px] text-muted-foreground uppercase font-bold">Explicação Técnica</span>
                     </div>
                     <p className="text-muted-foreground leading-relaxed">
-                      Correto! A velocidade de penetração de turbulência garante que as forças aerodinâmicas não ultrapassem os limites estruturais da aeronave antes que ela estole. Essa é uma pegadinha clássica da banca ANAC.
+                      Correto! A velocidade de penetração de turbulência garante que as forças aerodinâmicas não ultrapassem os limites estruturais da aeronave antes que ela estole. Essa é uma pegadinha comum no formato da prova da ANAC.
                     </p>
                   </div>
                 </div>

@@ -18,17 +18,17 @@ export const LinkedInBadgeSection = () => {
 
 
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight mb-6 leading-tight">
-              Comprove sua aprovação na ANAC diretamente no <span className="text-accent">LinkedIn</span>.
+              Mostre sua aprovação na ANAC no <span className="text-accent">LinkedIn</span>.
             </h2>
 
             <p className="text-base sm:text-lg text-muted-foreground font-normal leading-relaxed mb-8">
-              Ao conquistar a aprovação oficial no exame da ANAC, você recebe o Selo de <strong>Honra ao Mérito Voe Certo</strong>. Publique a credencial oficial verificável no seu perfil do LinkedIn e destaque sua autoridade profissional perante as companhias aéreas.
+              Ao passar na ANAC, você recebe um selo único de <strong>honra ao mérito</strong>, compartilhável e verificável no LinkedIn, disponível só no plano pago.
             </p>
 
             <div className="space-y-4 mb-8">
               {[
-                'Selo de Honra ao Mérito com certificação digital verificável',
-                'Destaque no radar de recrutadores das principais companhias aéreas',
+                'Selo único, compartilhável e verificável no LinkedIn',
+                'Honra ao mérito por ter passado na ANAC (plano pago)',
                 'Válido para Pilotos Privados/Comerciais, Comissários de Voo e Mecânicos',
               ].map((item, idx) => (
                 <div key={idx} className="flex items-center gap-3">
@@ -41,7 +41,7 @@ export const LinkedInBadgeSection = () => {
             </div>
           </motion.div>
 
-          {/* Right Column: Visual Mockup of Official Emission Panel */}
+          {/* Right Column: Visual Mockup do Selo */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -57,7 +57,7 @@ export const LinkedInBadgeSection = () => {
                 <div className="w-full flex-1 flex items-center justify-center py-4">
                   <motion.img
                     src="/images/isg_aprovado_anac.png"
-                    alt="Selo Oficial Aprovado ANAC - Voe Certo"
+                    alt="Selo de honra ao mérito Voe Certo"
                     className="w-44 h-48 sm:w-48 sm:h-52 object-contain drop-shadow-[0_15px_30px_rgba(2,132,199,0.4)] group-hover:scale-105 transition-transform duration-300"
                     animate={{ y: [0, -6, 0] }}
                     transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
@@ -69,7 +69,7 @@ export const LinkedInBadgeSection = () => {
                     APROVADO ANAC
                   </h3>
                   <p className="text-[10px] font-bold text-white/50 uppercase tracking-[0.25em] mt-1">
-                    PLATINUM BADGE
+                    SELO DE HONRA AO MÉRITO
                   </p>
                 </div>
               </div>
@@ -122,7 +122,7 @@ export const LinkedInBadgeSection = () => {
 
                 <div className="mt-6 pt-4 border-t border-border">
                   <p className="text-[11px] text-muted-foreground italic leading-relaxed font-normal">
-                    "Esta credencial certifica que o profissional demonstrou domínio técnico através da metodologia de simulados de alta performance do Voe Certo, garantindo o preparo exigido para as bancas examinadoras da ANAC."
+                    "Selo único, compartilhável e verificável, de honra ao mérito por ter passado na ANAC. Disponível só no plano pago do Voe Certo."
                   </p>
                 </div>
               </div>

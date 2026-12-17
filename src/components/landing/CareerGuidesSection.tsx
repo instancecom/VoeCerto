@@ -63,7 +63,7 @@ export function CareerGuidesSection() {
           </h2>
 
           <p className="text-xs sm:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-xl mx-auto">
-            O que cada profissão exige, de verdade — etapas, requisitos e o caminho real até lá.
+            O que cada profissão exige, de verdade — etapas, requisitos e o caminho real até lá. Guias liberados já no plano Gratuito.
           </p>
         </motion.div>
 
@@ -118,7 +118,7 @@ export function CareerGuidesSection() {
 
         {/* ══════════════════════════════════════════════════════════════
             2. VERSÃO DESKTOP (EXIBIDA EM md:grid)
-            Grid com os 3 cards oficiais centralizados perfeitamente
+            Grid com os 3 cards centralizados
            ══════════════════════════════════════════════════════════════ */}
         <div className="hidden md:grid md:grid-cols-3 items-start gap-6 lg:gap-8 max-w-5xl mx-auto">
           {CAREER_GUIDES.map((guide, idx) => {

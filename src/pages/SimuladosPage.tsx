@@ -208,10 +208,10 @@ export default function SimuladosPage() {
               >
                 <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-wide text-white/85 backdrop-blur-sm">
                   <BadgeCheck className="h-3.5 w-3.5 text-amber-400" />
-                  Preparação alinhada ao padrão ANAC
+                  Preparação alinhada aos padrões reais da ANAC
                 </span>
                 <h1 className="mb-4 max-w-xl text-[clamp(2.25rem,6vw,4rem)] font-black leading-[0.98] tracking-[-0.035em] text-white">
-                  Simulados por área, no padrão ANAC
+                  Simulados por área, no formato da prova da ANAC
                 </h1>
                 <p className="mb-7 max-w-lg text-sm font-medium leading-6 text-white/75 md:text-base">
                   Escolha sua carreira e pratique no Modo Banca, Livre ou por Bloco, no seu ritmo.
@@ -287,7 +287,7 @@ export default function SimuladosPage() {
               </div>
               <div className="hidden shrink-0 items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground md:flex">
                 <BadgeCheck className="h-4 w-4 text-success" />
-                Metodologia padrão ANAC
+                Questões baseadas nos padrões reais da ANAC
               </div>
             </div>
 
@@ -379,7 +379,7 @@ export default function SimuladosPage() {
                               {profession.name}
                             </h3>
                             <p className="mb-4 line-clamp-2 min-h-10 text-xs leading-relaxed text-white/75">
-                              {profession.description || 'Treine os conhecimentos desta área com questões no padrão ANAC.'}
+                              {profession.description || 'Treine os conhecimentos desta área com questões baseadas nos padrões reais da ANAC.'}
                             </p>
 
                             <div className="mb-4 flex items-center gap-4 text-[10px] font-semibold text-white/70">
@@ -470,7 +470,7 @@ export default function SimuladosPage() {
                       Mais recursos para sua preparação
                     </h3>
                     <p className="text-sm font-medium leading-relaxed text-white/70">
-                      Acesse relatórios avançados, Modo Banca ilimitado e ferramentas de IA para estudar com foco.
+                      Modo Banca ilimitado, Mike IA no simulado (até 10 msgs/questão e 80/dia), progresso completo e histórico para estudar com foco.
                     </p>
                   </div>
                   <Button
@@ -525,19 +525,22 @@ export default function SimuladosPage() {
                 <Sparkles className="w-8 h-8 text-accent-foreground" />
               </div>
               <h3 className="text-2xl font-black mb-2 tracking-tight uppercase">
-                {upgradeReason === 'banca' ? 'Desbloqueie o Modo Banca' : 'Desbloqueie o Modo Bloco'}
+                {upgradeReason === 'banca' ? 'Modo Banca sem o limite diário' : 'Desbloqueie o Modo Bloco'}
               </h3>
               <p className="text-accent-foreground/70 text-sm font-bold leading-relaxed">
-                Este recurso é exclusivo do plano Completo. Estude com questões oficiais e tenha acesso à IA explicativa.
+                {upgradeReason === 'banca'
+                  ? 'No Gratuito, o Modo Banca é 1 simulado por dia. No Completo, ele é ilimitado — com questões baseadas nos padrões reais da ANAC e o Mike IA no simulado.'
+                  : 'O Modo Bloco é do plano Completo, com questões baseadas nos padrões reais da ANAC e o Mike IA no simulado.'}
               </p>
             </div>
             <div className="p-8 bg-white">
               <div className="space-y-4 mb-6">
                 {[
-                  'Simulados padrão ANAC Ilimitados',
-                  'Chat de IA para tirar todas as suas dúvidas',
-                  'Relatórios de desempenho por matéria',
-                  'Insígnias e medalhas exclusivas'
+                  'Modo Banca ilimitado, no formato da prova da ANAC',
+                  'Mike IA no simulado (até 10 msgs/questão e 80/dia)',
+                  'Progresso completo e histórico',
+                  'Diagnóstico de Desempenho com Mike (após 3 simulados concluídos e 7 dias de cadastro)',
+                  'Insígnias além do Bronze, até Platina, + Selo de honra ao mérito no LinkedIn'
                 ].map((feature, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="w-5 h-5 rounded-full bg-success/10 flex items-center justify-center shrink-0">

@@ -14,22 +14,22 @@ interface ExamMode {
 const EXAM_MODES: ExamMode[] = [
   {
     id: 'anac',
-    title: 'Modo ANAC',
-    description: 'Idêntico à prova oficial. Mesmo tempo, mesma pressão.',
+    title: 'Modo Banca',
+    description: 'No formato da prova da ANAC, com cronômetro. 1/dia no Gratuito; ilimitado no Completo.',
     image: '/images/landing/modo-anac-clock.png',
     link: '/simulados/anac',
   },
   {
     id: 'livre',
     title: 'Modo Livre',
-    description: 'Simulados sob medida, no seu ritmo, sem cobrança de tempo.',
+    description: 'Simulados sob medida, no seu ritmo. Mike IA no plano Completo.',
     image: '/images/landing/modo-livre-hourglass.png',
     link: '/simulados/livre',
   },
   {
     id: 'bloco',
     title: 'Modo Bloco',
-    description: 'Ataque só o que está te derrubando.',
+    description: 'Ataque só o que está te derrubando. (Plano Completo)',
     image: '/images/landing/modo-bloco-bricks.png',
     link: '/simulados/bloco',
   },
@@ -73,7 +73,7 @@ export function ExamModesSection() {
           </h2>
 
           <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
-            ANAC pra treinar com a pressão da prova de verdade. Livre pra estudar no seu ritmo. Bloco pra atacar só o que você erra.
+            Banca pra treinar com a pressão da prova de verdade. Livre pra estudar no seu ritmo. Bloco pra atacar só o que você erra.
           </p>
         </motion.div>
 
