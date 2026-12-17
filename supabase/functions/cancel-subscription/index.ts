@@ -86,14 +86,15 @@ serve(async (req) => {
 
     const cancelData = await cancelResponse.json();
 
-    // 3. Revogar acesso imediatamente no Supabase (cancelamento imediato)
+    // 3. Cancelamento encerra só a renovação: o acesso Completo permanece
+    // até o fim do período já pago (plan_expires_at). NÃO rebaixar o plano
+    // nem zerar a expiração aqui — quem volta o usuário ao Gratuito é o
+    // webhook da Cakto no evento de expiração (subscription_expired), e os
+    // gates do app já respeitam plan_expires_at. Mantemos também o
+    // cakto_subscription_id para o webhook identificar a assinatura.
     const { error: updateError } = await supabaseClient
       .from("profiles")
       .update({
-        plan_type: "free",
-        is_premium: false,
-        plan_expires_at: null,
-        cakto_subscription_id: null,
         updated_at: new Date().toISOString(),
       })
       .eq("user_id", user.id);
@@ -103,7 +104,9 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         status: "success",
-        message: "Assinatura cancelada com sucesso.",
+        message:
+          "Assinatura cancelada. A renovação foi encerrada e seu acesso Completo continua até o fim do período já pago.",
+        accessUntil: profile.plan_expires_at,
         caktoResponse: cancelData,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
