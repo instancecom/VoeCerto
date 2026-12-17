@@ -192,8 +192,8 @@ export function VideoPlayer({ videoUrl, thumbnailUrl, title, hasAccess, autoplay
               <Lock className="w-8 h-8 text-accent" />
             </div>
             <div>
-              <h3 className="text-white font-black text-2xl tracking-tight">Conteúdo de Elite</h3>
-              <p className="text-white/40 text-sm mt-2 font-medium">Assine o plano Comandante para desbloquear</p>
+              <h3 className="text-white font-black text-2xl tracking-tight">Conteúdo do plano Completo</h3>
+              <p className="text-white/40 text-sm mt-2 font-medium">Assine o plano Completo para desbloquear</p>
             </div>
             <Button variant="hero" size="xl" className="rounded-[5px] px-10 shadow-xl shadow-accent/20" asChild>
               <Link to="/premium"><Crown className="w-5 h-5 mr-3" /> Assinar agora</Link>
@@ -241,7 +241,7 @@ export function VideoPlayer({ videoUrl, thumbnailUrl, title, hasAccess, autoplay
               </div>
             </div>
 
-            {/* Premium badge indicator if applicable */}
+            {/* Completo badge indicator if applicable */}
             <div className="absolute top-6 left-6 flex items-center gap-3">
                <div className="w-10 h-10 rounded-[5px] bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center">
                   <Play className="w-4 h-4 text-white/40" />

@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground font-mono pt-1">
-              Última atualização: {new Date().toLocaleDateString('pt-BR')}
+              Última atualização: 17/12/2026
             </p>
           </div>
 
@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc pl-5 space-y-2">
                 <li><strong>Dados de Cadastro:</strong> Nome completo, endereço de e-mail e foto de perfil (via Google OAuth ou cadastro de conta).</li>
                 <li><strong>Dados de Desempenho nos Simulados:</strong> Respostas marcadas, pontuações, tempo de prova, blocos concluídos e estatísticas de estudos para exibir no seu painel de progresso.</li>
-                <li><strong>Dados de Interação com a IA (Mike):</strong> Dúvidas e mensagens enviadas ao assistente virtual para gerar respostas explicativas sobre as questões.</li>
+                <li><strong>Dados de Interação com o Mike IA:</strong> Dúvidas e mensagens enviadas ao assistente virtual para gerar respostas explicativas sobre as questões.</li>
                 <li><strong>Dados Técnicos:</strong> Endereço IP, tipo de navegador e preferências de consentimento armazenadas localmente no seu dispositivo.</li>
               </ul>
             </section>
