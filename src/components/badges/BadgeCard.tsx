@@ -8,6 +8,7 @@ import { VerificationSubmitModal } from "./VerificationSubmitModal";
 import { BadgePreviewModal } from "./BadgePreviewModal";
 import { useUserVerifications } from "@/hooks/useBadgeVerifications";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePlan } from "@/hooks/usePlan";
 import { getInsigniaFallback } from "@/hooks/useInsigniasFallback";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -74,6 +75,7 @@ export const BadgeCard = ({
   onClick
 }: BadgeCardProps) => {
   const { user } = useAuth();
+  const { canAccessSealAnac } = usePlan();
   const colors = rarityColors[insignia.rarity];
   const fallback = getInsigniaFallback(insignia.name);
   const imageUrl = getDriveImageUrl(insignia.model_url) || fallback?.model_url || null;
@@ -88,7 +90,9 @@ export const BadgeCard = ({
   const handleClick = () => {
     if (onClick) { onClick(); return; }
 
-    if (isAnacBadge && !earned && user && !hasPendingVerification && !insignia.plano_minimo) {
+    // Selo "Aprovado ANAC" é benefício do Plano Completo: no Gratuito, abre o
+    // preview com o requisito de plano em vez do envio de documento.
+    if (isAnacBadge && !earned && user && !hasPendingVerification && !insignia.plano_minimo && canAccessSealAnac) {
       setVerificationModalOpen(true);
       return;
     }
@@ -211,10 +215,15 @@ export const BadgeCard = ({
               <Clock className="w-3 h-3 text-yellow-600" />
               <span>Em análise</span>
             </div>
-          ) : isAnacBadge ? (
+          ) : isAnacBadge && canAccessSealAnac ? (
             <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[4px] bg-primary/10 border border-primary/25 text-primary text-[10px] font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
               <Upload className="w-3 h-3" />
               <span>Enviar Doc</span>
+            </div>
+          ) : isAnacBadge ? (
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-muted text-muted-foreground border border-border/80 text-[10px] font-medium">
+              <Lock className="w-3 h-3" />
+              <span>Plano Completo</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-muted text-muted-foreground border border-border/80 text-[10px] font-medium">

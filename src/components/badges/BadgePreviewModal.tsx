@@ -51,6 +51,7 @@ const getDriveImageUrl = (url: string | null): string | null => {
 };
 
 import { useAuth } from '@/contexts/AuthContext';
+import { usePlan } from '@/hooks/usePlan';
 
 import { useRef } from 'react';
 import { Download, Loader2 } from 'lucide-react';
@@ -59,6 +60,7 @@ import { bakeBadgeMetadata } from '@/lib/badge-baker';
 
 export function BadgePreviewModal({ open, onOpenChange, insignia, earnedAt, approvalId }: BadgePreviewModalProps) {
   const { user } = useAuth();
+  const { currentPlan } = usePlan();
   const navigate = useNavigate();
   const [isFlipped, setIsFlipped] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -90,6 +92,10 @@ export function BadgePreviewModal({ open, onOpenChange, insignia, earnedAt, appr
   const imageUrl = getDriveImageUrl(insignia.model_url) || fallback?.model_url || null;
   const versoTexto = insignia.verso_texto || fallback?.verso_texto || null;
   const isLocked = !earnedAt;
+  // Acima de Bronze (Prata/Ouro/Platina) e o Selo "Aprovado ANAC" são do Plano Completo;
+  // Bronze é desbloqueável no Gratuito e não deve pedir upgrade.
+  const requiresCompleto = insignia.rarity !== 'bronze' || insignia.condition_type === 'anac_approval';
+  const showUpgradeRequirement = isLocked && requiresCompleto && currentPlan !== 'completo';
 
   const generateInsignia = async () => {
     const canvas = canvasRef.current;
@@ -373,19 +379,28 @@ export function BadgePreviewModal({ open, onOpenChange, insignia, earnedAt, appr
                   transition={{ delay: 0.5 }}
                   className="pt-6 flex flex-col items-center gap-4"
                 >
-                  <div className="flex items-center gap-2 text-yellow-500/80 bg-yellow-500/10 px-4 py-2 rounded-[5px] border border-yellow-500/20">
-                    <Lock size={14} />
-                    <span className="text-xs font-bold uppercase tracking-widest">Requisito: Plano {insignia.plano_minimo || 'Completo'}</span>
-                  </div>
-                  <Button 
-                    className="bg-white text-black hover:bg-[#F5F7F9] font-black uppercase text-xs tracking-widest px-8 h-12 rounded-[5px] shadow-2xl"
-                    onClick={() => {
-                      onOpenChange(false);
-                      navigate('/premium');
-                    }}
-                  >
-                    Fazer Upgrade
-                  </Button>
+                  {showUpgradeRequirement ? (
+                    <>
+                      <div className="flex items-center gap-2 text-yellow-500/80 bg-yellow-500/10 px-4 py-2 rounded-[5px] border border-yellow-500/20">
+                        <Lock size={14} />
+                        <span className="text-xs font-bold uppercase tracking-widest">Requisito: Plano {insignia.plano_minimo || 'Completo'}</span>
+                      </div>
+                      <Button
+                        className="bg-white text-black hover:bg-[#F5F7F9] font-black uppercase text-xs tracking-widest px-8 h-12 rounded-[5px] shadow-2xl"
+                        onClick={() => {
+                          onOpenChange(false);
+                          navigate('/premium');
+                        }}
+                      >
+                        Fazer Upgrade
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-2 text-white/70 bg-white/10 px-4 py-2 rounded-[5px] border border-white/20">
+                      <Lock size={14} />
+                      <span className="text-xs font-bold uppercase tracking-widest">Ainda não conquistada</span>
+                    </div>
+                  )}
                 </motion.div>
               ) : (
                 <motion.div
