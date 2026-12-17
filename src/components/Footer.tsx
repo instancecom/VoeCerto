@@ -85,6 +85,22 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <Link
+                  to="/termos"
+                  className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  Termos de Uso
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/privacidade"
+                  className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  Política de Privacidade
+                </Link>
+              </li>
+              <li>
                 <a
                   href="mailto:contato@voecerto.com.br"
                   className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"

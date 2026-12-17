@@ -260,7 +260,7 @@ export default function ProfilePage() {
 
       if (error) throw new Error(error.message || "Erro ao cancelar assinatura");
 
-      toast.success("Assinatura cancelada com sucesso!");
+      toast.success("Assinatura cancelada. Seu acesso Completo continua até o fim do período já pago.");
       setShowCancelDialog(false);
       await refreshProfile();
     } catch {
@@ -514,14 +514,32 @@ export default function ProfilePage() {
               <p className="mt-1 max-w-md text-[11px] leading-relaxed text-muted-foreground">
                 {currentPlan === 'completo'
                   ? `Acesso completo${planExpiryFormatted ? ` até ${planExpiryFormatted}` : ''}. Aproveite todos os recursos da plataforma.`
-                  : 'Acesso gratuito aos simulados e guias de carreira. Conheça o plano Completo para desbloquear mais recursos.'}
+                  : 'No Gratuito você já estuda com simulados, guias, Modo Banca e 1 Currículo IA. Conheça o plano Completo para desbloquear mais recursos.'}
               </p>
               <div className="my-3 flex flex-wrap gap-x-3 gap-y-1.5 text-[10px] font-medium text-muted-foreground">
-                <span className="inline-flex items-center gap-1"><Check className="h-3 w-3 text-slate-500" /> Simulados</span>
-                <span className="inline-flex items-center gap-1"><Check className="h-3 w-3 text-slate-500" /> Guias</span>
-                {currentPlan === 'completo' && (
-                  <span className="inline-flex items-center gap-1"><Check className="h-3 w-3 text-slate-500" /> Currículo IA</span>
-                )}
+                {(currentPlan === 'completo'
+                  ? [
+                      'Simulados',
+                      'Guias',
+                      'Modo Banca ilimitado',
+                      'Mike IA (10 msgs/questão, até 80/dia)',
+                      'Diagnóstico (a partir de 3 simulados + 7 dias)',
+                      'Progresso completo',
+                      'Currículos ilimitados + revisões IA',
+                      'Insígnias acima de Bronze + Selo de honra ao mérito (LinkedIn)',
+                    ]
+                  : [
+                      'Simulados',
+                      'Guias',
+                      '1 Currículo IA (ATS)',
+                      'Modo Banca 1/dia',
+                      'Insígnias até Bronze',
+                    ]
+                ).map((item) => (
+                  <span key={item} className="inline-flex items-center gap-1">
+                    <Check className="h-3 w-3 shrink-0 text-slate-500" /> {item}
+                  </span>
+                ))}
               </div>
               {currentPlan === 'completo' ? (
                 <Button
@@ -876,7 +894,10 @@ export default function ProfilePage() {
               Cancelar assinatura
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed">
-              Ao cancelar, seu acesso ao plano Completo será encerrado imediatamente.
+              Ao cancelar, a renovação mensal é encerrada e você não será cobrado
+              novamente. Seu acesso ao plano Completo permanece ativo até o fim
+              do período já pago{planExpiryFormatted ? ` (${planExpiryFormatted})` : ''};
+              depois disso, sua conta volta ao plano Gratuito.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -885,9 +906,9 @@ export default function ProfilePage() {
               <p className="text-sm font-medium text-foreground mb-1">
                 Dias restantes de acesso:
               </p>
-              <p className="text-lg font-bold text-destructive">{daysRemaining} dia(s)</p>
+              <p className="text-lg font-bold text-foreground">{daysRemaining} dia(s)</p>
               <p className="text-[11px] text-muted-foreground mt-1">
-                Seu acesso permanece ativo até o fim do período pago.
+                Você continua com o Completo por esses dias restantes do período já pago.
               </p>
             </div>
           )}
