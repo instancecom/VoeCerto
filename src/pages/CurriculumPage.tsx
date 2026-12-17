@@ -19,6 +19,7 @@ import { Footer } from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePlan } from '@/hooks/usePlan';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -56,7 +57,8 @@ const TEMPLATES = [
 
 export default function CurriculumPage() {
   const { user } = useAuth();
-  const { canSaveCurriculum, planLabel } = usePlan();
+  const navigate = useNavigate();
+  const { canSaveCurriculum, canUseCurriculumAIRevisions, curriculumSaveLimit, currentPlan, planLabel } = usePlan();
   const queryClient = useQueryClient();
   
   // Modes: 'dashboard' (Galeria em Lista) | 'chat' (Criador IA) | 'editor' (Edição Manual)
@@ -168,6 +170,18 @@ export default function CurriculumPage() {
       .some(value => value?.toLocaleLowerCase().includes(normalizedSearch));
   });
 
+  // Limite do plano gratuito: 1 currículo salvo. Completo é ilimitado.
+  const isFreePlan = currentPlan === 'free';
+  const savedCount = savedCurriculums.length;
+  const atCurriculumLimit = isFreePlan && savedCount >= curriculumSaveLimit;
+  const showCurriculumPaywall = () => {
+    toast.error('Seu plano gratuito inclui 1 currículo. Assine o Completo para criar currículos ilimitados, usar modelos premium e revisões com IA.', {
+      action: { label: 'Conhecer o Completo', onClick: () => navigate('/premium') },
+    });
+  };
+  const isAlreadySaved = (candidate?: CurriculumData | null) =>
+    !!candidate?.id && savedCurriculums.some((curr) => curr.id === candidate.id);
+
   // Galeria é sempre o ponto de entrada — o usuário navega para o chat via botão
   useEffect(() => {
     if (!loadingSaved && mode !== 'chat' && mode !== 'editor') {
@@ -179,8 +193,13 @@ export default function CurriculumPage() {
   const saveMutation = useMutation({
     mutationFn: async (customData?: CurriculumData) => {
       if (!user) throw new Error('Faça login para salvar');
-      
+      if (!canSaveCurriculum) throw new Error('Salvar currículo não está disponível no seu plano.');
+
       const dataToSave = customData || data;
+      // Gratuito salva apenas 1 currículo; editar o já salvo continua liberado.
+      if (atCurriculumLimit && !isAlreadySaved(dataToSave)) {
+        throw new Error('Seu plano gratuito inclui 1 currículo. Assine o Completo para salvar currículos ilimitados.');
+      }
       const targetId = dataToSave.id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `curr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`);
       const updatedAt = new Date().toISOString();
 
@@ -332,6 +351,10 @@ export default function CurriculumPage() {
 
   // Iniciar criação de um NOVO currículo do zero com IA
   const handleStartNewCurriculum = () => {
+    if (atCurriculumLimit) {
+      showCurriculumPaywall();
+      return;
+    }
     setData({
       ...EMPTY_DATA,
       id: undefined,
@@ -359,6 +382,12 @@ export default function CurriculumPage() {
 
   // Melhorar um trecho específico com IA no editor manual
   const handleEnhanceWithAI = async (sectionName: string, textToEnhance: string, onSuccess: (enhanced: string) => void) => {
+    if (!canUseCurriculumAIRevisions) {
+      toast.error('Revisões com IA são exclusivas do plano Completo.', {
+        action: { label: 'Conhecer o Completo', onClick: () => navigate('/premium') },
+      });
+      return;
+    }
     if (!textToEnhance.trim()) {
       toast.error('Digite algum texto antes de pedir a melhoria ao Mike.');
       return;
@@ -392,6 +421,11 @@ export default function CurriculumPage() {
   // Baixar arquivo PDF real diretamente (sem distorção ou compressão no mobile)
   const handleDownloadPDF = async (targetCurriculum?: CurriculumData) => {
     const currentData = targetCurriculum || previewModalCurriculum || data;
+    // Gratuito exporta o seu 1 currículo salvo; um segundo (não salvo) exige o Completo.
+    if (atCurriculumLimit && !isAlreadySaved(currentData)) {
+      showCurriculumPaywall();
+      return;
+    }
     const elementId = previewModalCurriculum ? 'curriculum-preview-modal-element' : 'curriculum-content';
     const sourceElement = document.getElementById(elementId) || document.getElementById('curriculum-content');
 

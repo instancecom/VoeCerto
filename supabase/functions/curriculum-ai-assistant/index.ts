@@ -21,8 +21,13 @@ serve(async (req) => {
       });
     }
 
+    let authenticatedUserId: string | null = null;
+    let userClient: ReturnType<typeof createClient> | null = null;
     if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false },
+        global: { headers: { Authorization: authHeader } },
+      });
       const token = authHeader.replace("Bearer ", "");
       const { data: userData } = await supabase.auth.getUser(token);
       if (!userData?.user) {
@@ -30,6 +35,8 @@ serve(async (req) => {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+      authenticatedUserId = userData.user.id;
+      userClient = supabase;
     }
 
     const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
@@ -37,6 +44,29 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const { action, answers, textToEnhance, sectionName, messages, chatHistory, userName, userEmail } = body;
+
+    // Regra de plano: gratuito gera 1 currículo; Completo é ilimitado e
+    // é o único com revisões de texto por IA (enhance_section).
+    if (userClient && authenticatedUserId) {
+      const [{ data: profile }, { data: adminRole }, { count: curriculumCount }] = await Promise.all([
+        userClient.from("profiles").select("plan_type, plan_expires_at").eq("user_id", authenticatedUserId).maybeSingle(),
+        userClient.from("user_roles").select("role").eq("user_id", authenticatedUserId).eq("role", "admin").maybeSingle(),
+        userClient.from("curriculum_data").select("id", { count: "exact", head: true }).eq("user_id", authenticatedUserId),
+      ]);
+      const planActive = profile?.plan_type === "completo" &&
+        (!profile?.plan_expires_at || new Date(profile.plan_expires_at) >= new Date());
+      const isCompleto = planActive || !!adminRole;
+      if (!isCompleto && action === "enhance_section") {
+        return new Response(JSON.stringify({ error: "Revisões com IA são exclusivas do plano Completo." }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (!isCompleto && (curriculumCount ?? 0) >= 1 && action !== "enhance_section") {
+        return new Response(JSON.stringify({ error: "Seu plano gratuito inclui 1 currículo. Assine o Completo para criar currículos ilimitados." }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     // Ação A: Melhorar um trecho específico (seção do currículo)
     if (action === "enhance_section") {
