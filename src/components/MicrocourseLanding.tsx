@@ -56,7 +56,7 @@ export function MicrocourseLanding({ course, modules, getLessons }: MicrocourseL
               >
                 <div className="flex gap-2">
                   <Badge variant="secondary" className="bg-primary/10 text-primary border-none">
-                    Microcurso
+                    Microcurso · Em breve
                   </Badge>
                   <Badge variant="outline" className="text-muted-foreground border-border">
                     {course.category}
@@ -68,7 +68,10 @@ export function MicrocourseLanding({ course, modules, getLessons }: MicrocourseL
                 </h1>
                 
                 <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
-                  {course.description || "Aprenda de forma rápida e eficiente os principais conceitos exigidos na banca ANAC com este microcurso estruturado."}
+                  {course.description || "Microcurso em produção, pensado para os principais conceitos cobrados no formato da prova da ANAC."}
+                </p>
+                <p className="text-sm font-semibold text-accent">
+                  Em breve: este microcurso ainda está em produção e não está disponível para assistir agora.
                 </p>
 
                 <div className="flex flex-wrap gap-6 pt-2">
@@ -76,19 +79,19 @@ export function MicrocourseLanding({ course, modules, getLessons }: MicrocourseL
                     <div className="w-8 h-8 rounded-[5px] bg-white flex items-center justify-center shadow-sm">
                       <Layers className="w-4 h-4 text-accent" />
                     </div>
-                    <span><strong>{modules.length}</strong> Módulos</span>
+                    <span><strong>{modules.length}</strong> Módulos previstos</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-foreground/80">
                     <div className="w-8 h-8 rounded-[5px] bg-white flex items-center justify-center shadow-sm">
                       <Play className="w-4 h-4 text-accent" />
                     </div>
-                    <span><strong>{totalLessons}</strong> Aulas de vídeo</span>
+                    <span><strong>{totalLessons}</strong> Aulas previstas</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-foreground/80">
                     <div className="w-8 h-8 rounded-[5px] bg-white flex items-center justify-center shadow-sm">
                       <Clock className="w-4 h-4 text-accent" />
                     </div>
-                    <span><strong>{course.duration_minutes}min</strong> de Conteúdo</span>
+                    <span><strong>{course.duration_minutes}min</strong> de conteúdo previsto</span>
                   </div>
                 </div>
               </motion.div>
@@ -100,7 +103,7 @@ export function MicrocourseLanding({ course, modules, getLessons }: MicrocourseL
                 transition={{ delay: 0.2 }}
                 className="space-y-4 pt-10"
               >
-                <h2 className="text-xl font-bold text-foreground">Conteúdo Programático</h2>
+                <h2 className="text-xl font-bold text-foreground">Conteúdo previsto (em produção)</h2>
                 
                 <div className="grid gap-3">
                   {modules.map((mod, i) => {
@@ -143,26 +146,26 @@ export function MicrocourseLanding({ course, modules, getLessons }: MicrocourseL
                 <div className="p-8 space-y-6">
                   <div className="space-y-2">
                     <div className="inline-flex items-center gap-2 px-3 py-1 bg-accent/10 rounded-[5px] text-accent text-xs font-bold uppercase tracking-wider">
-                      Oferta Exclusiva
+                      Em breve
                     </div>
-                    <h3 className="text-2xl font-bold text-foreground">Tenha Acesso Total</h3>
+                    <h3 className="text-2xl font-bold text-foreground">Microcursos em produção</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      Assine agora e desbloqueie todos os nossos microcursos, simulados ilimitados e suporte da nossa IA exclusiva.
+                      Os microcursos ainda serão produzidos e não estão liberados no momento — assinar o Completo não desbloqueia este curso agora. Enquanto isso, você já pode treinar nos simulados.
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 text-sm text-foreground/70">
                       <CheckCircle2 className="w-5 h-5 text-success" />
-                      Certificado de Conclusão Voe Certo
+                      Modo Banca ilimitado no Completo (1/dia no Gratuito)
                     </div>
                     <div className="flex items-center gap-3 text-sm text-foreground/70">
                       <CheckCircle2 className="w-5 h-5 text-success" />
-                      Material de apoio em PDF
+                      Mike IA no simulado no Completo (até 10 msgs/questão e 80/dia)
                     </div>
                     <div className="flex items-center gap-3 text-sm text-foreground/70">
                       <CheckCircle2 className="w-5 h-5 text-success" />
-                      Perguntas à IA por questão
+                      Selo único de honra ao mérito por ter passado na ANAC, compartilhável e verificável no LinkedIn (plano pago)
                     </div>
                   </div>
 
@@ -172,11 +175,11 @@ export function MicrocourseLanding({ course, modules, getLessons }: MicrocourseL
                       onClick={() => navigate('/premium')}
                       className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg h-14 rounded-[5px] shadow-lg shadow-accent/20 group"
                     >
-                      Assinar Plano Completo
+                      Conhecer o plano Completo
                       <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
                     <p className="text-[11px] text-center text-muted-foreground">
-                      Pagamento seguro • Cancele quando quiser
+                      Pagamento seguro • Cancele quando quiser • Microcursos ainda em produção
                     </p>
                   </div>
                 </div>
@@ -186,8 +189,8 @@ export function MicrocourseLanding({ course, modules, getLessons }: MicrocourseL
                     🛡️
                   </div>
                   <div className="text-left">
-                    <p className="text-xs font-bold text-foreground">7 Dias de Garantia</p>
-                    <p className="text-[10px] text-muted-foreground">Satisfação completa ou seu dinheiro de volta</p>
+                    <p className="text-xs font-bold text-foreground">Sem promessa vazia</p>
+                    <p className="text-[10px] text-muted-foreground">Microcursos só serão anunciados quando estiverem prontos</p>
                   </div>
                 </div>
               </div>

@@ -181,7 +181,7 @@ export const HeroSection = () => {
                   <Play className="w-14 h-14 text-sky-400 mb-3 opacity-90" />
                   <p className="text-base font-semibold">Vídeo de Apresentação da Plataforma</p>
                   <p className="text-xs text-slate-400 mt-1 max-w-sm">
-                    Simulados oficiais da ANAC, o Mike corrigindo cada questão, guias de carreira e selo pro LinkedIn. Em menos de 2 minutos.
+                    Simulados no formato da prova da ANAC, o Mike IA no plano Completo, guias de carreira e selo de honra ao mérito pro LinkedIn.
                   </p>
                 </div>
 

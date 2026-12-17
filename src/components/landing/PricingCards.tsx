@@ -119,7 +119,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
           </h2>
 
           <p className="text-xs sm:text-base md:text-lg text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-lg sm:max-w-2xl mx-auto">
-            Tenha acesso a todos os conteúdos, guias e ferramentas que vão te ajudar a conquistar seu sonho de voar.
+            Compare o que cada plano libera de verdade — inclusive os limites. Sem período de teste: o Gratuito é pra começar, o Completo é pra acelerar.
           </p>
         </motion.div>
 
@@ -255,7 +255,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
                 Acesso imediato
               </span>
               <span className="text-[8px] text-slate-400 leading-tight">
-                Libera na hora, sem espera.
+                Após a confirmação do pagamento.
               </span>
             </div>
 

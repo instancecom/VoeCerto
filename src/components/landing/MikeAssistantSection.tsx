@@ -45,7 +45,7 @@ export function MikeAssistantSection() {
             <div className="relative w-[300px] lg:w-[350px] max-w-full">
               <img
                 src="/images/avatars/Mike_character.png"
-                alt="Mike - Copiloto e Assistente IA da Voe Certo"
+                alt="Mike IA - copiloto de estudos do Voe Certo"
                 className="w-full h-auto object-contain drop-shadow-md select-none pointer-events-none"
                 loading="lazy"
               />
@@ -72,7 +72,7 @@ export function MikeAssistantSection() {
 
             {/* Subtítulo */}
             <p className="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-8 max-w-lg">
-              Seu copiloto de estudos: explica cada questão, aponta seus erros recorrentes e monta seu currículo — tudo com IA, 24 horas por dia.
+              Seu copiloto de estudos: no plano Completo, o Mike IA explica as questões do simulado (até 10 msgs/questão e 80/dia) e aponta seus erros recorrentes. No Gratuito, você monta 1 currículo modelo ATS; no Completo, currículos ilimitados com revisões com IA.
             </p>
 
             {/* Botão Conhecer Mike com strictly rounded-[5px] */}
@@ -122,7 +122,7 @@ export function MikeAssistantSection() {
             <div className="w-[240px] max-w-full mx-auto">
               <img
                 src="/images/avatars/Mike_character.png"
-                alt="Mike - Assistente IA"
+                alt="Mike IA"
                 className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-md"
                 loading="lazy"
               />
@@ -147,7 +147,7 @@ export function MikeAssistantSection() {
 
             {/* Subtítulo */}
             <p className="text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-6 max-w-xs mx-auto">
-              Seu copiloto de estudos: explica cada questão, aponta seus erros recorrentes e monta seu currículo — tudo com IA, 24 horas por dia.
+              Seu copiloto de estudos: no plano Completo, o Mike IA explica as questões do simulado (até 10 msgs/questão e 80/dia) e aponta seus erros recorrentes. No Gratuito, você monta 1 currículo modelo ATS; no Completo, currículos ilimitados com revisões com IA.
             </p>
 
             {/* Botão Conhecer Mike */}

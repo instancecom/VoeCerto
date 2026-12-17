@@ -12,7 +12,7 @@ const TICKER_ITEMS: TickerItem[] = [
     icon: BookOpen,
   },
   {
-    label: 'Correção com IA',
+    label: 'Mike IA no Completo',
     icon: Cpu,
   },
   {
@@ -20,7 +20,7 @@ const TICKER_ITEMS: TickerItem[] = [
     icon: TrendingUp,
   },
   {
-    label: 'Simulados oficiais',
+    label: 'Simulados no formato da prova da ANAC',
     icon: ClipboardCheck,
   },
 ];

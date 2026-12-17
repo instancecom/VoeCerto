@@ -16,24 +16,45 @@ import { toast } from 'sonner';
 
 const PLANS = [
   {
+    id: 'free',
+    name: 'Gratuito',
+    price: 0,
+    priceLabel: 'R$ 0,00',
+    priceId: 'free',
+    icon: Plane,
+    description: 'Comece de graça, com funções limitadas e sem cartão de crédito',
+    popular: false,
+    features: [
+      'Modo Livre sem Mike IA',
+      'Modo Banca: 1 simulado por dia (tolerância só saindo em até 2 minutos e com menos de 3 questões respondidas)',
+      'Progresso resumido (média geral e total de questões)',
+      'Insígnias até Bronze',
+      'Guias de carreira da aviação',
+      '1 currículo modelo ATS com IA',
+    ],
+    color: 'bg-card border-border',
+    buttonVariant: 'outline' as const,
+  },
+  {
     id: 'completo',
     name: 'Completo',
     price: 29.90,
     priceLabel: 'R$ 29,90',
     priceId: 'completo',
     icon: Crown,
-    description: 'Acesso total a todas as ferramentas para sua aprovação',
+    description: 'Muito mais recursos pra estudar com foco — com os limites de cada ferramenta citados aqui',
     popular: true,
     features: [
-      'Modo Livre com IA',
-      'Modo Banca ilimitado',
-      'Modo Bloco liberado',
-      'Chat IA com Mike (10 msgs/questão, até 80/dia)',
-      'Diagnóstico de Desempenho com Mike',
+      'Modo Livre com Mike IA',
+      'Modo Banca ilimitado, no formato da prova da ANAC',
+      'Modo Bloco',
+      'Mike IA no simulado (até 10 msgs/questão e 80/dia)',
+      'Diagnóstico de Desempenho com Mike (após 3 simulados concluídos e 7 dias de cadastro)',
       'Progresso completo e histórico',
-      'Conquistas até o nível Platina',
-      'Selo "Aprovado ANAC" (LinkedIn)',
-      'Currículos com IA ilimitados, modelos premium e revisões com IA',
+      'Insígnias em todas as raridades, até Platina',
+      'Selo único de honra ao mérito por ter passado na ANAC, compartilhável e verificável no LinkedIn',
+      'Currículos modelo ATS ilimitados + revisões com IA',
+      'Guias de carreira da aviação',
     ],
     color: 'bg-card border-primary',
     buttonVariant: 'default' as const,
@@ -101,7 +122,7 @@ export default function PremiumPage() {
     if (searchParams.get('autoCheckout') !== 'true') return;
 
     const planParam = searchParams.get('plan') || 'completo';
-    const targetPlan = PLANS.find((p) => p.id === planParam) || PLANS[0];
+    const targetPlan = PLANS.find((p) => p.id === planParam) || PLANS.find((p) => p.id === 'completo')!;
 
     const runAutoCheckout = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -182,6 +203,10 @@ export default function PremiumPage() {
   };
 
   const handleCheckout = async (priceId: string, planId: string) => {
+    if (planId === 'free') {
+      navigate('/auth?mode=signup');
+      return;
+    }
     if (!user) {
       navigate(`/auth?mode=signup&redirect=${encodeURIComponent(CHECKOUT_REDIRECT_PATH)}`);
       return;
@@ -230,8 +255,8 @@ export default function PremiumPage() {
 
             <h1 className="text-4xl md:text-6xl font-black text-foreground mb-6 tracking-tight">Decole sua Aprovação</h1>
             <p className="text-muted-foreground max-w-2xl mx-auto text-lg font-medium leading-relaxed">
-              Planos desenvolvidos com base nos padrões reais da banca ANAC.
-              Aceitamos Cartão de Crédito e PIX. Cancele quando quiser.
+              Compare o Gratuito e o Completo, com questões baseadas nos padrões reais da ANAC.
+              No Completo, aceitamos Cartão de Crédito e PIX. Cancele quando quiser.
             </p>
           </motion.div>
 
@@ -264,11 +289,11 @@ export default function PremiumPage() {
 
 
           {/* Plans Grid */}
-          <div className="max-w-md mx-auto">
+          <div className="max-w-4xl mx-auto grid gap-6 md:grid-cols-2 items-stretch">
             {PLANS.map((plan, index) => {
               const Icon = plan.icon;
-              const isCurrent = currentPlan === plan.id;
-              const discountedPrice = getDiscountedPrice(plan.price);
+              const isCurrent = !!user && currentPlan === plan.id;
+              const discountedPrice = plan.price > 0 ? getDiscountedPrice(plan.price) : null;
               return (
                 <motion.div
                   key={plan.id}
@@ -284,7 +309,7 @@ export default function PremiumPage() {
                   }`}>
                     {plan.popular && (
                       <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-4 py-1.5 uppercase tracking-widest rounded-bl-[5px]">
-                        Mais Escolhido
+                        ★ Mais Escolhido
                       </div>
                     )}
                     <CardHeader className="text-center pb-6 pt-10">
@@ -335,8 +360,10 @@ export default function PremiumPage() {
                         >
                           {loading === plan.id
                             ? <Loader2 className="w-4 h-4 animate-spin" />
-                            : <CreditCard className="w-4 h-4" />}
-                          {user ? 'Assinar Agora' : 'Criar Conta para Assinar'}
+                            : plan.id === 'free'
+                              ? <Plane className="w-4 h-4" />
+                              : <CreditCard className="w-4 h-4" />}
+                          {plan.id === 'free' ? 'Começar grátis' : user ? 'Assinar Agora' : 'Criar Conta para Assinar'}
                         </Button>
                       )}
                     </CardContent>
@@ -351,9 +378,9 @@ export default function PremiumPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 { q: 'Posso cancelar quando quiser?', a: 'Sim! O cancelamento pode ser feito a qualquer momento diretamente no seu perfil na plataforma. Sem multas e sem burocracia.' },
-                { q: 'Quais formas de pagamento são aceitas?', a: 'Aceitamos Cartão de Crédito e PIX. Ambos com aprovação rápida e acesso imediato à plataforma.' },
-                { q: 'Meu acesso é imediato após o pagamento?', a: 'Sim! Assim que o pagamento é confirmado, seu acesso é liberado automaticamente. PIX é instantâneo.' },
-                { q: 'As questões são atualizadas?', a: 'Nossa equipe revisa o banco de questões constantemente com base nos exames reais da ANAC.' },
+                { q: 'Quais formas de pagamento são aceitas?', a: 'Aceitamos Cartão de Crédito e PIX, com acesso ao plano Completo após a confirmação do pagamento.' },
+                { q: 'Meu acesso é imediato após o pagamento?', a: 'Assim que o pagamento é confirmado, o acesso ao plano Completo é liberado automaticamente. PIX é instantâneo.' },
+                { q: 'As questões são atualizadas?', a: 'Nossa equipe revisa o banco de questões constantemente, com questões baseadas nos padrões reais da ANAC.' },
               ].map((faq, i) => (
                 <Card key={i} className="rounded-[5px] bg-muted/20 border-border/50 shadow-none">
                   <CardContent className="py-5">

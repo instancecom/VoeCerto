@@ -25,7 +25,7 @@ export function DashboardPreviewSection() {
           <div className="inline-block max-w-xl mx-auto">
             <p className="text-xs sm:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
               Um painel que mostra, sem enrolação, <br className="hidden sm:inline" />
-              onde você manda bem e onde ainda vai cair na prova.
+              onde você manda bem e onde ainda vai cair na prova. Progresso resumido no Gratuito; completo e com histórico no Completo.
             </p>
           </div>
         </motion.div>

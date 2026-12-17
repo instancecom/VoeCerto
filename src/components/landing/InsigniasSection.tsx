@@ -43,16 +43,16 @@ const INSIGNIAS: InsigniaItem[] = [
     name: 'PLATINA',
     image: '/images/landing/insignia-platina.png',
     pillColor: 'bg-[#0080ff] text-white',
-    descriptionWeb: 'Aprovado. Reconhecimento oficial pelo seu desempenho.',
-    descriptionMobile: 'Aprovado com reconhecimento oficial.',
+    descriptionWeb: 'Nível máximo das insígnias de desempenho.',
+    descriptionMobile: 'Nível máximo de desempenho.',
   },
   {
     id: 'selo-linkedin',
     name: 'SELO LINKEDIN',
     image: '/images/landing/insignia_linkedin.png',
     pillColor: 'bg-[#0A66C2] text-white',
-    descriptionWeb: 'Selo digital verificável da sua aprovação para publicar no LinkedIn.',
-    descriptionMobile: 'Selo oficial verificável para o LinkedIn.',
+    descriptionWeb: 'Selo único de honra ao mérito por ter passado na ANAC, compartilhável e verificável no LinkedIn (plano Completo).',
+    descriptionMobile: 'Selo de honra ao mérito verificável no LinkedIn (Completo).',
   },
 ];
 
@@ -79,7 +79,7 @@ export function InsigniasSection() {
             </h2>
 
             <p className="mt-5 text-base xl:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-              Bronze, Prata, Ouro, Platina — cada simulado te aproxima do próximo nível. E do seu objetivo de verdade: a aprovação.
+              Bronze, Prata, Ouro, Platina — cada simulado te aproxima do próximo nível. No Gratuito, até Bronze; as demais raridades e o Selo são do Completo.
             </p>
 
             <div className="mt-8">
@@ -156,7 +156,7 @@ export function InsigniasSection() {
               <span className="text-[#1D4ED8]">visível</span>.
             </h2>
             <p className="mt-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed max-w-xs mx-auto">
-              Cada simulado te aproxima do próximo nível. E da aprovação.
+              Cada simulado te aproxima do próximo nível. No Gratuito, até Bronze; as demais raridades e o Selo são do Completo.
             </p>
           </div>
 
