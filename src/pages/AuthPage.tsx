@@ -25,9 +25,21 @@ const getAuthErrorDetails = (error: unknown) => {
     return { message: '', status: undefined };
   }
 
+  // Supabase Auth errors can have the message nested under error.message or error.error_description
+  const rawMessage = 'message' in error && typeof (error as { message?: unknown }).message === 'string'
+    ? (error as { message: string }).message
+    : '';
+
+  // Some Supabase errors expose the message under error_description or error.error_description
+  const errorDescription = 'error_description' in error && typeof (error as { error_description?: unknown }).error_description === 'string'
+    ? (error as { error_description: string }).error_description
+    : '';
+
   return {
-    message: 'message' in error && typeof error.message === 'string' ? error.message : '',
-    status: 'status' in error && typeof error.status === 'number' ? error.status : undefined,
+    message: rawMessage || errorDescription,
+    status: 'status' in error && typeof (error as { status?: unknown }).status === 'number'
+      ? (error as { status: number }).status
+      : undefined,
   };
 };
 
@@ -202,6 +214,7 @@ export default function AuthPage() {
       }
     } catch (error: unknown) {
       console.error('Auth error:', error);
+      console.error('Auth error raw:', JSON.stringify(error, null, 2));
       const { message, status } = getAuthErrorDetails(error);
       let errorMessage = 'Ocorreu um erro. Tente novamente.';
 
