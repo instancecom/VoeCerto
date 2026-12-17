@@ -309,7 +309,7 @@ export default function ProfessionExamPage() {
             <PlanGate
               requiredPlan="completo"
               feature="Modo Bloco"
-              message="Este recurso é exclusivo do plano Completo. Estude com questões oficiais e tenha acesso à IA explicativa."
+              message="Este recurso é exclusivo do plano Completo. Treine por bloco com questões baseadas nos padrões reais da ANAC e explicações detalhadas do Mike IA."
             >
               <div />
             </PlanGate>

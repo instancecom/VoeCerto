@@ -175,7 +175,7 @@ export default function CurriculumPage() {
   const savedCount = savedCurriculums.length;
   const atCurriculumLimit = isFreePlan && savedCount >= curriculumSaveLimit;
   const showCurriculumPaywall = () => {
-    toast.error('Seu plano gratuito inclui 1 currículo. Assine o Completo para criar currículos ilimitados, usar modelos premium e revisões com IA.', {
+    toast.error('Seu plano gratuito inclui 1 currículo. Assine o Completo para criar currículos ilimitados, currículos modelo ATS ilimitados e revisões com IA.', {
       action: { label: 'Conhecer o Completo', onClick: () => navigate('/premium') },
     });
   };
@@ -672,7 +672,7 @@ export default function CurriculumPage() {
 
     return (
       <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen overflow-hidden overscroll-none bg-[#F4F7FB] text-foreground">
-        <aside className="hidden h-full w-44 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-3 md:flex">
+        <aside className="hidden h-full w-52 shrink-0 flex-col justify-between border-r border-slate-200 bg-white p-3 md:flex">
           <div className="space-y-2">
             <div>
               <Button
@@ -691,7 +691,7 @@ export default function CurriculumPage() {
               variant="outline"
               size="sm"
               onClick={handleStartNewCurriculum}
-              className="h-10 w-full justify-start gap-2 border-slate-200 bg-blue-50/60 px-2 text-[10px] font-semibold text-[#163E7E] shadow-none hover:bg-blue-50"
+              className="h-auto min-h-10 w-full justify-start gap-2 whitespace-normal border-slate-200 bg-blue-50/60 px-2 py-2 text-[10px] font-semibold text-[#163E7E] shadow-none hover:bg-blue-50"
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
               <span className="min-w-0 flex-1 break-words text-left leading-tight">Novo currículo com Mike IA</span>
@@ -1041,7 +1041,7 @@ export default function CurriculumPage() {
                           <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> Dica de Ouro do Mike
                         </p>
                         <p>
-                          Destaque palavras-chave como <strong>Segurança Operacional</strong>, <strong>Banca ANAC</strong>, <strong>Atendimento Humanizado</strong> e <strong>Gestão de Recursos de Tripulação (CRM)</strong>.
+                          Destaque palavras-chave como <strong>Segurança Operacional</strong>, <strong>Certificação ANAC</strong>, <strong>Atendimento Humanizado</strong> e <strong>Gestão de Recursos de Tripulação (CRM)</strong>.
                         </p>
                       </div>
                     </CardContent>

@@ -169,7 +169,13 @@ export function CurriculumChatAssistant({
         setMessages((prev) => [...prev, aiResponse]);
 
         if (data.stage && data.stage !== currentStage) {
-          setCompletedStages((prev) => (prev.includes(currentStage) ? prev : [...prev, currentStage]));
+          // Marca todas as etapas anteriores à nova como concluídas, mesmo
+          // quando a IA pula mais de uma etapa de uma vez (ex.: Experiência).
+          const nextIndex = STAGES.findIndex((s) => s.id === data.stage);
+          if (nextIndex > 0) {
+            const doneIds = STAGES.slice(0, nextIndex).map((s) => s.id);
+            setCompletedStages((prev) => Array.from(new Set([...prev, ...doneIds])));
+          }
           setCurrentStage(data.stage);
         }
 

@@ -238,7 +238,7 @@ function LessonForm({ lesson, onSave, onCancel, youtubeConnected }: {
           </div>
           <label className="flex items-center gap-2 text-sm cursor-pointer pb-2">
             <input type="checkbox" checked={isPremium} onChange={e => setIsPremium(e.target.checked)} className="rounded" />
-            Premium
+            Plano Completo
           </label>
         </div>
       </div>
@@ -500,7 +500,7 @@ export function MicrocoursesManager() {
                                       <div className="flex items-center gap-2 py-1">
                                         <Play className="w-3 h-3 text-primary shrink-0" />
                                         <span className="text-sm flex-1">{lesson.title}</span>
-                                        {lesson.is_premium && <Badge className="text-xs bg-accent/20 text-accent border-0">Premium</Badge>}
+                                        {lesson.is_premium && <Badge className="text-xs bg-accent/20 text-accent border-0">Completo</Badge>}
                                         {lesson.material_url && <FileText className="w-3 h-3 text-success" />}
                                         {lesson.youtube_video_id && <Youtube className="w-3 h-3 text-destructive" />}
                                         <Button variant="ghost" size="sm" onClick={() => setEditingLesson(lesson)} className="h-6 w-6 p-0"><Pencil className="w-3 h-3" /></Button>

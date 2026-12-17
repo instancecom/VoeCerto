@@ -114,7 +114,7 @@ export default function VerificationPage() {
                 Certificação de Preparação Técnica
               </h1>
               <p className="text-muted-foreground max-w-xl font-medium">
-                Esta página confirma que o profissional utilizou a plataforma Voe Certo como suporte estratégico de estudo, atingindo a proficiência necessária para aprovação nos exames oficiais da ANAC.
+                Esta página confirma que o profissional utilizou a plataforma Voe Certo como suporte estratégico de estudo, atingindo a preparação para a prova de certificação da ANAC.
               </p>
             </div>
 

@@ -575,17 +575,17 @@ export default function AuthPage() {
           </h2>
           <p className="text-primary-foreground/70 text-lg font-medium leading-relaxed mb-12">
             Nossos algoritmos analisam sua performance em tempo real,
-            garantindo que você estude o que realmente importa para a banca ANAC.
+            garantindo que você estude o que realmente importa para a prova da ANAC.
           </p>
 
           <div className="grid grid-cols-3 gap-6">
             <div className="p-6 rounded-[5px] bg-white/5 border border-white/10 backdrop-blur-sm">
-              <div className="text-3xl font-black text-accent mb-1">500+</div>
+              <div className="text-3xl font-black text-accent mb-1">3.292</div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground/40">Questões</div>
             </div>
             <div className="p-6 rounded-[5px] bg-white/5 border border-white/10 backdrop-blur-sm">
-              <div className="text-3xl font-black text-accent mb-1">95%</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground/40">Aprovação</div>
+              <div className="text-3xl font-black text-accent mb-1">3</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground/40">Profissões</div>
             </div>
             <div className="p-6 rounded-[5px] bg-white/5 border border-white/10 backdrop-blur-sm">
               <div className="text-3xl font-black text-accent mb-1">24/7</div>

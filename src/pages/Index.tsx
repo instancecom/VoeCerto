@@ -60,6 +60,7 @@ const PLANS = [
     ],
     highlight: true,
     popular: true,
+    priceNote: '+ taxa de serviço no checkout (total R$ 30,89)',
     checkoutLink: '/premium?plan=completo',
     ctaLabel: 'Assinar agora',
   },

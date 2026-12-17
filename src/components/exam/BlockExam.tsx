@@ -335,7 +335,7 @@ export function BlockExam({ questions, blockName, questionLimit, onFinish, onExi
                           <span>Explicação Detalhada</span>
                         </div>
                         <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm md:text-base pt-1">
-                          {currentQuestion.explanation || 'Questão oficial validada por nossos especialistas da aviação.'}
+                          {currentQuestion.explanation || 'Questão baseada nos padrões reais da ANAC, revisada por nossos especialistas da aviação.'}
                         </p>
                       </div>
 
