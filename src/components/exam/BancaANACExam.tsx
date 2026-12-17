@@ -40,7 +40,7 @@ interface BancaANACExamProps {
   // Retomada da mesma tentativa (cota diária do plano gratuito)
   initialState?: BancaExamSavedState | null;
   onStateChange?: (state: BancaExamSavedState) => void;
-  // Tolerância da cota: passou de 2 min ou 3 questões, consome
+  // Tolerância da cota: só não consome saindo em até 2 min e com menos de 3 questões; passou de qualquer um dos dois, consome
   quotaAlreadyConsumed?: boolean;
   onToleranceExceeded?: () => void;
   onExitWithinTolerance?: () => void;
@@ -92,7 +92,7 @@ export function BancaANACExam({ questions, onFinish, onExit, initialState, onSta
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [totalTimeSpent, setTotalTimeSpent] = useState(initialState?.totalTimeSpent ?? 0);
 
-  // Cota diária (gratuito): tolerância de 2 minutos ou 3 questões.
+  // Cota diária (gratuito): tolerância só saindo em até 2 minutos e com menos de 3 questões.
   const startedAtRef = useRef(Date.now());
   const consumedRef = useRef(!!quotaAlreadyConsumed);
   const answeredTotal = Object.keys(answers).length;
@@ -625,7 +625,7 @@ function BancaExamInner({
             <DialogTitle className="text-xl font-black text-center text-foreground">Sair do Simulado?</DialogTitle>
             <DialogDescription className="text-center text-sm pt-1">
               {exitWithinTolerance
-                ? 'Você ainda está dentro da tolerância (2 minutos ou 3 questões): sair agora não consome seu Modo Banca de hoje.'
+                ? 'Você ainda está dentro da tolerância (até 2 minutos e menos de 3 questões respondidas): sair agora não consome seu Modo Banca de hoje.'
                 : 'Seu progresso fica salvo para continuar esta mesma tentativa hoje. Não será possível começar outro Modo Banca hoje no plano gratuito.'}
             </DialogDescription>
           </DialogHeader>

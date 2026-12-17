@@ -1668,6 +1668,24 @@ export default function CurriculumPage() {
                   </div>
                 </section>
 
+                {isFreePlan && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                    <p className="leading-relaxed">
+                      {atCurriculumLimit
+                        ? 'Você já usou o currículo incluído no seu plano Gratuito. No Completo, currículos ilimitados.'
+                        : 'Seu plano Gratuito inclui 1 currículo com IA. No Completo, currículos ilimitados.'}{' '}
+                      <button
+                        type="button"
+                        onClick={() => navigate('/premium')}
+                        className="font-bold underline underline-offset-2 hover:opacity-80"
+                      >
+                        Conhecer o Completo
+                      </button>
+                    </p>
+                  </div>
+                )}
+
                 {savedCurriculums.length > 0 && (
                   <div className="flex items-center gap-3">
                     <div className="relative w-full sm:max-w-sm">

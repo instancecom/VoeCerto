@@ -333,8 +333,8 @@ export default function ProfessionExamPage() {
                 <h2 className="text-2xl font-bold text-foreground mb-3">Modo Banca de hoje</h2>
                 <p className="text-foreground font-semibold mb-3">Você tem 1 Modo Banca hoje. Ao começar, ele é consumido.</p>
                 <p className="text-muted-foreground text-sm mb-6">
-                  Tolerância: se sair nos primeiros 2 minutos ou antes de responder 3 questões, não consome.
-                  Depois disso, mesmo fechando no meio, o progresso fica salvo para continuar esta mesma tentativa hoje.
+                  Tolerância só no comecinho: se sair em até 2 minutos e com menos de 3 questões respondidas, não consome.
+                  Passou de 2 minutos ou respondeu 3 questões, a tentativa do dia fica consumida e o progresso fica salvo para continuar esta mesma tentativa hoje.
                 </p>
                 <div className="flex flex-col gap-2">
                   <Button onClick={handleStartBanca} disabled={bancaStarting}>

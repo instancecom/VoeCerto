@@ -1,8 +1,9 @@
 import { supabase } from '@/integrations/supabase/client';
 
 // Cota diária do Modo Banca no plano gratuito: 1 tentativa por dia.
-// Consome ao começar, com tolerância de 2 minutos ou 3 questões:
-// saiu antes disso, não consome; passou da tolerância, consumiu mesmo
+// Consome ao começar, com tolerância só no comecinho: sair em até
+// 2 minutos E com menos de 3 questões respondidas não consome;
+// passou de 2 minutos OU respondeu 3 questões, consumiu mesmo
 // fechando no meio, e o progresso fica salvo para continuar a mesma
 // tentativa no dia, sem poder começar outra.
 
