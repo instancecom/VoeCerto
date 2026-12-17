@@ -1,8 +1,18 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePlan } from "@/hooks/usePlan";
 
 export type BadgeRarity = 'bronze' | 'silver' | 'gold' | 'platinum';
+
+// Ordem das raridades para aplicar o teto por plano (Gratuito: até Bronze;
+// Completo: até Platina + Selo "Aprovado ANAC").
+const RARITY_ORDER: Record<BadgeRarity, number> = {
+  bronze: 0,
+  silver: 1,
+  gold: 2,
+  platinum: 3,
+};
 
 export interface Insignia {
   id: string;
@@ -150,6 +160,7 @@ interface BadgeStats {
 
 export const useCheckAndGrantBadges = () => {
   const { user } = useAuth();
+  const { maxAchievementTier, canAccessSealAnac } = usePlan();
   const { data: insignias } = useInsignias();
   const { data: userInsignias } = useUserInsignias();
   const grantInsignia = useGrantInsignia();
@@ -159,11 +170,17 @@ export const useCheckAndGrantBadges = () => {
 
     const earnedIds = new Set(userInsignias.map((ui) => ui.insignia_id));
     const newBadges: Insignia[] = [];
+    // Teto de raridade do plano atual (usePlan: 'bronze' no Gratuito, 'platina' no Completo/admin).
+    const maxRarityOrder = maxAchievementTier === 'platina' ? RARITY_ORDER.platinum : RARITY_ORDER.bronze;
 
     for (const insignia of insignias) {
-      // Pular já conquistadas ou inativas
+      // Pular já conquistadas ou inativas (insígnias já concedidas nunca são revogadas)
       if (earnedIds.has(insignia.id)) continue;
       if (!insignia.is_active) continue;
+
+      // Gate de plano na concessão: acima de Bronze e o Selo "Aprovado ANAC" são do Completo.
+      if ((RARITY_ORDER[insignia.rarity] ?? 0) > maxRarityOrder) continue;
+      if (insignia.condition_type === 'anac_approval' && !canAccessSealAnac) continue;
 
       let shouldGrant = false;
 

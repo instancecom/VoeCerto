@@ -48,7 +48,10 @@ export default function ProfessionExamPage() {
   const blocoId = searchParams.get('bloco_id');
   const nomeBloco = searchParams.get('nome_bloco') || 'Bloco Específico';
   const { user, isLoading: authLoading } = useAuth();
-  const { canAccessSimulados, currentPlan } = usePlan();
+  const { canAccessSimulados, canAccessModoBloco, currentPlan } = usePlan();
+  // Modo Bloco é benefício do Plano Completo (cards da home/premium): a URL direta
+  // ?modo=bloco&bloco_id=... recebe o mesmo paywall do clique na lista.
+  const isBlocoLocked = modo === 'bloco' && !canAccessModoBloco;
   const isFreeBanca = modo === 'banca_anac' && currentPlan === 'free';
   const [bancaAttempt, setBancaAttempt] = useState<BancaAttempt | null>(null);
   const [bancaGateChecked, setBancaGateChecked] = useState(false);
@@ -79,7 +82,7 @@ export default function ProfessionExamPage() {
         options: q.options as string[],
       })) as DbQuestion[];
     },
-    enabled: !!professionId,
+    enabled: !!professionId && !isBlocoLocked,
   });
 
   const { data: subcategory } = useQuery({
@@ -155,7 +158,7 @@ export default function ProfessionExamPage() {
 
       return null;
     },
-    enabled: !!professionId && !!user,
+    enabled: !!professionId && !!user && !isBlocoLocked,
   });
 
   // Cota diária do Modo Banca no gratuito: confere a tentativa de hoje.
@@ -288,6 +291,26 @@ export default function ProfessionExamPage() {
         <main className="pt-24 pb-12">
           <div className="container mx-auto px-4 max-w-lg">
             <PlanGate requiredPlan="completo" feature="Simulados">
+              <div />
+            </PlanGate>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (isBlocoLocked) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="pt-24 pb-12">
+          <div className="container mx-auto px-4 max-w-lg">
+            <PlanGate
+              requiredPlan="completo"
+              feature="Modo Bloco"
+              message="Este recurso é exclusivo do plano Completo. Estude com questões oficiais e tenha acesso à IA explicativa."
+            >
               <div />
             </PlanGate>
           </div>

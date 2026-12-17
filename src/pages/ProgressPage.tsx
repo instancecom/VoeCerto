@@ -38,7 +38,7 @@ function formatDateSafe(val: any, fmt: string, fallback = '--'): string {
 
 export default function ProgressPage() {
   const { user, profile, isLoading: authLoading } = useAuth();
-  const { canAccessProgress, planLabel } = usePlan();
+  const { canAccessProgress, canAccessFullProgress, planLabel } = usePlan();
   const { data: examResults, isLoading: resultsLoading } = useUserResults();
   const { data: exams, isLoading: examsLoading } = useExams();
   const { data: subcategories } = useSubcategories();
@@ -375,6 +375,37 @@ export default function ProgressPage() {
                   </div>
                 </div>
 
+                {/* Plano Gratuito: progresso resumido (média geral e total de questões).
+                    Progresso completo/histórico é benefício do Plano Completo. */}
+                {!canAccessFullProgress && (
+                  <>
+                    <section aria-label="Progresso resumido" className="mt-3 grid grid-cols-3 gap-3">
+                      <div className="rounded-xl border border-border bg-card px-3 py-3 text-center shadow-sm">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Média geral</span>
+                        <p className="mt-1 text-xl font-black text-primary">{stats.averageScore}%</p>
+                      </div>
+                      <div className="rounded-xl border border-border bg-card px-3 py-3 text-center shadow-sm">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Simulados</span>
+                        <p className="mt-1 text-xl font-black">{stats.totalExams}</p>
+                      </div>
+                      <div className="rounded-xl border border-border bg-card px-3 py-3 text-center shadow-sm">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Questões</span>
+                        <p className="mt-1 text-xl font-black">{stats.totalQuestions}</p>
+                      </div>
+                    </section>
+                    <div className="mt-3">
+                      <PlanGate
+                        requiredPlan="completo"
+                        feature="Progresso completo e histórico"
+                        message="Curva de desempenho, pontos de atenção, melhores matérias, prontidão da banca, histórico de simulados e o Diagnóstico de Desempenho com Mike são benefícios do Plano Completo. No Gratuito você acompanha o progresso resumido acima."
+                      >
+                        <div />
+                      </PlanGate>
+                    </div>
+                  </>
+                )}
+
+                {canAccessFullProgress && (
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
                   <div className="contents lg:col-span-7 lg:col-start-1 lg:flex lg:flex-col lg:gap-3">
                     <section className="order-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:order-none">
@@ -623,6 +654,7 @@ export default function ProgressPage() {
                     </div>
                   </div>
                 </div>
+                )}
               </>
             )}
           </ErrorBoundary>

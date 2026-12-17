@@ -73,7 +73,7 @@ serve(async (req) => {
     // No cache hit — fetch profile and check if user is admin (bypass limits)
     const { data: profile } = await supabase
       .from("profiles")
-      .select("plan_type, is_premium, ai_questions_count")
+      .select("plan_type, plan_expires_at, is_premium, ai_questions_count")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -85,7 +85,9 @@ serve(async (req) => {
       .maybeSingle();
 
     const isAdmin = !!adminRole;
-    const planType = profile?.plan_type || "free";
+    // Completo expirado volta a ser tratado como Gratuito (mesma regra do usePlan no front).
+    const planExpired = !!profile?.plan_expires_at && new Date(profile.plan_expires_at) < new Date();
+    const planType = planExpired ? "free" : (profile?.plan_type || "free");
 
     if (!isAdmin) {
       // 1. Check daily safety limit first

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
-  AlertTriangle, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Clock3,
-  Loader2, ShieldCheck, Sparkles, Target, TrendingUp, XCircle,
+  AlertTriangle, ArrowRight, CheckCircle2, ChevronDown, CircleHelp, Clock3, Crown,
+  Loader2, Lock, ShieldCheck, Sparkles, Target, TrendingUp, XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
+import { usePlan } from '@/hooks/usePlan';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -73,6 +74,7 @@ export function AIDiagnosticModal({
   isOpen, onClose, examResults = [], subcategories = [], exams = [], userCreatedAt, userEmail,
 }: AIDiagnosticModalProps) {
   const navigate = useNavigate();
+  const { canAccessDiagnostic, isLoading: planLoading } = usePlan();
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | 'all'>('7d');
   const [isGenerating, setIsGenerating] = useState(false);
   const [diagnostic, setDiagnostic] = useState<DiagnosticResult | null>(null);
@@ -137,10 +139,13 @@ export function AIDiagnosticModal({
   };
 
   const filteredResults = getFilteredResults();
-  const canRequest = hasMinExams && hasMinAccountAge && !isCooldownActive && !isGenerating;
+  // Diagnóstico com Mike é benefício do Plano Completo (admin tem acesso total via usePlan).
+  const showPlanPaywall = !planLoading && !canAccessDiagnostic;
+  const canRequest = canAccessDiagnostic && hasMinExams && hasMinAccountAge && !isCooldownActive && !isGenerating;
   const showWarning = !hasMinExams || !hasMinAccountAge;
 
   const handleGenerateDiagnostic = async () => {
+    if (!canAccessDiagnostic) { toast.error('O Diagnóstico de Desempenho com Mike é um benefício do Plano Completo.'); return; }
     if (!hasMinExams) { toast.error('Realize pelo menos 3 simulados para gerar o diagnóstico.'); return; }
     if (!hasMinAccountAge) { toast.error('Você precisa de pelo menos 7 dias de cadastro na plataforma.'); return; }
     if (filteredResults.length === 0) { toast.error('Nenhum simulado no período selecionado. Tente "Histórico completo".'); return; }
@@ -268,6 +273,54 @@ export function AIDiagnosticModal({
         label: `${subcategory.average}% de acertos`,
         tone: subcategory.average >= 70 ? 'positive' as const : 'critical' as const,
       }));
+
+  // Plano Gratuito: teaser/paywall — nenhum conteúdo do diagnóstico é exibido.
+  if (showPlanPaywall) {
+    return (
+      <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="w-[calc(100vw-1rem)] overflow-hidden rounded-xl border-border bg-card p-0 shadow-xl sm:max-w-md">
+          <header
+            className="relative overflow-hidden bg-cover bg-[center_55%] px-4 py-3.5 text-white sm:px-5"
+            style={{
+              backgroundImage: `linear-gradient(90deg, rgba(7, 24, 57, .92) 0%, rgba(12, 45, 93, .76) 58%, rgba(12, 45, 93, .16) 100%), url(${airplaneSunset})`,
+            }}
+          >
+            <div className="pr-8">
+              <DialogTitle className="text-sm font-bold tracking-tight text-white sm:text-base">
+                Diagnóstico de desempenho
+              </DialogTitle>
+              <DialogDescription className="mt-1 max-w-[260px] text-[10px] leading-tight text-white/75 sm:text-xs">
+                Análise personalizada com base nas suas respostas
+              </DialogDescription>
+            </div>
+          </header>
+          <div className="space-y-3 p-4 text-center sm:p-5">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-600">
+              <Lock className="h-6 w-6" />
+            </span>
+            <p className="text-sm font-bold text-foreground">Benefício do Plano Completo</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              O Diagnóstico de Desempenho com Mike analisa seu histórico e aponta pontos fortes,
+              pontos críticos e o próximo passo de estudo. No Plano Gratuito ele não está disponível.
+            </p>
+            <p className="rounded-lg border border-border bg-muted/30 p-2.5 text-[11px] leading-relaxed text-muted-foreground">
+              Para gerar o diagnóstico no Completo, é preciso ter pelo menos 3 simulados concluídos
+              e 7 dias de cadastro (uma nova análise a cada 24h).
+              {' '}Você tem {totalCompletedExams} {totalCompletedExams === 1 ? 'simulado concluído' : 'simulados concluídos'}
+              {' '}e {accountAgeDays} {accountAgeDays === 1 ? 'dia' : 'dias'} de cadastro.
+            </p>
+            <Button
+              onClick={() => { onClose(); navigate('/premium'); }}
+              className="h-10 w-full gap-2 rounded-lg bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300"
+            >
+              <Crown className="h-4 w-4" />
+              Assinar o Completo
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
