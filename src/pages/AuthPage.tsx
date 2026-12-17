@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useBranding } from '@/contexts/BrandingContext';
 import { isSafeRedirectPath } from '@/lib/checkout';
+import { useAuth } from '@/contexts/AuthContext';
 
 const getDriveImageUrl = (url: string | null): string | null => {
   if (!url) return null;
@@ -59,9 +60,10 @@ export default function AuthPage() {
   const location = useLocation();
   const { toast } = useToast();
   const { settings: branding } = useBranding();
+  const { user, isLoading: isAuthLoading } = useAuth();
 
   const rawRedirect = new URLSearchParams(location.search).get('redirect');
-  const redirectTarget = isSafeRedirectPath(rawRedirect) ? rawRedirect : '/';
+  const redirectTarget = isSafeRedirectPath(rawRedirect) ? rawRedirect : '/meu-progresso';
   const isCheckoutRedirect = redirectTarget.includes('/premium') && redirectTarget.includes('autoCheckout=true');
 
   const handleForgotPassword = async () => {
@@ -108,6 +110,14 @@ export default function AuthPage() {
       setIsLogin(true);
     }
   }, [location]);
+
+  // Já logado não fica preso na tela de login: vai pro destino (dashboard
+  // por padrão, ou o redirect de volta/checkout quando informado).
+  useEffect(() => {
+    if (!isAuthLoading && user) {
+      navigate(redirectTarget, { replace: true });
+    }
+  }, [isAuthLoading, user, navigate, redirectTarget]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

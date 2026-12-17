@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
         title: 'Senha atualizada',
         description: 'Sua nova senha já está ativa.',
       });
-      navigate('/');
+      navigate('/meu-progresso');
     } catch (error: unknown) {
       console.error('Password update error:', error);
       toast({
