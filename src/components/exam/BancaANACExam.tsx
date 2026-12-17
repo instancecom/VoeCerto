@@ -25,8 +25,25 @@ interface BlockResult {
   timeSpent: number;
 }
 
+export interface BancaExamSavedState {
+  answers: Record<string, number>;
+  currentBlock: number;
+  currentQuestionIndex: number;
+  timeRemaining: number;
+  blockResults: BlockResult[];
+  totalTimeSpent: number;
+  questionOrder: { id: string; block_number: number | null; optionMap: number[] }[];
+}
+
 interface BancaANACExamProps {
   questions: DbQuestion[];
+  // Retomada da mesma tentativa (cota diária do plano gratuito)
+  initialState?: BancaExamSavedState | null;
+  onStateChange?: (state: BancaExamSavedState) => void;
+  // Tolerância da cota: passou de 2 min ou 3 questões, consome
+  quotaAlreadyConsumed?: boolean;
+  onToleranceExceeded?: () => void;
+  onExitWithinTolerance?: () => void;
   onFinish: (results: {
     blockResults: BlockResult[];
     totalCorrect: number;
@@ -42,16 +59,79 @@ const EXAM_TIME = 120 * 60;
 const QUESTIONS_PER_BLOCK = 20;
 const PASS_THRESHOLD = 0.7;
 
-export function BancaANACExam({ questions, onFinish, onExit }: BancaANACExamProps) {
-  const shuffledQuestions = useMemo(() => prepareBancaQuestions(questions), [questions]);
-  const [currentBlock, setCurrentBlock] = useState(1);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [timeRemaining, setTimeRemaining] = useState(EXAM_TIME);
-  const [blockResults, setBlockResults] = useState<BlockResult[]>([]);
+export function BancaANACExam({ questions, onFinish, onExit, initialState, onStateChange, quotaAlreadyConsumed, onToleranceExceeded, onExitWithinTolerance }: BancaANACExamProps) {
+  const shuffledQuestions = useMemo(() => {
+    // Retomando: reconstrói exatamente as mesmas questões e alternativas.
+    if (initialState?.questionOrder?.length) {
+      const byId = new Map(questions.map((q) => [q.id, q]));
+      const restored = initialState.questionOrder
+        .map((saved) => {
+          const q = byId.get(saved.id);
+          if (!q) return null;
+          const options = q.options as string[];
+          return {
+            ...q,
+            block_number: saved.block_number,
+            shuffledOptions: saved.optionMap.map((i) => options[i]),
+            optionMap: saved.optionMap,
+            shuffledCorrectAnswer: saved.optionMap.indexOf(q.correct_answer),
+          } as ShuffledQuestion;
+        })
+        .filter(Boolean) as ShuffledQuestion[];
+      if (restored.length) return restored;
+    }
+    return prepareBancaQuestions(questions);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questions]);
+  const [currentBlock, setCurrentBlock] = useState(initialState?.currentBlock ?? 1);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(initialState?.currentQuestionIndex ?? 0);
+  const [answers, setAnswers] = useState<Record<string, number>>(initialState?.answers ?? {});
+  const [timeRemaining, setTimeRemaining] = useState(initialState?.timeRemaining ?? EXAM_TIME);
+  const [blockResults, setBlockResults] = useState<BlockResult[]>(initialState?.blockResults ?? []);
   const [showTimeWarning, setShowTimeWarning] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
-  const [totalTimeSpent, setTotalTimeSpent] = useState(0);
+  const [totalTimeSpent, setTotalTimeSpent] = useState(initialState?.totalTimeSpent ?? 0);
+
+  // Cota diária (gratuito): tolerância de 2 minutos ou 3 questões.
+  const startedAtRef = useRef(Date.now());
+  const consumedRef = useRef(!!quotaAlreadyConsumed);
+  const answeredTotal = Object.keys(answers).length;
+  useEffect(() => {
+    if (!onToleranceExceeded || consumedRef.current) return;
+    const check = () => {
+      const elapsedSeconds = (Date.now() - startedAtRef.current) / 1000;
+      if (elapsedSeconds >= 120 || answeredTotal >= 3) {
+        consumedRef.current = true;
+        onToleranceExceeded();
+      }
+    };
+    check();
+    const interval = setInterval(check, 5000);
+    return () => clearInterval(interval);
+  }, [answeredTotal, onToleranceExceeded]);
+
+  // Salva o progresso para retomar a mesma tentativa.
+  useEffect(() => {
+    if (!onStateChange) return;
+    onStateChange({
+      answers,
+      currentBlock,
+      currentQuestionIndex,
+      timeRemaining,
+      blockResults,
+      totalTimeSpent,
+      questionOrder: shuffledQuestions.map((q) => ({ id: q.id, block_number: q.block_number ?? null, optionMap: q.optionMap })),
+    });
+  }, [answers, currentBlock, currentQuestionIndex, blockResults, totalTimeSpent, shuffledQuestions, onStateChange, timeRemaining]);
+
+  const handleExit = () => {
+    const elapsedSeconds = (Date.now() - startedAtRef.current) / 1000;
+    if (onExitWithinTolerance && !consumedRef.current && elapsedSeconds < 120 && answeredTotal < 3) {
+      onExitWithinTolerance();
+      return;
+    }
+    onExit();
+  };
 
   return (
     <BancaExamInner
@@ -64,7 +144,8 @@ export function BancaANACExam({ questions, onFinish, onExit }: BancaANACExamProp
       showTimeWarning={showTimeWarning} setShowTimeWarning={setShowTimeWarning}
       showExitDialog={showExitDialog} setShowExitDialog={setShowExitDialog}
       totalTimeSpent={totalTimeSpent} setTotalTimeSpent={setTotalTimeSpent}
-      onFinish={onFinish} onExit={onExit}
+      onFinish={onFinish} onExit={handleExit}
+      exitWithinTolerance={!!onExitWithinTolerance && !consumedRef.current}
     />
   );
 }
@@ -79,7 +160,7 @@ function BancaExamInner({
   showTimeWarning, setShowTimeWarning,
   showExitDialog, setShowExitDialog,
   totalTimeSpent, setTotalTimeSpent,
-  onFinish, onExit,
+  onFinish, onExit, exitWithinTolerance,
 }: any) {
   const activeBubbleRef = useRef<HTMLButtonElement | null>(null);
   const [showNavModal, setShowNavModal] = useState(false);
@@ -543,7 +624,9 @@ function BancaExamInner({
             </div>
             <DialogTitle className="text-xl font-black text-center text-foreground">Sair do Simulado?</DialogTitle>
             <DialogDescription className="text-center text-sm pt-1">
-              Todo o seu progresso será perdido e você terá que recomeçar do início.
+              {exitWithinTolerance
+                ? 'Você ainda está dentro da tolerância (2 minutos ou 3 questões): sair agora não consome seu Modo Banca de hoje.'
+                : 'Seu progresso fica salvo para continuar esta mesma tentativa hoje. Não será possível começar outro Modo Banca hoje no plano gratuito.'}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2 mt-6">
