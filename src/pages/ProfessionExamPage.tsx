@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,6 +17,10 @@ import { toast } from 'sonner';
 import { ExamMode } from '@/components/exam/ExamModeSelector';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import {
+  BancaAttempt, fetchTodayBancaAttempt, startBancaAttempt, consumeBancaAttempt,
+  completeBancaAttempt, discardBancaAttempt, loadBancaState, saveBancaState, clearBancaState,
+} from '@/lib/bancaQuota';
 
 type ExamPhase = 'in_progress' | 'results';
 
@@ -44,7 +48,12 @@ export default function ProfessionExamPage() {
   const blocoId = searchParams.get('bloco_id');
   const nomeBloco = searchParams.get('nome_bloco') || 'Bloco Específico';
   const { user, isLoading: authLoading } = useAuth();
-  const { canAccessSimulados } = usePlan();
+  const { canAccessSimulados, currentPlan } = usePlan();
+  const isFreeBanca = modo === 'banca_anac' && currentPlan === 'free';
+  const [bancaAttempt, setBancaAttempt] = useState<BancaAttempt | null>(null);
+  const [bancaGateChecked, setBancaGateChecked] = useState(false);
+  const [bancaStarted, setBancaStarted] = useState(false);
+  const [bancaStarting, setBancaStarting] = useState(false);
   const [phase, setPhase] = useState<ExamPhase>('in_progress');
   const [examResult, setExamResult] = useState<ExamResultData | null>(null);
   const submitResult = useSubmitResult();
@@ -149,9 +158,58 @@ export default function ProfessionExamPage() {
     enabled: !!professionId && !!user,
   });
 
+  // Cota diária do Modo Banca no gratuito: confere a tentativa de hoje.
+  useEffect(() => {
+    if (!isFreeBanca || !user) return;
+    let cancelled = false;
+    fetchTodayBancaAttempt(user.id)
+      .then((attempt) => { if (!cancelled) setBancaAttempt(attempt); })
+      .catch((error) => console.error('Erro ao conferir cota do Modo Banca:', error))
+      .finally(() => { if (!cancelled) setBancaGateChecked(true); });
+    return () => { cancelled = true; };
+  }, [isFreeBanca, user]);
+
+  const handleStartBanca = async () => {
+    if (!user || bancaStarting) return;
+    setBancaStarting(true);
+    try {
+      const attempt = bancaAttempt || await startBancaAttempt(user.id, professionId || null);
+      setBancaAttempt(attempt);
+      setBancaStarted(true);
+    } catch (error) {
+      console.error('Erro ao iniciar Modo Banca:', error);
+      toast.error('Não foi possível iniciar o Modo Banca. Tente novamente.');
+    } finally {
+      setBancaStarting(false);
+    }
+  };
+
+  const handleBancaToleranceExceeded = useCallback(() => {
+    if (!bancaAttempt || bancaAttempt.status !== 'in_progress') return;
+    consumeBancaAttempt(bancaAttempt.id)
+      .then(() => setBancaAttempt((prev) => prev ? { ...prev, status: 'consumed' } : prev))
+      .catch((error) => console.error('Erro ao consumir cota do Modo Banca:', error));
+  }, [bancaAttempt]);
+
+  const handleBancaExitWithinTolerance = useCallback(async () => {
+    if (user) clearBancaState(user.id);
+    if (bancaAttempt) {
+      try { await discardBancaAttempt(bancaAttempt.id); } catch (error) { console.error(error); }
+    }
+    toast.info('Você saiu dentro da tolerância: seu Modo Banca de hoje não foi consumido.');
+    navigate('/simulados');
+  }, [user, bancaAttempt, navigate]);
+
   const handleFinish = async (result: ExamResultData) => {
     setExamResult(result);
     setPhase('results');
+
+    if (isFreeBanca && user) {
+      clearBancaState(user.id);
+      if (bancaAttempt) {
+        completeBancaAttempt(bancaAttempt.id).catch((error) => console.error(error));
+      }
+    }
 
     if (!user) return;
     
@@ -189,6 +247,11 @@ export default function ProfessionExamPage() {
   };
 
   const handleRetry = () => {
+    if (isFreeBanca) {
+      toast.info('No plano gratuito é 1 Modo Banca por dia. Assine o Completo para treinar sem limite.');
+      navigate('/simulados');
+      return;
+    }
     setPhase('in_progress');
     setExamResult(null);
   };
@@ -245,16 +308,92 @@ export default function ProfessionExamPage() {
     );
   }
 
+  // Portão da cota diária: aviso antes de começar / bloqueio / retomada.
+  if (isFreeBanca && phase === 'in_progress' && !bancaStarted) {
+    if (!bancaGateChecked) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="text-center">
+            <LoaderCircle className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-muted-foreground">Conferindo seu Modo Banca de hoje...</p>
+          </div>
+        </div>
+      );
+    }
+    const sameProfession = bancaAttempt?.category_id === professionId;
+    const canResume = !!bancaAttempt && bancaAttempt.status !== 'completed' && sameProfession;
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="pt-24 pb-12 px-4">
+          <div className="container mx-auto max-w-lg rounded-2xl bg-card border border-border p-8 text-center">
+            <Lock className="w-14 h-14 text-amber-500 mx-auto mb-4" />
+            {!bancaAttempt && (
+              <>
+                <h2 className="text-2xl font-bold text-foreground mb-3">Modo Banca de hoje</h2>
+                <p className="text-foreground font-semibold mb-3">Você tem 1 Modo Banca hoje. Ao começar, ele é consumido.</p>
+                <p className="text-muted-foreground text-sm mb-6">
+                  Tolerância: se sair nos primeiros 2 minutos ou antes de responder 3 questões, não consome.
+                  Depois disso, mesmo fechando no meio, o progresso fica salvo para continuar esta mesma tentativa hoje.
+                </p>
+                <div className="flex flex-col gap-2">
+                  <Button onClick={handleStartBanca} disabled={bancaStarting}>
+                    {bancaStarting ? 'Iniciando...' : 'Começar Modo Banca'}
+                  </Button>
+                  <Button variant="outline" onClick={() => navigate('/simulados')}>Voltar</Button>
+                </div>
+              </>
+            )}
+            {canResume && (
+              <>
+                <h2 className="text-2xl font-bold text-foreground mb-3">Continue sua tentativa de hoje</h2>
+                <p className="text-muted-foreground text-sm mb-6">
+                  Seu Modo Banca de hoje já foi iniciado nesta área. Continue de onde parou — no plano gratuito não é possível começar outra tentativa hoje.
+                </p>
+                <div className="flex flex-col gap-2">
+                  <Button onClick={handleStartBanca} disabled={bancaStarting}>Continuar Modo Banca</Button>
+                  <Button variant="outline" onClick={() => navigate('/simulados')}>Voltar</Button>
+                </div>
+              </>
+            )}
+            {bancaAttempt && !canResume && (
+              <>
+                <h2 className="text-2xl font-bold text-foreground mb-3">Modo Banca de hoje já utilizado</h2>
+                <p className="text-muted-foreground text-sm mb-6">
+                  No plano gratuito é 1 Modo Banca por dia. Assine o Completo para treinar no Modo Banca sem limite.
+                </p>
+                <div className="flex flex-col gap-2">
+                  <Button asChild><Link to="/premium">Conhecer o Completo</Link></Button>
+                  <Button variant="outline" onClick={() => navigate('/simulados')}>Voltar</Button>
+                </div>
+              </>
+            )}
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   if (phase === 'in_progress' && questions) {
     const defaultLimit = 20;
     const currentLimit = modo === 'bloco' ? (subcategory?.num_questions_expected || defaultLimit) : defaultLimit;
 
     if (modo === 'banca_anac') {
+      const savedState = isFreeBanca && user ? loadBancaState(user.id) : null;
       return (
         <BancaANACExam
           questions={questions}
           onFinish={handleFinish}
-          onExit={() => navigate('/simulados')}
+          onExit={() => {
+            if (isFreeBanca) toast.info('Progresso salvo. Você pode continuar esta mesma tentativa hoje.');
+            navigate('/simulados');
+          }}
+          initialState={savedState && savedState.categoryId === professionId ? savedState : null}
+          onStateChange={isFreeBanca && user ? (state) => saveBancaState(user.id, { ...state, categoryId: professionId || null }) : undefined}
+          quotaAlreadyConsumed={bancaAttempt?.status === 'consumed' || bancaAttempt?.status === 'completed'}
+          onToleranceExceeded={isFreeBanca ? handleBancaToleranceExceeded : undefined}
+          onExitWithinTolerance={isFreeBanca ? handleBancaExitWithinTolerance : undefined}
         />
       );
     }
