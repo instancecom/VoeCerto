@@ -246,11 +246,19 @@ export default function SimuladosPage() {
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-3xl font-black tracking-tight text-white">{availableProfessions.length}</p>
+                    {isLoading ? (
+                      <Skeleton className="h-9 w-14 bg-white/15" aria-label="Carregando áreas" />
+                    ) : (
+                      <p className="text-3xl font-black tracking-tight text-white">{availableProfessions.length}</p>
+                    )}
                     <p className="mt-1 text-xs text-white/55">áreas disponíveis</p>
                   </div>
                   <div>
-                    <p className="text-3xl font-black tracking-tight text-white">{totalQuestions.toLocaleString('pt-BR')}</p>
+                    {isLoading ? (
+                      <Skeleton className="h-9 w-20 bg-white/15" aria-label="Carregando questões" />
+                    ) : (
+                      <p className="text-3xl font-black tracking-tight text-white">{totalQuestions.toLocaleString('pt-BR')}</p>
+                    )}
                     <p className="mt-1 text-xs text-white/55">questões ativas</p>
                   </div>
                 </div>
@@ -456,7 +464,7 @@ export default function SimuladosPage() {
                   <div className="max-w-2xl">
                     <div className="mb-3 flex items-center gap-2">
                       <Crown className="h-5 w-5 fill-amber-400/20 text-amber-400" />
-                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Voe Certo Premium</span>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Plano Completo</span>
                     </div>
                     <h3 className="mb-2 text-2xl font-black tracking-tight md:text-3xl">
                       Mais recursos para sua preparação
@@ -471,7 +479,7 @@ export default function SimuladosPage() {
                     asChild
                     className="h-11 shrink-0 rounded-full px-6 text-sm font-bold"
                   >
-                    <Link to="/premium">Conhecer planos <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                    <Link to="/premium">Conhecer o Completo <ArrowRight className="ml-1 h-4 w-4" /></Link>
                   </Button>
                 </div>
               </div>
@@ -520,7 +528,7 @@ export default function SimuladosPage() {
                 {upgradeReason === 'banca' ? 'Desbloqueie o Modo Banca' : 'Desbloqueie o Modo Bloco'}
               </h3>
               <p className="text-accent-foreground/70 text-sm font-bold leading-relaxed">
-                Este recurso é exclusivo para assinantes. Estude com questões oficiais e tenha acesso à IA explicativa.
+                Este recurso é exclusivo do plano Completo. Estude com questões oficiais e tenha acesso à IA explicativa.
               </p>
             </div>
             <div className="p-8 bg-white">
@@ -541,7 +549,7 @@ export default function SimuladosPage() {
               </div>
               <div className="space-y-3">
                 <Button variant="hero" className="w-full h-12 rounded-[5px] font-bold text-base bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg shadow-accent/20 border-none" onClick={() => navigate('/premium')}>
-                   Ver Planos e Assinar <ArrowRight className="w-4 h-4 ml-2" />
+                   Assinar o Completo <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
                 <Button variant="ghost" className="w-full h-12 rounded-[5px] font-bold text-muted-foreground" onClick={() => setShowUpgradeModal(false)}>
                   Agora não, quero continuar grátis

@@ -514,7 +514,7 @@ export default function ProfilePage() {
               <p className="mt-1 max-w-md text-[11px] leading-relaxed text-muted-foreground">
                 {currentPlan === 'completo'
                   ? `Acesso completo${planExpiryFormatted ? ` até ${planExpiryFormatted}` : ''}. Aproveite todos os recursos da plataforma.`
-                  : 'Acesso gratuito aos simulados e guias de carreira. Conheça os planos para desbloquear mais recursos.'}
+                  : 'Acesso gratuito aos simulados e guias de carreira. Conheça o plano Completo para desbloquear mais recursos.'}
               </p>
               <div className="my-3 flex flex-wrap gap-x-3 gap-y-1.5 text-[10px] font-medium text-muted-foreground">
                 <span className="inline-flex items-center gap-1"><Check className="h-3 w-3 text-slate-500" /> Simulados</span>
@@ -533,7 +533,7 @@ export default function ProfilePage() {
               ) : (
                 <Button asChild className="h-9 w-full max-w-sm rounded-full bg-[#0868f9] text-[11px] font-semibold text-white shadow-none hover:bg-blue-700">
                   <Link to="/premium">
-                    Conhecer planos <ArrowRight className="ml-2 h-3.5 w-3.5" />
+                    Conhecer o Completo <ArrowRight className="ml-2 h-3.5 w-3.5" />
                   </Link>
                 </Button>
               )}
