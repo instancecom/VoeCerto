@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Plane, Mail, Lock, User, Eye, EyeOff, ArrowLeft, ShieldCheck, Loader2 } from 'lucide-react';
@@ -160,7 +160,7 @@ export default function AuthPage() {
         }
 
         const redirectUrl = `${window.location.origin}${redirectTarget}`;
-        
+
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -204,7 +204,7 @@ export default function AuthPage() {
       console.error('Auth error:', error);
       const { message, status } = getAuthErrorDetails(error);
       let errorMessage = 'Ocorreu um erro. Tente novamente.';
-      
+
       if (message.includes('Invalid login credentials')) {
         errorMessage = 'Email ou senha incorretos.';
       } else if (message.includes('User already registered')) {
@@ -215,7 +215,7 @@ export default function AuthPage() {
       } else if (message.includes('rate limit') || status === 429) {
         errorMessage = 'Muitas tentativas. Aguarde um pouco antes de tentar novamente.';
       }
-      
+
       toast({
         variant: 'destructive',
         title: 'Erro',
@@ -386,19 +386,8 @@ export default function AuthPage() {
                   )}
                 </button>
               </div>
-              {isLogin && (
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    disabled={isLoading}
-                    className="text-xs font-semibold text-primary hover:underline disabled:opacity-50"
-                  >
-                    Esqueci minha senha
-                  </button>
-                </div>
-              )}
             </div>
+
             {!isLogin && (
               <div className="space-y-1.5">
                 <Label htmlFor="confirmPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Confirmar Senha</Label>
@@ -428,19 +417,19 @@ export default function AuthPage() {
                 </div>
               </div>
             )}
+
             {isLogin && (
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    disabled={isLoading}
-                    className="text-xs font-semibold text-primary hover:underline disabled:opacity-50"
-                  >
-                    Esqueci minha senha
-                  </button>
-                </div>
-              )}
-            </div>
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={isLoading}
+                  className="text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+                >
+                  Esqueci minha senha
+                </button>
+              </div>
+            )}
 
             <Button
               type="submit"
@@ -513,8 +502,8 @@ export default function AuthPage() {
         style={{ background: 'var(--gradient-hero)' }}
       >
         <div className="absolute inset-0 opacity-10 blur-3xl pointer-events-none">
-           <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-accent rounded-full" />
-           <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary rounded-full" />
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-accent rounded-full" />
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary rounded-full" />
         </div>
 
         <motion.div
@@ -540,12 +529,12 @@ export default function AuthPage() {
               <Plane className="w-32 h-32 mx-auto text-accent opacity-50" />
             )}
           </motion.div>
-          
+
           <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tight">
             Metodologia que gera Aprovação
           </h2>
           <p className="text-primary-foreground/70 text-lg font-medium leading-relaxed mb-12">
-            Nossos algoritmos analisam sua performance em tempo real, 
+            Nossos algoritmos analisam sua performance em tempo real,
             garantindo que você estude o que realmente importa para a banca ANAC.
           </p>
 
