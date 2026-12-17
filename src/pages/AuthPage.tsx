@@ -223,6 +223,23 @@ export default function AuthPage() {
       } else if (message.includes('User already registered')) {
         errorMessage = 'Este email já está cadastrado. Faça login para continuar.';
         setIsLogin(true);
+      } else if (message.includes('email_not_confirmed') || message.includes('Email not confirmed')) {
+        errorMessage = 'Confirme seu email antes de fazer login. Verifique sua caixa de entrada (e spam).';
+        setShowEmailModal(true);
+        setResendCountdown(60);
+        if (resendTimer) clearInterval(resendTimer);
+        setResendTimer(
+          setInterval(() => {
+            setResendCountdown((prev) => {
+              if (prev <= 1) {
+                clearInterval(resendTimer!);
+                setResendTimer(null);
+                return 0;
+              }
+              return prev - 1;
+            });
+          }, 1000)
+        );
       } else if (message.includes('Password should be')) {
         errorMessage = 'A senha deve ter pelo menos 6 caracteres.';
       } else if (message.includes('rate limit') || status === 429) {
