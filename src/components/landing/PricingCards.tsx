@@ -20,6 +20,7 @@ export interface Plan {
   popular: boolean;
   checkoutLink: string;
   ctaLabel?: string;
+  priceNote?: string;
 }
 
 interface PricingCardsProps {
@@ -206,6 +207,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
                   </div>
 
+                  {plan.priceNote && <p className="mb-4 text-[10px] font-medium text-slate-500 dark:text-slate-400">{plan.priceNote}</p>}
                   {/* Lista de Benefícios no Mobile */}
                   <ul className="space-y-2.5 mb-5">
                     {plan.features.map((feature, fIdx) => (
@@ -359,6 +361,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
                         </div>
                       </div>
 
+                      {plan.priceNote && <p className="-mt-4 mb-6 text-[11px] font-medium text-slate-500 dark:text-slate-400">{plan.priceNote}</p>}
                       {/* Lista de Benefícios com Checkmarks */}
                       <ul className="space-y-3 mb-8">
                         {plan.features.map((feature, fIdx) => (

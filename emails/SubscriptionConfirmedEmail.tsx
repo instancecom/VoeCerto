@@ -32,7 +32,7 @@ export default function SubscriptionConfirmedEmail({
         Próxima cobrança: {dataProximaCobranca}
       </Text>
       <Text style={styles.text}>
-        A partir de agora você tem simulados oficiais ilimitados, Mike com chat
+        A partir de agora você tem simulados ilimitados no formato da prova da ANAC, Mike IA
         liberado, diagnóstico de desempenho e gerador de currículo.
       </Text>
       <ButtonCTA href={linkPainel}>Ir para o painel</ButtonCTA>

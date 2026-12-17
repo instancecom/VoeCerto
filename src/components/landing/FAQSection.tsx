@@ -14,7 +14,7 @@ const FAQS: FAQItem[] = [
   },
   {
     q: 'Como funciona o plano de assinatura?',
-    a: 'Você começa no Gratuito (R$ 0, com funções limitadas e sem cartão de crédito). Quando quiser acelerar, assina o Completo por R$ 29,90/mês, com muito mais recursos — e os limites de cada ferramenta estão citados nos cards dos planos, sem letra miúda.',
+    a: 'Você começa no Gratuito (R$ 0, com funções limitadas e sem cartão de crédito). Quando quiser acelerar, assina o Completo por R$ 29,90/mês (+ taxa de serviço no checkout, total R$ 30,89), com muito mais recursos — e os limites de cada ferramenta estão citados nos cards dos planos, sem letra miúda.',
   },
   {
     q: 'Quais são os métodos de pagamento?',

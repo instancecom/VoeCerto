@@ -273,11 +273,24 @@ export default function ProgressPage() {
                   <BarChart3 className="mx-auto mb-4 h-12 w-12 text-muted-foreground/30" />
                   <h2 className="mb-2 text-lg font-bold">Nenhum simulado concluído ainda</h2>
                   <p className="mx-auto mb-6 max-w-md text-xs text-muted-foreground sm:text-sm">
-                    Realize seu primeiro simulado teórico para desbloquear o diagnóstico de assertividade e a curva de aprendizado.
+                    Conclua seu primeiro simulado para ver aqui o seu progresso resumido: média geral e total de questões respondidas.
                   </p>
                   <Button asChild className="rounded-lg font-semibold hover-yellow">
                     <Link to="/simulados">Encontrar Simulados</Link>
                   </Button>
+                  {!canAccessFullProgress && (
+                    <div className="mx-auto mt-8 max-w-lg rounded-lg border border-primary/20 bg-primary/5 p-4 text-left">
+                      <p className="text-sm font-bold text-foreground">No Plano Completo, seu progresso vai além do resumo</p>
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground sm:text-sm">
+                        <li>Curva de aprendizado e histórico completo de simulados</li>
+                        <li>Pontos de atenção por matéria e prontidão para a prova</li>
+                        <li>Diagnóstico de Desempenho com Mike (após 3 simulados concluídos e 7 dias de cadastro)</li>
+                      </ul>
+                      <Button asChild variant="outline" size="sm" className="mt-4 rounded-lg font-semibold">
+                        <Link to="/premium">Conhecer o Completo</Link>
+                      </Button>
+                    </div>
+                  )}
                 </Card>
               </>
             ) : (
@@ -489,7 +502,7 @@ export default function ProgressPage() {
                               <SelectItem value="all">Todos Modos</SelectItem>
                               <SelectItem value="bloco">Bloco</SelectItem>
                               <SelectItem value="livre">Livre</SelectItem>
-                              <SelectItem value="banca">Banca ANAC</SelectItem>
+                              <SelectItem value="banca">Modo Banca</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>

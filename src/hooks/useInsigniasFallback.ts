@@ -65,7 +65,7 @@ export const INSIGNIAS_FALLBACK: Record<string, InsigniaFallbackData> = {
   },
   "Aprovado na Banca": {
     model_url: "/insignias/aprovado-na-banca.svg",
-    verso_texto: "A primeira grande vitória no simulado da Banca! O reconhecimento oficial está cada vez mais perto da sua realidade."
+    verso_texto: "A primeira grande vitória no simulado da Banca! O reconhecimento está cada vez mais perto da sua realidade."
   },
   "Colecionador de Blocos": {
     model_url: "/insignias/colecionador-de-blocos.svg",
@@ -173,7 +173,7 @@ export const INSIGNIAS_FALLBACK: Record<string, InsigniaFallbackData> = {
   // Platinum (10)
   "Lenda da ANAC": {
     model_url: "/insignias/lenda-da-anac.svg",
-    verso_texto: "Vinte aprovações oficiais! A banca da ANAC não tem segredos para você. Sua história já se tornou lendária."
+    verso_texto: "Vinte aprovações no Modo Banca! A prova da ANAC não tem segredos para você. Sua história já se tornou lendária."
   },
   "Asa Imortal": {
     model_url: "/insignias/asa-imortal.svg",

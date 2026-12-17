@@ -73,7 +73,7 @@ export function usePlan() {
 
   // ── Currículo com IA ─────────────────────────────────────────────────────────
   // Gratuito: 1 currículo (modelo básico, exportação normal).
-  // Completo: currículos ilimitados, modelos premium e revisões com IA.
+  // Completo: currículos modelo ATS ilimitados e revisões com IA.
   const canAccessCurriculum = true;
   const canSaveCurriculum = true;
   // Revisões/melhorias de texto com IA são exclusivas do Completo.

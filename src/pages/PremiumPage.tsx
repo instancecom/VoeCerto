@@ -336,6 +336,9 @@ export default function PremiumPage() {
                           </div>
                         )}
                       </div>
+                      {plan.id === 'completo' && (
+                        <p className="mt-2 text-[11px] font-medium text-muted-foreground">+ taxa de serviço no checkout (total R$ 30,89)</p>
+                      )}
                     </CardHeader>
                     <CardContent className="flex-1 flex flex-col px-8">
                       <div className="h-px bg-border/50 w-full mb-8" />

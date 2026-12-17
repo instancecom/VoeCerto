@@ -466,8 +466,8 @@ SEMPRE incluir (todos os templates):
 # REGRAS DE ESCRITA (CRÍTICO)
 
 **summary (3 a 5 linhas):**
-- Comece com um adjetivo de posicionamento (ex: "Comissário de voo com 5 anos de experiência...")
-- Inclua: área de atuação + tempo de experiência + 1 diferencial técnico + 1 soft skill
+- Comece com um adjetivo de posicionamento (ex: "Comissário de voo com experiência em atendimento a bordo...")
+- Inclua: área de atuação + 1 diferencial técnico + 1 soft skill. Tempo de experiência SÓ se o candidato informou explicitamente; nunca estime anos.
 - Termine com objetivo (o que busca)
 - NÃO use primeira pessoa ("Eu sou..."). Use terceira pessoa implícita.
 
@@ -568,7 +568,7 @@ Se recommended_template = "presencial":
 "Profissional experiente na área de aviação buscando oportunidades."
 
 **summary bom (fazer):**
-"Comissário de voo com 5 anos de experiência em aviação comercial, especializado em atendimento a bordo e procedimentos de segurança. Vivência internacional em rotas sul-americanas e domínio de inglês avançado. Busco posição em companhia aérea de grande porte com foco em excelência operacional."
+"Comissário de voo especializado em atendimento a bordo e procedimentos de segurança, com domínio de inglês avançado. Busca oportunidade em companhia aérea de grande porte com foco em excelência operacional."
 
 **recommendation_reason ruim:**
 "O template ATS é ideal para otimizar seu currículo."
@@ -579,7 +579,7 @@ Se recommended_template = "presencial":
 # REGRAS INEGOCIÁVEIS
 
 1. Retorne APENAS JSON válido, parseável, sem markdown e sem texto extra.
-2. NUNCA invente empresas, cargos, datas, certificações ou números que não foram fornecidos.
+2. NUNCA invente empresas, cargos, datas, certificações ou números que não foram fornecidos. Datas (start/end/year) só podem conter anos ditos explicitamente pelo candidato; se ele não informou o período, retorne "" nesses campos — não calcule período a partir de duração citada nem use anos de exemplo.
 3. Corrija ortografia e gramática SEM alterar fatos.
 4. NUNCA use primeira pessoa no summary ou nas descriptions.
 5. Se uma informação não foi fornecida, retorne string vazia ou array vazio — nunca invente pra preencher.
@@ -642,6 +642,39 @@ Por favor, converta esses dados em um currículo profissional em JSON válido co
       }
 
       const parsedCurriculum = JSON.parse(jsonString);
+
+      // Trava anti-invenção de datas: só mantém anos que o próprio candidato
+      // informou (mensagens dele ou respostas). Ano gerado pela IA sem lastro
+      // na conversa é removido, deixando o campo vazio para ele preencher.
+      const userProvidedText = [
+        ...(Array.isArray(chatHistory)
+          ? chatHistory.filter((m: any) => m.role === 'user' || m.sender === 'user').map((m: any) => m.content || m.text || '')
+          : []),
+        ...(answers ? Object.values(answers).map((v: any) => String(v ?? '')) : []),
+      ].join('\n');
+      const informedYears = new Set(userProvidedText.match(/\b(19|20)\d{2}\b/g) || []);
+      const keepDate = (value: unknown): string => {
+        const text = typeof value === 'string' ? value.trim() : '';
+        if (!text) return '';
+        if (/^atual$/i.test(text)) return /atual/i.test(userProvidedText) ? text : '';
+        const years = text.match(/\b(19|20)\d{2}\b/g) || [];
+        return years.length > 0 && years.every((y) => informedYears.has(y)) ? text : '';
+      };
+      if (Array.isArray(parsedCurriculum.experience)) {
+        for (const exp of parsedCurriculum.experience) {
+          if (exp && typeof exp === 'object') {
+            exp.start = keepDate(exp.start);
+            exp.end = keepDate(exp.end);
+          }
+        }
+      }
+      for (const listName of ['education', 'certificates']) {
+        if (Array.isArray(parsedCurriculum[listName])) {
+          for (const item of parsedCurriculum[listName]) {
+            if (item && typeof item === 'object') item.year = keepDate(item.year);
+          }
+        }
+      }
 
       return new Response(JSON.stringify({ curriculum: parsedCurriculum }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
