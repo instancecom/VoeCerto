@@ -386,7 +386,19 @@ export default function AuthPage() {
                   )}
                 </button>
               </div>
-            )}
+              {isLogin && (
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    disabled={isLoading}
+                    className="text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </div>
+              )}
+            </div>
             {!isLogin && (
               <div className="space-y-1.5">
                 <Label htmlFor="confirmPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Confirmar Senha</Label>
