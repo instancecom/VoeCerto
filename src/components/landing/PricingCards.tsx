@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { CHECKOUT_REDIRECT_PATH, startPlanCheckout } from '@/lib/checkout';
 import { toast } from 'sonner';
+import { FOUNDER_PROMO_COUPON, isFounderPromoActive } from '@/lib/founderPromo';
 
 export interface Plan {
   id: string;
@@ -32,6 +33,12 @@ export function PricingCards({ plans }: PricingCardsProps) {
   const navigate = useNavigate();
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
 
+  // Turma Fundadora 2027: selo de R$ 19,90/mês no Completo até 31/01/2027.
+  // Some sozinho depois dessa data, sem novo deploy.
+  const founderPromoActive = isFounderPromoActive();
+  const isFounderPromoPlan = (plan: Plan) => founderPromoActive && plan.id === 'completo';
+  const getDisplayPrice = (plan: Plan) => (isFounderPromoPlan(plan) ? 'R$ 19,90' : plan.price);
+
   const handlePaidPlanClick = async (plan: Plan) => {
     const authRedirectUrl = `/auth?mode=signup&redirect=${encodeURIComponent(CHECKOUT_REDIRECT_PATH)}`;
 
@@ -54,7 +61,12 @@ export function PricingCards({ plans }: PricingCardsProps) {
         return;
       }
 
-      await startPlanCheckout({ planId: plan.id, priceId: plan.id });
+      await startPlanCheckout({
+        planId: plan.id,
+        priceId: plan.id,
+        // Durante a Turma Fundadora, o checkout já abre com o cupom aplicado.
+        couponCode: isFounderPromoPlan(plan) ? FOUNDER_PROMO_COUPON : undefined,
+      });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Erro inesperado';
       toast.error(`Erro ao iniciar checkout: ${message}`);
@@ -138,7 +150,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
             const checkColor = 'text-[#0066ff]';
 
-            const cleanPrice = plan.price.replace('R$', '').trim();
+            const cleanPrice = getDisplayPrice(plan).replace('R$', '').trim();
             const [reais, centavos] = cleanPrice.includes(',') 
               ? cleanPrice.split(',') 
               : [cleanPrice, '00'];
@@ -187,6 +199,11 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
                     {/* Lado Direito: Preço */}
                     <div className="shrink-0 text-right">
+                      {isFounderPromoPlan(plan) && (
+                        <p className="mb-0.5 text-[10px] font-semibold text-slate-400 line-through">
+                          de R$ 29,90
+                        </p>
+                      )}
                       <div className="flex items-baseline justify-end">
                         <span className="text-xs font-black text-[#071328] dark:text-white mr-0.5">
                           R$
@@ -207,7 +224,16 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
                   </div>
 
-                  {plan.priceNote && <p className="mb-4 text-[10px] font-medium text-slate-500 dark:text-slate-400">{plan.priceNote}</p>}
+                  {isFounderPromoPlan(plan) ? (
+                    <p className="mb-4 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                      <span className="mr-1.5 inline-block rounded-full bg-amber-400/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-[#06284F]">
+                        Turma Fundadora 2027
+                      </span>
+                      Condição de fundador até 31/01/2027 com o cupom {FOUNDER_PROMO_COUPON} (R$ 10 de desconto em todas as cobranças). + taxa de serviço no checkout (total R$ 20,89)
+                    </p>
+                  ) : (
+                    plan.priceNote && <p className="mb-4 text-[10px] font-medium text-slate-500 dark:text-slate-400">{plan.priceNote}</p>
+                  )}
                   {/* Lista de Benefícios no Mobile */}
                   <ul className="space-y-2.5 mb-5">
                     {plan.features.map((feature, fIdx) => (
@@ -296,7 +322,7 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
               const checkColor = 'text-[#0066ff] dark:text-[#38bdf8]';
 
-              const cleanPrice = plan.price.replace('R$', '').trim();
+              const cleanPrice = getDisplayPrice(plan).replace('R$', '').trim();
               const [reais, centavos] = cleanPrice.includes(',') 
                 ? cleanPrice.split(',') 
                 : [cleanPrice, '00'];
@@ -343,6 +369,11 @@ export function PricingCards({ plans }: PricingCardsProps) {
 
                       {/* Preço Formatado no Estilo da Referência */}
                       <div className="mb-7 pb-6 border-b border-slate-100 dark:border-slate-800/80">
+                        {isFounderPromoPlan(plan) && (
+                          <p className="mb-1 text-xs font-semibold text-slate-400 line-through">
+                            de R$ 29,90/mês
+                          </p>
+                        )}
                         <div className="flex items-baseline">
                           <span className="text-base sm:text-lg font-black text-[#071328] dark:text-white mr-1">
                             R$
@@ -361,7 +392,16 @@ export function PricingCards({ plans }: PricingCardsProps) {
                         </div>
                       </div>
 
-                      {plan.priceNote && <p className="-mt-4 mb-6 text-[11px] font-medium text-slate-500 dark:text-slate-400">{plan.priceNote}</p>}
+                      {isFounderPromoPlan(plan) ? (
+                        <p className="-mt-4 mb-6 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          <span className="mr-1.5 inline-block rounded-full bg-amber-400/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-[#06284F]">
+                            Turma Fundadora 2027
+                          </span>
+                          Condição de fundador até 31/01/2027 com o cupom {FOUNDER_PROMO_COUPON} (R$ 10 de desconto em todas as cobranças). + taxa de serviço no checkout (total R$ 20,89)
+                        </p>
+                      ) : (
+                        plan.priceNote && <p className="-mt-4 mb-6 text-[11px] font-medium text-slate-500 dark:text-slate-400">{plan.priceNote}</p>
+                      )}
                       {/* Lista de Benefícios com Checkmarks */}
                       <ul className="space-y-3 mb-8">
                         {plan.features.map((feature, fIdx) => (
