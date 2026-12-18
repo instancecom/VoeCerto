@@ -22,7 +22,12 @@ import { NotificationBell } from './notifications/NotificationBell';
 import { useBranding } from '@/contexts/BrandingContext';
 import { usePlan } from '@/hooks/usePlan';
 
-export function Header() {
+interface HeaderProps {
+  /** Tarja promocional opcional exibida acima da barra de navegação. */
+  topBanner?: React.ReactNode;
+}
+
+export function Header({ topBanner }: HeaderProps = {}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [logoError, setLogoError] = useState(false);
@@ -143,6 +148,7 @@ export function Header() {
           : 'bg-white/95 text-foreground backdrop-blur-md border-b border-border/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
       }`}
     >
+      {topBanner}
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-14 md:h-16">
 

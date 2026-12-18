@@ -1,5 +1,6 @@
 import { PageTransition } from '@/components/PageTransition';
 import { Header } from '@/components/Header';
+import { FounderPromoBanner } from '@/components/landing/FounderPromoBanner';
 import { Footer } from '@/components/Footer';
 import { HeroSection } from '@/components/landing/HeroSection';
 import { NextStepSection } from '@/components/landing/NextStepSection';
@@ -96,8 +97,8 @@ export default function Index() {
           })}
         </script>
 
-        {/* 1. Header */}
-        <Header />
+        {/* 1. Header (com a tarja da Turma Fundadora 2027 acima, até 31/01/2027) */}
+        <Header topBanner={<FounderPromoBanner />} />
 
         {/* 2. Hero Section */}
         <HeroSection />
