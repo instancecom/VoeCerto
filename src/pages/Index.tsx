@@ -16,6 +16,7 @@ import { InsigniasSection } from '@/components/landing/InsigniasSection';
 
 import { PricingCards } from '@/components/landing/PricingCards';
 import { FAQSection } from '@/components/landing/FAQSection';
+import { CommunitySection } from '@/components/landing/CommunitySection';
 import { CTASection } from '@/components/landing/CTASection';
 import { Crown, Plane } from 'lucide-react';
 
@@ -138,10 +139,13 @@ export default function Index() {
         {/* 9. Perguntas Frequentes (FAQ) */}
         <FAQSection />
 
-        {/* 10. CTA Final */}
+        {/* 10. Comunidade (grupo do Facebook) */}
+        <CommunitySection />
+
+        {/* 11. CTA Final */}
         <CTASection />
 
-        {/* 11. Footer */}
+        {/* 12. Footer */}
         <Footer />
       </div>
     </PageTransition>
