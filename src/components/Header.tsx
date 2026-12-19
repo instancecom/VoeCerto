@@ -113,28 +113,26 @@ export function Header({ topBanner }: HeaderProps = {}) {
     navigate('/');
   };
 
-  // Itens da Landing Page (quando na home)
-  const homeNavItems = [
-    { to: '/simulados', label: 'Simulados' },
-    { to: '/guia-carreira', label: 'Guias' },
-    { to: '/curriculo', label: 'Currículo' },
-    { to: '/meu-progresso', label: 'Desempenho' },
-  ];
-
-  // Itens de navegação principal — visíveis na barra superior e no topo do mobile
-  const primaryNavItems = [
+  // Navbar única padronizada pelo modelo da landing page: mesmos itens,
+  // rótulos e ordem em todas as telas (home, guias, área logada etc.).
+  // Desempenho aparece também deslogado; clicar leva pro login (AuthGuard).
+  const navItems = [
     { to: '/simulados', label: 'Simulados', icon: BookOpen, prefetch: prefetchCategories },
-    { to: '/guia-carreira', label: 'Guia de Carreira', icon: GraduationCap, prefetch: prefetchCareerGuides, feature: 'career_guide' as const },
-    { to: '/curriculo', label: 'Currículo IA', icon: FileText, feature: 'curriculum' as const },
-    { to: '/meu-progresso', label: 'Desempenho', icon: TrendingUp, authOnly: true, feature: 'progress' as const },
+    { to: '/guia-carreira', label: 'Guias', icon: GraduationCap, prefetch: prefetchCareerGuides, feature: 'career_guide' as const },
+    { to: '/curriculo', label: 'Currículo', icon: FileText, feature: 'curriculum' as const },
+    { to: '/meu-progresso', label: 'Desempenho', icon: TrendingUp, feature: 'progress' as const },
     { to: '/microcursos', label: 'Microcursos', icon: Sparkles, prefetch: prefetchMicrocourses, feature: 'microcourses' as const },
   ];
 
-  const filteredPrimaryItems = primaryNavItems.filter(item => {
-    if (item.authOnly && !user) return false;
+  // Feature flags valem igual em todas as páginas (inclusive na home),
+  // pra nenhuma opção "sumir" ao trocar de aba.
+  const filteredNavItems = navItems.filter(item => {
     if (item.feature && branding.features && branding.features[item.feature] === false) return false;
     return true;
   });
+
+  const isNavItemActive = (to: string) =>
+    location.pathname === to || location.pathname.startsWith(`${to}/`);
 
   const isTransparent = isHome && !isScrolled;
 
@@ -185,44 +183,28 @@ export function Header({ topBanner }: HeaderProps = {}) {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex flex-none items-center justify-center gap-2 lg:gap-4">
-            {isHome ? (
-              homeNavItems.map(item => (
+            {filteredNavItems.map(item => {
+              const isActive = isNavItemActive(item.to);
+              return (
                 <Link
-                  key={item.label}
+                  key={item.to}
                   to={item.to}
-                  className={`border-b border-transparent px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  onMouseEnter={item.prefetch}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`border-b px-3 py-1.5 text-sm font-semibold transition-colors ${
                     isTransparent
-                      ? 'text-black hover:border-[#0066ff] hover:text-[#0066ff] lg:text-white lg:hover:border-sky-200 lg:hover:text-sky-200'
-                      : 'text-black hover:border-[#0066ff] hover:text-[#0066ff] dark:text-white dark:hover:text-[#38bdf8]'
+                      ? isActive
+                        ? 'border-[#0066ff] text-[#0066ff] lg:border-sky-200 lg:text-sky-200'
+                        : 'border-transparent text-black hover:border-[#0066ff] hover:text-[#0066ff] lg:text-white lg:hover:border-sky-200 lg:hover:text-sky-200'
+                      : isActive
+                        ? 'border-[#0066ff] text-[#0066ff] dark:border-[#38bdf8] dark:text-[#38bdf8]'
+                        : 'border-transparent text-black hover:border-[#0066ff] hover:text-[#0066ff] dark:text-white dark:hover:border-[#38bdf8] dark:hover:text-[#38bdf8]'
                   }`}
                 >
                   {item.label}
                 </Link>
-              ))
-            ) : (
-              filteredPrimaryItems.map(item => {
-                const isActive = location.pathname === item.to;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`text-sm font-medium transition-colors hover:text-accent flex items-center gap-1.5 px-3 py-1 rounded-[5px] ${
-                      isActive
-                        ? 'text-accent font-semibold'
-                        : 'text-muted-foreground'
-                    }`}
-                    onMouseEnter={item.prefetch}
-                  >
-                    <span>{item.label}</span>
-                    {item.badge && (
-                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-[5px] bg-amber-400/20 text-amber-500 border border-amber-400/30 tracking-wider">
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })
-            )}
+              );
+            })}
           </nav>
 
           {/* Ações do usuário */}
@@ -364,7 +346,7 @@ export function Header({ topBanner }: HeaderProps = {}) {
                   </Button>
                   <Button size="sm" asChild className="rounded-full shadow-sm font-semibold hover-yellow">
                     <Link to="/auth?mode=signup">
-                      {isHome ? 'Começar grátis' : 'Criar conta grátis'}
+                      'Começar grátis'
                     </Link>
                   </Button>
                 </>
@@ -446,29 +428,24 @@ export function Header({ topBanner }: HeaderProps = {}) {
 
               {/* Itens de navegação principais no mobile */}
               <div className="space-y-1">
-                {filteredPrimaryItems.map((item) => {
+                {filteredNavItems.map((item) => {
                   const Icon = item.icon;
-                  const isActive = location.pathname === item.to;
+                  const isActive = isNavItemActive(item.to);
                   return (
                     <Link
                       key={item.to}
                       to={item.to}
                       onClick={() => setIsMenuOpen(false)}
-                      className={`flex items-center justify-between p-3 rounded-[6px] text-sm font-medium transition-colors ${
+                      className={`flex items-center justify-between p-3 rounded-[6px] text-sm font-semibold transition-colors ${
                         isActive
-                          ? 'bg-primary/10 text-primary font-bold'
-                          : 'text-foreground/80 hover:bg-muted'
+                          ? 'bg-[#0066ff]/10 text-[#0066ff]'
+                          : 'text-black hover:bg-muted hover:text-[#0066ff] dark:text-white'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <Icon className={`w-4 h-4 ${isActive ? 'text-[#0066ff]' : 'text-muted-foreground'}`} />
                         <span>{item.label}</span>
                       </div>
-                      {item.badge && (
-                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-[4px] bg-amber-400/20 text-amber-500 border border-amber-400/30 tracking-wider">
-                          {item.badge}
-                        </span>
-                      )}
                     </Link>
                   );
                 })}
@@ -518,7 +495,7 @@ export function Header({ topBanner }: HeaderProps = {}) {
                   </Button>
                   <Button size="sm" asChild onClick={() => setIsMenuOpen(false)} className="rounded-full hover-yellow font-bold">
                     <Link to="/auth?mode=signup">
-                      {isHome ? 'Começar grátis' : 'Criar conta grátis'}
+                      'Começar grátis'
                     </Link>
                   </Button>
                 </div>
