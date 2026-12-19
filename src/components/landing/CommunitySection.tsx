@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Users } from 'lucide-react';
+import { ArrowUpRight, Facebook } from 'lucide-react';
 
 /** Grupo público do Facebook: "Voe Certo | Comunidade ANAC" (entrada livre). */
 export const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/1889308918774004';
@@ -21,7 +21,7 @@ export function CommunitySection() {
           className="mx-auto max-w-4xl rounded-3xl bg-gradient-to-r from-[#06284F] via-[#0A3D82] to-[#0057DF] px-6 py-10 text-center shadow-xl sm:px-10 md:py-12"
         >
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/15">
-            <Users className="h-6 w-6 text-amber-300" aria-hidden="true" />
+            <Facebook className="h-6 w-6 text-amber-300" aria-hidden="true" />
           </div>
 
           <h2 className="mb-3 text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl md:text-4xl">
