@@ -262,15 +262,44 @@ export default function CurriculumPage() {
     onError: (err: any) => toast.error(`Erro ao salvar: ${err.message}`),
   });
 
-  // Excluir currículo específico no Supabase e LocalStorage
+  // Excluir currículo específico: primeiro no Supabase, só depois da tela.
   const deleteMutation = useMutation({
     mutationFn: async (currToDelete: CurriculumData | string) => {
       if (!user) throw new Error('Usuário não autenticado');
 
       const targetId = typeof currToDelete === 'string' ? currToDelete : currToDelete.id;
       const targetProfession = typeof currToDelete === 'string' ? currToDelete : currToDelete.profession;
+      const isUuid = !!targetId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId);
 
-      // 1. Limpa de TODAS as chaves possíveis no localStorage
+      // 1. Remove do Supabase (registro salvo tem id UUID). Sem policy de
+      // DELETE o banco não apaga nada e não dá erro, por isso conferimos
+      // as linhas retornadas: 0 linhas = não excluiu, mantém na tela.
+      if (isUuid) {
+        // Currículo só local (salvamento no banco falhou) não tem registro:
+        // nesse caso excluir é só limpar a tela/localStorage.
+        const { data: existing, error: selectError } = await supabase
+          .from('curriculum_data')
+          .select('id')
+          .eq('id', targetId)
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (selectError) throw new Error(selectError.message);
+
+        if (existing) {
+          const { data: deleted, error } = await supabase
+            .from('curriculum_data')
+            .delete()
+            .eq('id', targetId)
+            .eq('user_id', user.id)
+            .select('id');
+          if (error) throw new Error(error.message);
+          if (!deleted || deleted.length === 0) {
+            throw new Error('Não foi possível excluir o currículo no servidor. Tente novamente.');
+          }
+        }
+      }
+
+      // 2. Só após sucesso no servidor, limpa o localStorage
       const keysToClean = [
         `voo_certo_curriculums_${user.id}`,
         'voo_certo_curriculums',
@@ -287,7 +316,7 @@ export default function CurriculumPage() {
             if (Array.isArray(parsed)) {
               const filtered = parsed.filter((item: any) => {
                 if (targetId && item.id === targetId) return false;
-                if (targetProfession && item.profession === targetProfession) return false;
+                if (!targetId && targetProfession && item.profession === targetProfession) return false;
                 return true;
               });
               if (filtered.length > 0) {
@@ -296,32 +325,13 @@ export default function CurriculumPage() {
                 localStorage.removeItem(key);
               }
             } else if (parsed && typeof parsed === 'object') {
-              if ((targetId && parsed.id === targetId) || (targetProfession && parsed.profession === targetProfession)) {
+              if ((targetId && parsed.id === targetId) || (!targetId && targetProfession && parsed.profession === targetProfession)) {
                 localStorage.removeItem(key);
               }
             }
           }
         } catch (e) {}
       });
-
-      // 2. Remove do Supabase por ID (se existir)
-      if (targetId) {
-        const { error: idError } = await supabase
-          .from('curriculum_data')
-          .delete()
-          .eq('id', targetId);
-        if (idError) console.warn('Aviso ao deletar por ID no Supabase:', idError.message);
-      }
-
-      // 3. Remove do Supabase por profissão e user_id (para garantir caso o registro não tivesse ID)
-      if (targetProfession) {
-        const { error: profError } = await supabase
-          .from('curriculum_data')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('profession', targetProfession);
-        if (profError) console.warn('Aviso ao deletar por profissão no Supabase:', profError.message);
-      }
     },
     onSuccess: (_, currToDelete) => {
       const targetId = typeof currToDelete === 'string' ? currToDelete : currToDelete.id;
@@ -329,12 +339,11 @@ export default function CurriculumPage() {
 
       toast.success('Currículo excluído com sucesso!');
 
-      // Atualização síncrona imediata no cache do React Query
       queryClient.setQueryData(['curriculums', user?.id], (old: CurriculumData[] | undefined) => {
         if (!old) return [];
         return old.filter(item => {
           if (targetId && item.id === targetId) return false;
-          if (targetProfession && item.profession === targetProfession) return false;
+          if (!targetId && targetProfession && item.profession === targetProfession) return false;
           return true;
         });
       });
