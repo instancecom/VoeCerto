@@ -68,7 +68,7 @@ const App = () => (
               <Route path="/guia-carreira/:guideId" element={<FeatureGuard feature="career_guide"><GuiaCarreiraDetailPage /></FeatureGuard>} />
               <Route path="/microcursos" element={<FeatureGuard feature="microcourses"><MicrocoursesPage /></FeatureGuard>} />
               <Route path="/microcursos/:courseId" element={<FeatureGuard feature="microcourses"><MicrocoursePlayerPage /></FeatureGuard>} />
-              <Route path="/curriculo" element={<FeatureGuard feature="curriculum"><CurriculumPage /></FeatureGuard>} />
+              <Route path="/curriculo" element={<FeatureGuard feature="curriculum" requireAuth><CurriculumPage /></FeatureGuard>} />
               <Route path="/premium" element={<PremiumPage />} />
               <Route path="/simulado-profissao/:professionId" element={<ProfessionExamPage />} />
               <Route path="/perfil" element={<ProfilePage />} />
