@@ -31,6 +31,7 @@ import NotFound from "./pages/NotFound";
 import { CookieBanner } from "./components/CookieBanner";
 import { AdminGuard } from "./components/AdminGuard";
 import { FeatureGuard } from "./components/FeatureGuard";
+import { AuthGuard } from "./components/AuthGuard";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { TesterFeedbackCard } from "./components/TesterFeedbackCard";
 
@@ -51,27 +52,27 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
-              <Route path="/simulados" element={<SimuladosPage />} />
-              <Route path="/simulados/:category" element={<SimuladosPage />} />
-              <Route path="/simulado-anac" element={<ANACExamPage />} />
-              <Route path="/simulado/:examId" element={<ExamPage />} />
-              <Route path="/resultado/:resultId" element={<ResultPage />} />
+              <Route path="/simulados" element={<AuthGuard><SimuladosPage /></AuthGuard>} />
+              <Route path="/simulados/:category" element={<AuthGuard><SimuladosPage /></AuthGuard>} />
+              <Route path="/simulado-anac" element={<AuthGuard><ANACExamPage /></AuthGuard>} />
+              <Route path="/simulado/:examId" element={<AuthGuard><ExamPage /></AuthGuard>} />
+              <Route path="/resultado/:resultId" element={<AuthGuard><ResultPage /></AuthGuard>} />
               {/* Protected Admin Routes */}
               <Route element={<AdminGuard />}>
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/admin/importar-questoes" element={<ImportQuestoesPage />} />
               </Route>
   
-              <Route path="/meu-progresso" element={<FeatureGuard feature="progress"><ProgressPage /></FeatureGuard>} />
-              <Route path="/conquistas" element={<FeatureGuard feature="achievements"><ConquistasPage /></FeatureGuard>} />
+              <Route path="/meu-progresso" element={<FeatureGuard feature="progress" requireAuth><ProgressPage /></FeatureGuard>} />
+              <Route path="/conquistas" element={<FeatureGuard feature="achievements" requireAuth><ConquistasPage /></FeatureGuard>} />
               <Route path="/guia-carreira" element={<FeatureGuard feature="career_guide"><GuiaCarreiraPage /></FeatureGuard>} />
               <Route path="/guia-carreira/:guideId" element={<FeatureGuard feature="career_guide"><GuiaCarreiraDetailPage /></FeatureGuard>} />
-              <Route path="/microcursos" element={<FeatureGuard feature="microcourses"><MicrocoursesPage /></FeatureGuard>} />
-              <Route path="/microcursos/:courseId" element={<FeatureGuard feature="microcourses"><MicrocoursePlayerPage /></FeatureGuard>} />
+              <Route path="/microcursos" element={<FeatureGuard feature="microcourses" requireAuth><MicrocoursesPage /></FeatureGuard>} />
+              <Route path="/microcursos/:courseId" element={<FeatureGuard feature="microcourses" requireAuth><MicrocoursePlayerPage /></FeatureGuard>} />
               <Route path="/curriculo" element={<FeatureGuard feature="curriculum" requireAuth><CurriculumPage /></FeatureGuard>} />
               <Route path="/premium" element={<PremiumPage />} />
-              <Route path="/simulado-profissao/:professionId" element={<ProfessionExamPage />} />
-              <Route path="/perfil" element={<ProfilePage />} />
+              <Route path="/simulado-profissao/:professionId" element={<AuthGuard><ProfessionExamPage /></AuthGuard>} />
+              <Route path="/perfil" element={<AuthGuard><ProfilePage /></AuthGuard>} />
               <Route path="/verificar/:approvalId" element={<VerificationPage />} />
               <Route path="/privacidade" element={<PrivacyPolicyPage />} />
               <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
